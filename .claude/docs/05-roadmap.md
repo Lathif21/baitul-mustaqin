@@ -53,7 +53,8 @@ AC-nya.
 - [x] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04, D-60).
 - [x] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
       (AUTH-03, D-55, D-61).
-- [ ] Pindah domisili dan koreksi alamat (SAN-04).
+- [x] Pindah domisili dan koreksi alamat (SAN-04, D-62); riwayat domisili tampil di ringkasan santri
+      sampai profil dibuat (SAN-05).
 - [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06), termasuk tautan
       petunjuk NIK-02 ke profil santri pemilik NIK (D-60).
 

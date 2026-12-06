@@ -110,7 +110,8 @@ transaksi pendaftaran agar urutan tanpa bentrok dan tanpa celah (SAN-02).
 Satu domisili terkini per santri: indeks unik parsial `(santri_id) WHERE berlaku_sampai IS NULL`.
 CHECK: `kode_kabkota` 4 angka, `kode_desa` 10 angka yang diawali `kode_kabkota`, `berlaku_sampai` ≥
 `berlaku_sejak`. Indeks: `kode_kabkota` domisili terkini (cakupan DPD), `kode_desa`.
-Koreksi alamat mengubah baris terkini; pindah domisili menutup baris terkini dan menambah baris baru.
+Koreksi alamat mengubah baris terkini; pindah domisili menutup baris terkini (`berlaku_sampai` =
+tanggal pindah − 1 hari) dan menambah baris baru yang berlaku sejak tanggal pindah (D-62).
 
 **calon_duplikat**: `santri_a_id`, `santri_b_id` (unik sebagai pasangan), `alasan` enum
 `nama_tanggal_lahir`, `nik`, `status` enum `terbuka`, `digabung`, `bukan_duplikat`.

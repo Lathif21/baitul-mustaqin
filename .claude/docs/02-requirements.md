@@ -59,7 +59,8 @@ yang berlaku untuk keduanya.
   lahir. AC: pencarian nama tidak peka huruf besar/kecil; hasil dibatasi wilayah untuk DPD; di
   aplikasi pos pencarian bekerja offline dari salinan lokal.
 - **SAN-04** [web] Pindah domisili membuat riwayat baru dengan tanggal berlaku; koreksi alamat
-  mengubah domisili aktif tanpa riwayat baru. AC: keduanya tercatat di log; riwayat tampil di profil.
+  mengubah domisili aktif tanpa riwayat baru (D-62). AC: keduanya tercatat di log; riwayat tampil di
+  profil (sampai SAN-05: di ringkasan santri).
 - **SAN-05** [web] Profil santri menampilkan status kedatangan, kedatangan aktif (jika ada), riwayat
   kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi".
 - **SAN-06** [web] Jumlah kedatangan sebelumnya bisa diisi atau dikoreksi Admin kapan saja. AC:
