@@ -1,6 +1,6 @@
 // Menjalankan web untuk tes end-to-end dengan database PostgreSQL sendiri (lihat web-e2e.mjs),
-// dikosongkan dan dimigrasi ulang tiap kali. APP_KEY dibuat baru tiap kali (kunci sekali pakai),
-// karena CI tidak punya web/.env dan sesi e2e tidak perlu bertahan.
+// dikosongkan, dimigrasi ulang, dan diisi data wilayah tiap kali. APP_KEY dibuat baru tiap kali
+// (kunci sekali pakai), karena CI tidak punya web/.env dan sesi e2e tidak perlu bertahan.
 import { spawn, spawnSync } from 'node:child_process';
 import { BINARY, ROOT, WEB, envE2e } from './web-e2e.mjs';
 
@@ -36,6 +36,7 @@ function kunciAplikasiSekaliPakai() {
 jalankanSampaiSelesai('cargo', ['build', '-p', 'web'], ROOT);
 env.APP_KEY = kunciAplikasiSekaliPakai();
 jalankanSampaiSelesai(BINARY, ['migrate:fresh', '--force'], WEB);
+jalankanSampaiSelesai(BINARY, ['db:seed', '--force'], WEB);
 spawn(BINARY, ['serve', '--host', '127.0.0.1', '--port', port], {
     cwd: WEB,
     env,
