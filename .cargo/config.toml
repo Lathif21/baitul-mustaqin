@@ -1,0 +1,6 @@
+# Pengaturan mesin (misalnya linker) di config.local.toml, yang diabaikan Git.
+include = [{ path = "config.local.toml", optional = true }]
+
+[build]
+# Hasil build di luar repositori agar folder proyek tetap kecil (D-50).
+build-dir = "{cargo-cache-home}/build/baitul-mustaqin"

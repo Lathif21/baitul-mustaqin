@@ -1,11 +1,17 @@
-# Aturan khusus Laravel ada di web/.gitignore; berkas ini berlaku untuk seluruh repositori.
+# Berkas ini berlaku untuk seluruh repositori.
 
-# Dependensi dan hasil build
+# Dependensi dan hasil build (folder build Cargo ada di luar repositori, lihat .cargo/config.toml)
 /node_modules/
+/target/
+/.cargo/config.local.toml
+/web/public/build/
+/web/public/hot
+/web/bootstrap/ssr/
+/web/storage/framework/
+*.log
 /tooling/test-results/
 /tooling/playwright-report/
 /pos/dist/
-/pos/src-tauri/target/
 /pos/src-tauri/gen/
 
 # Rahasia: .env, kunci, dan sertifikat (CLAUDE.md, bagian Security)
@@ -28,7 +34,7 @@
 # Pengecualian: data wilayah Kemendagri bersifat publik dan tanpa data pribadi (WIL-01).
 !/web/database/data/wilayah-*.csv
 
-# Database lokal (SQLite web untuk tes, SQLite aplikasi pos)
+# Database lokal (SQLite aplikasi pos)
 *.sqlite
 *.sqlite3
 *.sqlite-journal
