@@ -1,7 +1,5 @@
-use crate::bersama::KodeKesalahan;
+use crate::bersama::{KodeKesalahan, Tanggal};
 use crate::features::wilayah::domain::{KodeWilayah, Tingkat};
-
-use super::tanggal_daftar::TanggalDaftar;
 
 /// `NNN` tiga digit: paling banyak 999 santri per tanggal per DPD (D-58).
 pub const URUTAN_TERAKHIR: u16 = 999;
@@ -42,7 +40,7 @@ impl KodeKesalahan for NomorSantriTidakValid {
 
 impl NomorSantri {
     pub fn baru(
-        tanggal: &TanggalDaftar,
+        tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
         urutan: u16,
     ) -> Result<Self, GagalSusunNomor> {
@@ -81,7 +79,7 @@ fn is_bagian_sah(nilai: &str) -> bool {
     let tahun = 2000 + i32::from(angka(0, 2));
     let bulan = u8::try_from(angka(2, 4)).unwrap_or(0);
     let hari = u8::try_from(angka(4, 6)).unwrap_or(0);
-    let tanggal_sah = TanggalDaftar::dari(tahun, bulan, hari).is_ok();
+    let tanggal_sah = Tanggal::dari(tahun, bulan, hari).is_ok();
     let kode_sah = KodeWilayah::dari(&nilai[6..10]).is_ok_and(|k| k.tingkat() == Tingkat::Kabkota);
     tanggal_sah && kode_sah && angka(10, 13) >= 1
 }

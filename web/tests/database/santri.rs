@@ -2,7 +2,7 @@ use app::bersama::KodeKesalahan;
 use laravel::db;
 use laravel::testing::prelude::*;
 
-use app::features::santri::domain::TanggalDaftar;
+use app::bersama::Tanggal;
 use app::features::santri::infrastructure::RepositoriUrutanNomorDatabase;
 use app::features::santri::use_cases::BuatNomorSantri;
 use app::features::wilayah::domain::KodeWilayah;
@@ -22,7 +22,7 @@ async fn siapkan_dua_kabkota() -> laravel::Result<()> {
 }
 
 async fn nomor(hari: u8, kode_dpd: &str) -> laravel::Result<String> {
-    let tanggal = TanggalDaftar::dari(2026, 12, hari)?;
+    let tanggal = Tanggal::dari(2026, 12, hari)?;
     let kode_dpd = KodeWilayah::dari(kode_dpd)?;
     let nomor = BuatNomorSantri::new(RepositoriUrutanNomorDatabase)
         .jalankan(&tanggal, &kode_dpd)
@@ -82,10 +82,7 @@ async fn san_02_pendaftaran_yang_dibatalkan_tidak_meninggalkan_celah(
 
 /// Kode kesalahan bila nomor gagal dibuat, untuk 6 Desember 2026 di Kabupaten Malang.
 async fn kode_gagal_6_desember() -> laravel::Result<Option<&'static str>> {
-    let (tanggal, kode_dpd) = (
-        TanggalDaftar::dari(2026, 12, 6)?,
-        KodeWilayah::dari("3507")?,
-    );
+    let (tanggal, kode_dpd) = (Tanggal::dari(2026, 12, 6)?, KodeWilayah::dari("3507")?);
     let hasil = BuatNomorSantri::new(RepositoriUrutanNomorDatabase)
         .jalankan(&tanggal, &kode_dpd)
         .await;

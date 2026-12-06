@@ -1,6 +1,6 @@
-use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
+use crate::bersama::{GalatPenyimpanan, KodeKesalahan, Tanggal};
 use crate::features::santri::domain::{
-    GagalAmbilUrutan, GagalSusunNomor, NomorSantri, RepositoriUrutanNomor, TanggalDaftar,
+    GagalAmbilUrutan, GagalSusunNomor, NomorSantri, RepositoriUrutanNomor,
 };
 use crate::features::wilayah::domain::{KodeWilayah, Tingkat};
 
@@ -32,7 +32,7 @@ impl From<GagalAmbilUrutan> for GagalBuatNomor {
 
 /// Membuat nomor santri baru (SAN-02). Dipanggil di dalam transaksi penyimpanan santri, sehingga
 /// urutan ikut batal bila santri gagal disimpan. Pendaftaran baru memakai
-/// [`TanggalDaftar::wib_pada`] waktu simpan; data lama memakai tanggal masuknya (IMP-04).
+/// [`Tanggal::wib_pada`] waktu simpan; data lama memakai tanggal masuknya (IMP-04).
 pub struct BuatNomorSantri<R> {
     urutan: R,
 }
@@ -44,7 +44,7 @@ impl<R: RepositoriUrutanNomor> BuatNomorSantri<R> {
 
     pub async fn jalankan(
         &self,
-        tanggal: &TanggalDaftar,
+        tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
     ) -> Result<NomorSantri, GagalBuatNomor> {
         // Diperiksa sebelum mengambil urutan, agar kode yang salah tidak memakai satu urutan.

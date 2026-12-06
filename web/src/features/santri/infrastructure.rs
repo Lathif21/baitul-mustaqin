@@ -1,17 +1,17 @@
 use laravel::db;
 use laravel::time::civil::Date;
 
-use crate::bersama::GalatPenyimpanan;
+use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::wilayah::domain::KodeWilayah;
 
-use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor, TanggalDaftar};
+use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};
 
 pub struct RepositoriUrutanNomorDatabase;
 
 impl RepositoriUrutanNomor for RepositoriUrutanNomorDatabase {
     async fn ambil_berikutnya(
         &self,
-        tanggal: &TanggalDaftar,
+        tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
     ) -> Result<u16, GagalAmbilUrutan> {
         match ambil(tanggal, kode_dpd).await {
@@ -25,7 +25,7 @@ impl RepositoriUrutanNomor for RepositoriUrutanNomorDatabase {
 /// Satu pernyataan atomik: baris tanggal dan DPD itu dikunci sampai transaksi pendaftaran selesai,
 /// jadi pendaftaran bersamaan menunggu dan mendapat urutan berikutnya. Dalam savepoint, agar urutan
 /// yang habis (CHECK) tidak membatalkan transaksi pemanggil.
-async fn ambil(tanggal: &TanggalDaftar, kode_dpd: &KodeWilayah) -> laravel::Result<u16> {
+async fn ambil(tanggal: &Tanggal, kode_dpd: &KodeWilayah) -> laravel::Result<u16> {
     let tanggal = ke_date(tanggal)?;
     let kode = kode_dpd.nilai();
     let urutan: Option<i32> = db::transaction(async |_| {
@@ -44,7 +44,7 @@ async fn ambil(tanggal: &TanggalDaftar, kode_dpd: &KodeWilayah) -> laravel::Resu
     Ok(u16::try_from(urutan)?)
 }
 
-fn ke_date(tanggal: &TanggalDaftar) -> laravel::Result<Date> {
+fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
     let tahun = i16::try_from(tanggal.tahun())?;
     let bulan = i8::try_from(tanggal.bulan())?;
     let hari = i8::try_from(tanggal.hari())?;

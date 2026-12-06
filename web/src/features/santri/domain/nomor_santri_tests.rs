@@ -1,7 +1,7 @@
 use super::*;
 
-fn tanggal(tahun: i32, bulan: u8, hari: u8) -> TanggalDaftar {
-    TanggalDaftar::dari(tahun, bulan, hari).unwrap()
+fn tanggal(tahun: i32, bulan: u8, hari: u8) -> Tanggal {
+    Tanggal::dari(tahun, bulan, hari).unwrap()
 }
 
 fn kode(nilai: &str) -> KodeWilayah {

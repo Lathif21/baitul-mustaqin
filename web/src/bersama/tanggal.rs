@@ -1,15 +1,15 @@
 use std::time::SystemTime;
 
-use crate::bersama::KodeKesalahan;
+use super::KodeKesalahan;
 
 /// WIB tidak memakai musim panas: selisihnya tetap +07.00.
 const SELISIH_WIB_DETIK: u64 = 7 * 60 * 60;
 const DETIK_SEHARI: u64 = 24 * 60 * 60;
 
-/// Tanggal kalender pendaftaran santri: `YYMMDD` di nomor santri. Untuk pendaftaran baru, tanggal
-/// WIB saat santri disimpan (D-58); untuk data lama, tanggal masuk dari Excel.
+/// Tanggal kalender tanpa jam dan zona, misalnya tanggal pendaftaran santri (`YYMMDD` di nomor
+/// santri: tanggal WIB saat disimpan, D-58) atau tanggal lahir.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct TanggalDaftar {
+pub struct Tanggal {
     tahun: i32,
     bulan: u8,
     hari: u8,
@@ -25,7 +25,7 @@ impl KodeKesalahan for TanggalTidakValid {
     }
 }
 
-impl TanggalDaftar {
+impl Tanggal {
     pub fn dari(tahun: i32, bulan: u8, hari: u8) -> Result<Self, TanggalTidakValid> {
         let ada = (1..=12).contains(&bulan) && (1..=jumlah_hari(tahun, bulan)).contains(&hari);
         if !ada {
@@ -70,7 +70,7 @@ fn is_kabisat(tahun: i32) -> bool {
 }
 
 /// Algoritme kalender sipil Howard Hinnant (`civil_from_days`).
-fn dari_hari_sejak_epoch(hari: i64) -> TanggalDaftar {
+fn dari_hari_sejak_epoch(hari: i64) -> Tanggal {
     let z = hari + 719_468;
     let era = z.div_euclid(146_097);
     let hari_era = z.rem_euclid(146_097);
@@ -84,7 +84,7 @@ fn dari_hari_sejak_epoch(hari: i64) -> TanggalDaftar {
         bulan_maret - 9
     };
     let tahun = tahun_era + era * 400 + i64::from(bulan <= 2);
-    TanggalDaftar {
+    Tanggal {
         tahun: i32::try_from(tahun).unwrap_or(i32::MAX),
         bulan: u8::try_from(bulan).unwrap_or(1),
         hari: u8::try_from(tanggal).unwrap_or(1),
@@ -92,5 +92,5 @@ fn dari_hari_sejak_epoch(hari: i64) -> TanggalDaftar {
 }
 
 #[cfg(test)]
-#[path = "tanggal_daftar_tests.rs"]
+#[path = "tanggal_tests.rs"]
 mod tests;

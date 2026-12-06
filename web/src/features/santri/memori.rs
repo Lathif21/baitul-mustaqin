@@ -5,9 +5,11 @@ use std::sync::Mutex;
 
 use crate::features::wilayah::domain::KodeWilayah;
 
-use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor, TanggalDaftar, URUTAN_TERAKHIR};
+use crate::bersama::Tanggal;
 
-type Kunci = (TanggalDaftar, String);
+use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor, URUTAN_TERAKHIR};
+
+type Kunci = (Tanggal, String);
 
 #[derive(Default)]
 pub struct UrutanNomorMemori {
@@ -16,7 +18,7 @@ pub struct UrutanNomorMemori {
 
 impl UrutanNomorMemori {
     /// Penghitung yang urutan terakhirnya untuk tanggal dan DPD itu sudah terpakai.
-    pub fn dengan_terakhir(tanggal: &TanggalDaftar, kode_dpd: &KodeWilayah, terakhir: u16) -> Self {
+    pub fn dengan_terakhir(tanggal: &Tanggal, kode_dpd: &KodeWilayah, terakhir: u16) -> Self {
         let kunci = (*tanggal, kode_dpd.nilai().to_owned());
         Self {
             terakhir: Mutex::new(HashMap::from([(kunci, terakhir)])),
@@ -27,7 +29,7 @@ impl UrutanNomorMemori {
 impl RepositoriUrutanNomor for &UrutanNomorMemori {
     async fn ambil_berikutnya(
         &self,
-        tanggal: &TanggalDaftar,
+        tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
     ) -> Result<u16, GagalAmbilUrutan> {
         let mut semua = self.terakhir.lock().unwrap();

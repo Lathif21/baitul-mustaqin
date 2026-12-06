@@ -2,8 +2,8 @@ use super::*;
 use crate::features::santri::domain::URUTAN_TERAKHIR;
 use crate::features::santri::memori::UrutanNomorMemori;
 
-fn tanggal(hari: u8) -> TanggalDaftar {
-    TanggalDaftar::dari(2026, 12, hari).unwrap()
+fn tanggal(hari: u8) -> Tanggal {
+    Tanggal::dari(2026, 12, hari).unwrap()
 }
 
 fn kode(nilai: &str) -> KodeWilayah {

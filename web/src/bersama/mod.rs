@@ -1,7 +1,11 @@
 //! Bagian teknis yang dipakai semua fitur dan bukan konsep domain (D-45). Tanpa Laravel, agar
 //! domain boleh memakainya.
 
+mod tanggal;
+
 use std::error::Error;
+
+pub use tanggal::{Tanggal, TanggalTidakValid};
 
 /// Kesalahan dengan kode stabil, sama di server, aplikasi pos, dan kunci pesan Vue.
 pub trait KodeKesalahan {

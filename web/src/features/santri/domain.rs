@@ -1,15 +1,15 @@
 //! Domain santri. Sekarang: nomor santri dan urutannya (SAN-02); data santri menyusul SAN-01.
 
+mod jenis_kelamin;
 mod nomor_santri;
-mod tanggal_daftar;
 
 use std::future::Future;
 
-use crate::bersama::GalatPenyimpanan;
+use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::wilayah::domain::KodeWilayah;
 
+pub use jenis_kelamin::JenisKelamin;
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};
-pub use tanggal_daftar::{TanggalDaftar, TanggalTidakValid};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -25,7 +25,7 @@ pub enum GagalAmbilUrutan {
 pub trait RepositoriUrutanNomor {
     fn ambil_berikutnya(
         &self,
-        tanggal: &TanggalDaftar,
+        tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
     ) -> impl Future<Output = Result<u16, GagalAmbilUrutan>> + Send;
 }
