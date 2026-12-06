@@ -194,6 +194,7 @@ lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, b
 
 ## Integrasi
 
-- **Wilayah Kemendagri**: dataset diimpor lewat seeder (D-11), bukan API saat runtime.
+- **Wilayah Kemendagri**: dataset diimpor lewat `WilayahSeeder` (D-11, D-47), bukan API saat runtime.
+  Sumber, lisensi, dan cara memperbarui ada di `web/database/data/README.md`.
 - **Dukcapil**: belum ada. Fitur `Nik` menyediakan antarmuka verifikasi agar adapter Dukcapil bisa
   ditambahkan setelah PKS (D-22) tanpa mengubah alur pendaftaran dan izin.

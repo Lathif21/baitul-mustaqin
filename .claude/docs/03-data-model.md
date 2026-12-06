@@ -29,11 +29,16 @@ lokal dan antrean). Aturan migrasi ada di `.claude/rules/database.md`.
 | tingkat | enum `provinsi`, `kabkota`, `kecamatan`, `desa` | |
 | kode_induk | text FK wilayah, null untuk provinsi | |
 
+Indeks pada `kode_induk` untuk dropdown berjenjang. Unik `(kode, tingkat)` sebagai target foreign key
+`dpd`. CHECK: tingkat cocok dengan panjang kode (2/4/6/10 digit) dan `kode_induk` = awalan kode satu
+tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
+
 **dpd**
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
-| kode_kabkota | text FK wilayah, unik | Harus bertingkat `kabkota` (D-16) |
-| nama | text | |
+| kode_kabkota | text, unik | Harus bertingkat `kabkota` (D-16, WIL-03) |
+| tingkat | text, selalu `kabkota` (CHECK) | Bersama `kode_kabkota` menjadi FK komposit ke `wilayah(kode, tingkat)`, sehingga database menjamin kode DPD adalah kab/kota |
+| nama | text | Bawaan "DPD <nama kab/kota>" (D-48) |
 
 **pengguna** — model autentikasi Laravel (menggantikan `users`).
 | Kolom | Tipe | Aturan |

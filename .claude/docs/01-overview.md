@@ -131,6 +131,8 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-43 | Scan masuk, scan keluar, penitipan, pengambilan, dan tanda terima dijalankan di aplikasi pos: aplikasi desktop Rust (Tauri) dengan tampilan Vue, offline-first, di satu perangkat pusat, sinkron ke server Laravel. |
 | D-44 | Lint dan format TypeScript/Vue memakai Vite+ (oxlint dan oxfmt lewat `vp check`) bawaan starter kit Laravel Vue, bukan ESLint dan Prettier; batas kode di `CLAUDE.md` disetel di konfigurasinya. |
 | D-45 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (port `Transaksi`, `ModelDasar`) tinggal di `web/app/Bersama/` dengan lapisan `Domain` dan `Infrastructure`. Konsep domain bersama tetap di fitur pemiliknya. |
+| D-47 | Data wilayah dimuat dari konversi Kepmendagri No. 300.2.2-2430 Tahun 2025 oleh `cahyadsn/wilayah` (MIT), dipatok ke satu commit dan disimpan sebagai CSV di `web/database/data/`; tes memeriksa jumlah per tingkat terhadap total keputusan. Kemendagri hanya menerbitkan PDF. |
+| D-48 | DPD tidak dibuat massal untuk semua kab/kota. Admin membuat DPD saat membuat akun DPD pertama untuk kab/kota itu, dengan nama bawaan "DPD <nama kab/kota>". |
 
 ## Open points
 

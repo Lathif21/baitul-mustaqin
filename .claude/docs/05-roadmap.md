@@ -26,7 +26,7 @@ AC-nya.
       kerja sudah ada di `.claude/rules/`).
 - [x] `.gitignore` untuk `.env`, build, dan data santri asli (`*.xls`, `*.xlsx` di luar fixtures).
 - [x] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
-- [ ] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
+- [x] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
 - [ ] Login web, sesi, role, kunci akun (AUTH-01, OP-08).
 - [ ] Kelola akun Admin dan DPD (AUTH-02).
 - [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
