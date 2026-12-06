@@ -91,8 +91,9 @@ hash token di tabel ini.
 
 Indeks: `lower(nama), tanggal_lahir` untuk SAN-03.
 
-**urutan_nomor_santri**: PK (`tanggal` date, `kode_dpd` text), `terakhir` int. Diambil dengan
-`UPDATE … RETURNING` di dalam transaksi pendaftaran agar urutan tanpa bentrok (SAN-02).
+**urutan_nomor_santri** (D-58): PK (`tanggal` date, `kode_dpd` text FK `wilayah`, CHECK 4 digit),
+`terakhir` int CHECK 1–999. Diambil dengan `INSERT … ON CONFLICT DO UPDATE … RETURNING` di dalam
+transaksi pendaftaran agar urutan tanpa bentrok dan tanpa celah (SAN-02).
 
 **domisili**
 | Kolom | Tipe | Aturan |
