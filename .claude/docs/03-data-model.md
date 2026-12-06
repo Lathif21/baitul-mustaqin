@@ -45,7 +45,7 @@ tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | id | uuid | UUIDv7 dari kunci `Uuid` pada `#[model]` |
-| username | text unik | Huruf kecil (CHECK), tanpa spasi |
+| username | text unik | Huruf kecil (CHECK); 3–32 karakter a-z, 0-9, `.`, `_`, `-` (D-54) |
 | password | text | Hash bcrypt bawaan Laravel Rust |
 | remember_token | text null | Dibutuhkan `Authenticatable`; fitur "ingat saya" tidak dipakai |
 | nama_tampilan | text | |

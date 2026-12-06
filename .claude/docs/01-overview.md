@@ -138,6 +138,7 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-51 | Akun: Admin pertama dibuat lewat perintah yang membuat password acak dan menampilkannya sekali; sesi web berakhir setelah 12 jam tanpa aktivitas; setelah reset oleh Admin, pengguna tidak wajib mengganti password; scheduler (penghapusan log) berjalan di staging dan produksi. |
 | D-52 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (`KodeKesalahan`, `GalatPenyimpanan`) tinggal di `web/src/bersama/`, tanpa Laravel. Konsep domain bersama tetap di fitur pemiliknya. |
 | D-53 | Kunci akun (OP-08) berlaku per username, juga untuk username yang tidak ada (hitungannya disimpan di cache 30 hari), dan memakai pesan yang sama sehingga keberadaan akun tidak bisa ditebak. Username tidak peka huruf besar. Akun nonaktif mendapat pesan yang sama dengan password salah. |
+| D-54 | Kelola akun (AUTH-02): Admin mengetik password akun baru dan password reset, minimal 10 karakter, dengan konfirmasi. Username 3–32 karakter: huruf kecil, angka, titik, garis bawah, atau strip. Akun DPD dibuat dengan memilih kab/kota; DPD kab/kota itu dibuat otomatis bila belum ada. Admin tidak bisa menonaktifkan akunnya sendiri maupun Admin aktif terakhir. Akun yang dinonaktifkan langsung keluar dari sesi web; reset password membuka kunci akun. |
 
 ## Open points
 

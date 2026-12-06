@@ -31,7 +31,7 @@ AC-nya.
       di Rust, kode PHP dihapus, dokumen dan aturan kerja disesuaikan.
 - [x] Login web, sesi, role, kunci akun (AUTH-01, OP-08, D-51, D-53); Admin pertama lewat
       `web akun:buat-admin <username> <nama>`.
-- [ ] Kelola akun Admin dan DPD (AUTH-02).
+- [x] Kelola akun Admin dan DPD (AUTH-02, D-54) di `/akun`.
 - [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
 - [ ] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04).
 - [ ] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02).
