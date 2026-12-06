@@ -1,5 +1,6 @@
 //! Tes adaptor database dan constraint PostgreSQL. Satu binary agar link cepat; setiap tes
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
+mod akun;
 mod dpd;
 mod wilayah;

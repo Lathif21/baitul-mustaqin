@@ -1,6 +1,7 @@
 mod app;
 pub mod bersama;
 pub mod config;
+pub mod console;
 pub mod features;
 pub mod http;
 pub mod routes;
