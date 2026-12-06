@@ -22,7 +22,7 @@ AC-nya.
       `fixtures/aturan/` (struktur di `04-tech-setup.md`).
 - [x] Skrip root `npm run verify`, `format`, `test:e2e`, dan linter tiap bahasa dengan batas di
       `CLAUDE.md`; git hooks.
-- [ ] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
+- [x] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
       kerja sudah ada di `.claude/rules/`).
 - [ ] `.gitignore` untuk `.env`, build, dan data santri asli (`*.xls`, `*.xlsx` di luar fixtures).
 - [ ] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
