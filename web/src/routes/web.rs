@@ -2,7 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, foto_santri, kelola_akun, log, reset_password, santri_baru,
+    akun, akun_baru, beranda, cari_santri, foto_santri, kelola_akun, log, reset_password,
+    ringkasan_santri, santri_baru,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -28,6 +29,9 @@ pub fn routes(route: &mut Router) {
 fn rute_santri(route: &mut Router) {
     route.get("/santri/baru", santri_baru::create);
     route.post("/santri", santri_baru::store);
+    route.get("/santri/cari", cari_santri::index);
+    route.post("/santri/cari", cari_santri::store);
+    route.get("/santri/{santri}", ringkasan_santri::show);
     route.get("/santri/{santri}/foto", foto_santri::show);
 }
 

@@ -4,6 +4,7 @@ mod foto;
 mod jenis_kelamin;
 mod kontak;
 mod nomor_santri;
+mod pencarian;
 mod pendaftaran;
 mod periksa_isian;
 
@@ -19,6 +20,10 @@ pub use foto::{
 pub use jenis_kelamin::JenisKelamin;
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};
+pub use pencarian::{
+    BATAS_HASIL_CARI, DomisiliTampil, HasilCari, KataKunciSantri, KataKunciTidakSah,
+    PANJANG_NAMA_MIN, ProfilRingkas, RingkasanSantri,
+};
 pub use pendaftaran::{
     AlamatRapi, BidangSantri, DataSantriBaru, DomisiliBaru, GalatBidang, IsianDomisili, IsianSah,
     Kontak, Persetujuan, SantriBaru,
@@ -60,6 +65,21 @@ pub trait RepositoriSantri {
         &self,
         santri: &SantriBaru,
     ) -> impl Future<Output = Result<String, GagalSimpanSantri>> + Send;
+
+    /// Santri dalam cakupan yang cocok dengan kata kunci, paling banyak [`BATAS_HASIL_CARI`]
+    /// (SAN-03); santri yang dihapus lunak tidak ikut.
+    fn cari(
+        &self,
+        kata: &KataKunciSantri,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<HasilCari, GalatPenyimpanan>> + Send;
+
+    /// Ringkasan santri itu bila ada dan termasuk cakupan (D-55).
+    fn ringkasan(
+        &self,
+        id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Option<ProfilRingkas>, GalatPenyimpanan>> + Send;
 
     /// Path foto santri itu bila ada dan termasuk cakupan (PRIV-04).
     fn path_foto(

@@ -3,6 +3,7 @@
 
 mod akun;
 mod bantuan;
+mod cari_santri;
 mod dpd;
 mod kelola_akun;
 mod log;

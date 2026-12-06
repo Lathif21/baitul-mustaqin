@@ -8,9 +8,12 @@ use crate::features::wilayah::domain::KodeWilayah;
 use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::akun::domain::CakupanWilayah;
 
+use crate::features::nik::domain::StatusNik;
+
 use super::domain::{
-    GagalAmbilUrutan, GagalSimpanSantri, PenyimpanFoto, RepositoriSantri, RepositoriUrutanNomor,
-    SantriBaru, URUTAN_TERAKHIR,
+    BATAS_HASIL_CARI, GagalAmbilUrutan, GagalSimpanSantri, HasilCari, JenisKelamin,
+    KataKunciSantri, PenyimpanFoto, ProfilRingkas, RepositoriSantri, RepositoriUrutanNomor,
+    RingkasanSantri, SantriBaru, URUTAN_TERAKHIR,
 };
 
 type Kunci = (Tanggal, String);
@@ -64,6 +67,9 @@ pub struct SantriTersimpan {
     pub persetujuan_oleh: String,
     pub kode_kabkota: KodeWilayah,
     pub berlaku_sejak: Tanggal,
+    pub nama: String,
+    pub jenis_kelamin: JenisKelamin,
+    pub tanggal_lahir: Tanggal,
 }
 
 impl RepositoriSantriMemori {
@@ -73,6 +79,10 @@ impl RepositoriSantriMemori {
             gagal: Mutex::new(Some(galat)),
             ..Self::default()
         }
+    }
+
+    pub fn tambahkan(&self, santri: SantriTersimpan) {
+        self.tersimpan.lock().unwrap().push(santri);
     }
 
     pub fn semua<T>(&self, ambil: impl Fn(&SantriTersimpan) -> T) -> Vec<T> {
@@ -87,17 +97,43 @@ impl RepositoriSantri for &RepositoriSantriMemori {
         }
         let mut semua = self.tersimpan.lock().unwrap();
         let id = format!("santri-{}", semua.len() + 1);
-        semua.push(SantriTersimpan {
-            id: id.clone(),
-            nomor: santri.nomor.nilai().to_owned(),
-            nik: santri.nik.nilai().to_owned(),
-            dpd_pendaftar_id: santri.dpd_pendaftar_id.clone(),
-            foto_path: santri.foto_path.clone(),
-            persetujuan_oleh: santri.persetujuan.oleh.clone(),
-            kode_kabkota: santri.domisili.kode_kabkota.clone(),
-            berlaku_sejak: santri.domisili.berlaku_sejak,
-        });
+        semua.push(SantriTersimpan::dari(&id, santri));
         Ok(id)
+    }
+
+    async fn cari(
+        &self,
+        kata: &KataKunciSantri,
+        cakupan: &CakupanWilayah,
+    ) -> Result<HasilCari, GalatPenyimpanan> {
+        let semua = self.tersimpan.lock().unwrap();
+        let cocok = semua
+            .iter()
+            .filter(|s| cakupan.is_mencakup(&s.kode_kabkota) && s.is_cocok(kata));
+        let mut santri: Vec<_> = cocok.map(SantriTersimpan::ringkasan).collect();
+        let ada_lainnya = santri.len() > BATAS_HASIL_CARI;
+        santri.truncate(BATAS_HASIL_CARI);
+        Ok(HasilCari {
+            santri,
+            ada_lainnya,
+        })
+    }
+
+    async fn ringkasan(
+        &self,
+        id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> Result<Option<ProfilRingkas>, GalatPenyimpanan> {
+        let semua = self.tersimpan.lock().unwrap();
+        let santri = semua.iter().find(|s| s.id == id);
+        let santri = santri.filter(|s| cakupan.is_mencakup(&s.kode_kabkota));
+        Ok(santri.map(|s| ProfilRingkas {
+            santri: s.ringkasan(),
+            tempat_lahir: None,
+            status_nik: StatusNik::ValidLokal,
+            is_ada_foto: true,
+            domisili: None,
+        }))
     }
 
     async fn path_foto(
@@ -109,6 +145,49 @@ impl RepositoriSantri for &RepositoriSantriMemori {
         let santri = semua.iter().find(|santri| santri.id == id);
         let santri = santri.filter(|santri| cakupan.is_mencakup(&santri.kode_kabkota));
         Ok(santri.map(|santri| santri.foto_path.clone()))
+    }
+}
+
+impl SantriTersimpan {
+    fn dari(id: &str, santri: &SantriBaru) -> Self {
+        Self {
+            id: id.to_owned(),
+            nomor: santri.nomor.nilai().to_owned(),
+            nik: santri.nik.nilai().to_owned(),
+            dpd_pendaftar_id: santri.dpd_pendaftar_id.clone(),
+            foto_path: santri.foto_path.clone(),
+            persetujuan_oleh: santri.persetujuan.oleh.clone(),
+            kode_kabkota: santri.domisili.kode_kabkota.clone(),
+            berlaku_sejak: santri.domisili.berlaku_sejak,
+            nama: santri.data.nama.clone(),
+            jenis_kelamin: santri.jenis_kelamin,
+            tanggal_lahir: santri.tanggal_lahir,
+        }
+    }
+
+    fn is_cocok(&self, kata: &KataKunciSantri) -> bool {
+        match kata {
+            KataKunciSantri::Nomor(nomor) => self.nomor == nomor.nilai(),
+            KataKunciSantri::Nik(nik) => self.nik == nik.nilai(),
+            KataKunciSantri::NamaTanggalLahir {
+                nama,
+                tanggal_lahir,
+            } => {
+                let nama = nama.to_lowercase();
+                self.tanggal_lahir == *tanggal_lahir && self.nama.to_lowercase().contains(&nama)
+            }
+        }
+    }
+
+    fn ringkasan(&self) -> RingkasanSantri {
+        RingkasanSantri {
+            id: self.id.clone(),
+            nomor: Some(self.nomor.clone()),
+            nama: self.nama.clone(),
+            jenis_kelamin: self.jenis_kelamin,
+            tanggal_lahir: Some(self.tanggal_lahir),
+            nama_kabkota: Some(self.kode_kabkota.nilai().to_owned()),
+        }
     }
 }
 

@@ -15,10 +15,10 @@ use app::features::wilayah::domain::KodeWilayah;
 use crate::bantuan::{buat_admin, buat_akun, siapkan_kabkota};
 
 /// NIK sintetis laki-laki lahir 12-03-1999 di kecamatan Donomulyo (350701).
-const NIK: &str = "3507011203990001";
+pub const NIK: &str = "3507011203990001";
 
 /// Kab. Malang sampai desa, ditambah Kota Malang sampai desa untuk cek cakupan DPD.
-async fn siapkan_wilayah() -> laravel::Result<()> {
+pub async fn siapkan_wilayah() -> laravel::Result<()> {
     siapkan_kabkota().await?;
     db::query!(
         "INSERT INTO wilayah (kode, nama, tingkat, kode_induk, created_at, updated_at) VALUES
@@ -34,7 +34,7 @@ async fn siapkan_wilayah() -> laravel::Result<()> {
 }
 
 /// 6 Desember 2026 pukul 10.00 WIB.
-fn pagi_ini(app: &Application) -> laravel::Result<()> {
+pub fn pagi_ini(app: &Application) -> laravel::Result<()> {
     app.travel_to("2026-12-06T03:00:00Z".parse::<Timestamp>()?);
     Ok(())
 }
@@ -60,7 +60,7 @@ fn foto(lebar: u32, tinggi: u32) -> Attachment {
     Attachment::fake_image("foto.png", lebar, tinggi)
 }
 
-async fn daftarkan(app: &Application, oleh: &Pengguna, kode_desa: &str) -> TestResponse {
+pub async fn daftarkan(app: &Application, oleh: &Pengguna, kode_desa: &str) -> TestResponse {
     app.post("/santri")
         .from("/santri/baru")
         .acting_as(oleh)
@@ -74,7 +74,7 @@ async fn jumlah_santri() -> laravel::Result<i64> {
     Ok(jumlah.unwrap_or_default())
 }
 
-async fn id_santri() -> laravel::Result<String> {
+pub async fn id_santri() -> laravel::Result<String> {
     let id: Option<String> = db::query!("SELECT id::text FROM santri").scalar().await?;
     id.ok_or_else(|| laravel::Error::msg("santri tidak tersimpan"))
 }
@@ -240,7 +240,7 @@ async fn priv_04_foto_hanya_untuk_pengguna_yang_berhak(app: Application) -> lara
     Ok(())
 }
 
-async fn buat_dpd(username: &str, kabkota: &str) -> laravel::Result<Pengguna> {
+pub async fn buat_dpd(username: &str, kabkota: &str) -> laravel::Result<Pengguna> {
     let kode_kabkota = KodeWilayah::dari(kabkota)?;
     buat_akun(username, JenisAkun::Dpd { kode_kabkota }).await
 }

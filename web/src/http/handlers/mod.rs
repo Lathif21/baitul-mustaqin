@@ -1,9 +1,11 @@
 pub mod akun;
 pub mod akun_baru;
 pub mod beranda;
+pub mod cari_santri;
 pub mod foto_santri;
 pub mod kelola_akun;
 pub mod log;
 pub mod pendaftaran_santri;
 pub mod reset_password;
+pub mod ringkasan_santri;
 pub mod santri_baru;

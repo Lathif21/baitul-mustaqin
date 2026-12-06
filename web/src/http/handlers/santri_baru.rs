@@ -17,6 +17,7 @@ use crate::features::wilayah::use_cases::{DaftarPilihan, PilihanWilayah, Terpili
 use crate::http::cakupan::cakupan_untuk;
 use crate::http::handlers::pendaftaran_santri::{daftarkan, galat_pendaftaran, pesan_tersimpan};
 use crate::http::konteks::konteks_oleh;
+use crate::waktu::ke_tanggal;
 
 const PESAN_DESA: &str = "Pilih desa/kelurahan domisili.";
 
@@ -167,9 +168,7 @@ fn isian_domisili(form: &FormulirSantri) -> laravel::Result<IsianDomisili> {
 }
 
 fn tanggal(tanggal: Date) -> laravel::Result<Tanggal> {
-    let bulan = u8::try_from(tanggal.month())?;
-    let hari = u8::try_from(tanggal.day())?;
-    let Ok(tanggal) = Tanggal::dari(i32::from(tanggal.year()), bulan, hari) else {
+    let Ok(tanggal) = ke_tanggal(tanggal) else {
         invalid!(tanggal_lahir => "Tanggal harus DD-MM-YYYY.");
     };
     Ok(tanggal)

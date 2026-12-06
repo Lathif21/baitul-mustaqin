@@ -19,6 +19,7 @@ function keluar(): void {
             <Link href="/" class="font-semibold">Baitul Mustaqin</Link>
             <nav aria-label="Menu utama" class="flex flex-wrap gap-4">
                 <Link href="/" class="underline">Beranda</Link>
+                <Link href="/santri/cari" class="underline">Cari santri</Link>
                 <Link href="/santri/baru" class="underline">Daftarkan santri</Link>
                 <template v-if="pengguna?.isAdmin">
                     <Link href="/akun" class="underline">Kelola akun</Link>

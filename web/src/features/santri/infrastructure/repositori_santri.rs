@@ -4,8 +4,12 @@ use laravel::time::civil::Date;
 
 use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
-use crate::features::santri::domain::{GagalSimpanSantri, RepositoriSantri, SantriBaru};
+use crate::features::santri::domain::{
+    GagalSimpanSantri, HasilCari, KataKunciSantri, ProfilRingkas, RepositoriSantri, SantriBaru,
+};
 use crate::waktu::{ke_date, ke_timestamp};
+
+use super::pencarian_santri;
 
 pub struct RepositoriSantriDatabase;
 
@@ -24,6 +28,26 @@ impl RepositoriSantri for RepositoriSantriDatabase {
             }
             Err(galat) => Err(GalatPenyimpanan::dari(galat).into()),
         }
+    }
+
+    async fn cari(
+        &self,
+        kata: &KataKunciSantri,
+        cakupan: &CakupanWilayah,
+    ) -> Result<HasilCari, GalatPenyimpanan> {
+        pencarian_santri::cari(kata, cakupan)
+            .await
+            .map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn ringkasan(
+        &self,
+        id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> Result<Option<ProfilRingkas>, GalatPenyimpanan> {
+        pencarian_santri::ringkasan(id, cakupan)
+            .await
+            .map_err(GalatPenyimpanan::dari)
     }
 
     async fn path_foto(

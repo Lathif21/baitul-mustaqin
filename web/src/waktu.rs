@@ -41,6 +41,13 @@ pub fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
     Ok(Date::new(tahun, bulan, hari)?)
 }
 
+/// `date` dari query sebagai tanggal kalender domain.
+pub fn ke_tanggal(tanggal: Date) -> laravel::Result<Tanggal> {
+    let bulan = u8::try_from(tanggal.month())?;
+    let hari = u8::try_from(tanggal.day())?;
+    Ok(Tanggal::dari(i32::from(tanggal.year()), bulan, hari)?)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

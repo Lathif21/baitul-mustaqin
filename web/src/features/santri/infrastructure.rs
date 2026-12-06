@@ -1,4 +1,5 @@
 mod foto;
+mod pencarian_santri;
 mod repositori_santri;
 
 use laravel::db;
