@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::db;
 use laravel::hash::Password;
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::prelude::*;
@@ -6,10 +7,12 @@ use laravel::validation::invalid;
 
 use crate::features::akun::domain::Username;
 use crate::features::akun::infrastructure::{
-    KredensialFormulir, Pengguna, RepositoriKunciDatabase, waktu_sekarang,
+    KredensialFormulir, Pengguna, RepositoriKunciDatabase,
 };
 use crate::features::akun::use_cases::{GagalMasuk, Masuk};
+use crate::features::log::infrastructure::RepositoriLogDatabase;
 use crate::http::handlers::beranda;
+use crate::http::konteks::konteks_tamu;
 
 const PESAN_KREDENSIAL_SALAH: &str = "Username atau password salah.";
 const PESAN_TERKUNCI: &str = "Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.";
@@ -29,6 +32,7 @@ pub async fn show_masuk() -> Page {
 }
 
 /// AUTH-01: satu pesan untuk username atau password yang salah; kunci akun mengikuti OP-08.
+/// Percobaan, penghitung gagal, dan entri log tersimpan dalam satu transaksi (LOG-01).
 pub async fn masuk(
     auth: Auth<Pengguna>,
     Valid(form): Valid<FormulirMasuk>,
@@ -40,8 +44,10 @@ pub async fn masuk(
         auth: &auth,
         password: &form.password,
     };
-    let masuk = Masuk::new(kredensial, RepositoriKunciDatabase);
-    match masuk.jalankan(&username, waktu_sekarang()).await {
+    let masuk = Masuk::new(kredensial, RepositoriKunciDatabase, RepositoriLogDatabase);
+    let konteks = konteks_tamu();
+    let hasil = db::transaction(async |_| Ok(masuk.jalankan(&username, &konteks).await)).await?;
+    match hasil {
         Ok(pengguna) => auth.login(&pengguna).await?,
         Err(GagalMasuk::KredensialSalah) => invalid!(username => PESAN_KREDENSIAL_SALAH),
         Err(GagalMasuk::Terkunci) => invalid!(username => PESAN_TERKUNCI),

@@ -7,5 +7,5 @@ mod masuk;
 
 pub use buat_akun::{BuatAkun, DataAkunBaru, GagalBuatAkun, JenisAkun};
 pub use cakupan::{GagalTentukanCakupan, TentukanCakupan};
-pub use kelola_akun::{GagalKelolaAkun, KelolaAkun};
+pub use kelola_akun::{GagalKelolaAkun, KelolaAkun, UbahAkun};
 pub use masuk::{GagalMasuk, Masuk};

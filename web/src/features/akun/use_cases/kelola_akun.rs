@@ -2,6 +2,7 @@ use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::akun::domain::{
     GagalUbahAkun, PasswordBaru, RepositoriPengguna, RingkasanAkun,
 };
+use crate::features::log::domain::{Aksi, Entitas, EntriLog, KonteksAksi, PencatatAktivitas};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalKelolaAkun {
@@ -36,8 +37,7 @@ impl From<GagalUbahAkun> for GagalKelolaAkun {
     }
 }
 
-/// Admin melihat, menonaktifkan, mengaktifkan, dan mereset password akun (AUTH-02). Setelah
-/// reset, pengguna tidak wajib mengganti password (D-51).
+/// Admin melihat daftar dan rincian akun (AUTH-02).
 pub struct KelolaAkun<P> {
     pengguna: P,
 }
@@ -55,17 +55,37 @@ impl<P: RepositoriPengguna> KelolaAkun<P> {
     pub async fn daftar(&self) -> Result<Vec<RingkasanAkun>, GalatPenyimpanan> {
         self.pengguna.daftar().await
     }
+}
 
-    /// `pelaku_id` adalah Admin yang sedang login.
-    pub async fn nonaktifkan(&self, pelaku_id: &str, id: &str) -> Result<(), GagalKelolaAkun> {
-        if pelaku_id == id {
+/// Admin menonaktifkan, mengaktifkan, dan mereset password akun (AUTH-02); setiap perubahan
+/// dicatat di log atas nama Admin di `konteks` (LOG-01). Setelah reset, pengguna tidak wajib
+/// mengganti password (D-51).
+pub struct UbahAkun<P, L> {
+    pengguna: P,
+    log: L,
+    konteks: KonteksAksi,
+}
+
+impl<P: RepositoriPengguna, L: PencatatAktivitas> UbahAkun<P, L> {
+    pub fn new(pengguna: P, log: L, konteks: KonteksAksi) -> Self {
+        Self {
+            pengguna,
+            log,
+            konteks,
+        }
+    }
+
+    pub async fn nonaktifkan(&self, id: &str) -> Result<(), GagalKelolaAkun> {
+        if self.konteks.pengguna_id.as_deref() == Some(id) {
             return Err(GagalKelolaAkun::NonaktifkanDiriSendiri);
         }
-        Ok(self.pengguna.nonaktifkan(id).await?)
+        self.pengguna.nonaktifkan(id).await?;
+        self.catat(Aksi::AkunDinonaktifkan, id).await
     }
 
     pub async fn aktifkan(&self, id: &str) -> Result<(), GagalKelolaAkun> {
-        Ok(self.pengguna.aktifkan(id).await?)
+        self.pengguna.aktifkan(id).await?;
+        self.catat(Aksi::AkunDiaktifkan, id).await
     }
 
     pub async fn reset_password(
@@ -73,90 +93,16 @@ impl<P: RepositoriPengguna> KelolaAkun<P> {
         id: &str,
         password: &PasswordBaru,
     ) -> Result<(), GagalKelolaAkun> {
-        Ok(self.pengguna.ganti_password(id, password).await?)
+        self.pengguna.ganti_password(id, password).await?;
+        self.catat(Aksi::PasswordDireset, id).await
+    }
+
+    async fn catat(&self, aksi: Aksi, id: &str) -> Result<(), GagalKelolaAkun> {
+        let entri = EntriLog::baru(&self.konteks, aksi, Some(Entitas::pengguna(id)));
+        Ok(self.log.catat(&entri).await?)
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::features::akun::domain::{AkunBaru, Role, Username};
-    use crate::features::akun::memori::RepositoriPenggunaMemori;
-
-    async fn akun(pengguna: &RepositoriPenggunaMemori, username: &str, role: Role) -> String {
-        let akun = AkunBaru {
-            username: Username::dari(username).unwrap(),
-            nama_tampilan: username.to_owned(),
-            role,
-        };
-        let password = PasswordBaru::dari("password-sintetis").unwrap();
-        (&pengguna).buat(&akun, &password).await.unwrap();
-        pengguna.id_dari(username)
-    }
-
-    fn dpd() -> Role {
-        Role::Dpd {
-            dpd_id: "dpd-1".to_owned(),
-        }
-    }
-
-    #[tokio::test]
-    async fn auth_02_menonaktifkan_lalu_mengaktifkan_akun_dpd() {
-        let pengguna = RepositoriPenggunaMemori::default();
-        let admin = akun(&pengguna, "admin", Role::Admin).await;
-        let dpd = akun(&pengguna, "dpd-malang", dpd()).await;
-        let kelola = KelolaAkun::new(&pengguna);
-
-        kelola.nonaktifkan(&admin, &dpd).await.unwrap();
-        assert!(!pengguna.is_aktif(&dpd));
-
-        kelola.aktifkan(&dpd).await.unwrap();
-        assert!(pengguna.is_aktif(&dpd));
-    }
-
-    #[tokio::test]
-    async fn auth_02_admin_tidak_bisa_menonaktifkan_dirinya_sendiri() {
-        let pengguna = RepositoriPenggunaMemori::default();
-        let admin = akun(&pengguna, "admin", Role::Admin).await;
-
-        let hasil = KelolaAkun::new(&pengguna).nonaktifkan(&admin, &admin).await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "nonaktifkan_diri_sendiri");
-    }
-
-    #[tokio::test]
-    async fn auth_02_admin_aktif_terakhir_tidak_bisa_dinonaktifkan() {
-        let pengguna = RepositoriPenggunaMemori::default();
-        let admin = akun(&pengguna, "admin", Role::Admin).await;
-        let kedua = akun(&pengguna, "admin-2", Role::Admin).await;
-        let kelola = KelolaAkun::new(&pengguna);
-        kelola.nonaktifkan(&admin, &kedua).await.unwrap();
-
-        let hasil = kelola.nonaktifkan("akun-lain", &admin).await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "admin_aktif_terakhir");
-    }
-
-    #[tokio::test]
-    async fn auth_02_mereset_password_akun() {
-        let pengguna = RepositoriPenggunaMemori::default();
-        let dpd = akun(&pengguna, "dpd-malang", dpd()).await;
-        let baru = PasswordBaru::dari("password-baru-1").unwrap();
-
-        KelolaAkun::new(&pengguna)
-            .reset_password(&dpd, &baru)
-            .await
-            .unwrap();
-
-        assert_eq!(pengguna.password(&dpd), "password-baru-1");
-    }
-
-    #[tokio::test]
-    async fn auth_02_menolak_akun_yang_tidak_ada() {
-        let pengguna = RepositoriPenggunaMemori::default();
-
-        let hasil = KelolaAkun::new(&pengguna).aktifkan("tidak-ada").await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "akun_tidak_ditemukan");
-    }
-}
+#[path = "kelola_akun_tests.rs"]
+mod tests;

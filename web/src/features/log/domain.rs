@@ -1,0 +1,206 @@
+use std::future::Future;
+use std::time::SystemTime;
+
+use crate::bersama::GalatPenyimpanan;
+
+/// Entri log dihapus setelah berumur lebih dari 6 bulan kalender (LOG-03).
+pub const UMUR_LOG_BULAN: u32 = 6;
+
+/// Aksi yang dicatat (LOG-01). Kodenya stabil: disimpan di database dan menjadi kunci label di
+/// Vue. Aksi fitur lain ditambahkan oleh tugasnya masing-masing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Aksi {
+    LoginBerhasil,
+    LoginGagal,
+    AkunDibuat,
+    AkunDinonaktifkan,
+    AkunDiaktifkan,
+    PasswordDireset,
+}
+
+impl Aksi {
+    pub const SEMUA: [Self; 6] = [
+        Self::LoginBerhasil,
+        Self::LoginGagal,
+        Self::AkunDibuat,
+        Self::AkunDinonaktifkan,
+        Self::AkunDiaktifkan,
+        Self::PasswordDireset,
+    ];
+
+    pub fn kode(self) -> &'static str {
+        match self {
+            Self::LoginBerhasil => "login_berhasil",
+            Self::LoginGagal => "login_gagal",
+            Self::AkunDibuat => "akun_dibuat",
+            Self::AkunDinonaktifkan => "akun_dinonaktifkan",
+            Self::AkunDiaktifkan => "akun_diaktifkan",
+            Self::PasswordDireset => "password_direset",
+        }
+    }
+
+    pub fn dari_kode(kode: &str) -> Option<Self> {
+        Self::SEMUA.into_iter().find(|aksi| aksi.kode() == kode)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sumber {
+    Web,
+    Pos,
+}
+
+impl Sumber {
+    pub fn kode(self) -> &'static str {
+        match self {
+            Self::Web => "web",
+            Self::Pos => "pos",
+        }
+    }
+}
+
+/// Siapa, kapan, dan dari mana sebuah aksi dilakukan. `waktu` adalah waktu kejadian: untuk aksi
+/// pos yang offline, waktu di perangkat, bukan waktu sinkron (LOG-02).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KonteksAksi {
+    pub waktu: SystemTime,
+    pub pengguna_id: Option<String>,
+    pub sumber: Sumber,
+    pub perangkat_id: Option<String>,
+}
+
+impl KonteksAksi {
+    pub fn web(waktu: SystemTime, pengguna_id: Option<String>) -> Self {
+        Self {
+            waktu,
+            pengguna_id,
+            sumber: Sumber::Web,
+            perangkat_id: None,
+        }
+    }
+
+    /// Konteks yang sama atas nama pengguna lain, misalnya akun yang baru saja login.
+    pub fn oleh(&self, pengguna_id: String) -> Self {
+        Self {
+            pengguna_id: Some(pengguna_id),
+            ..self.clone()
+        }
+    }
+}
+
+/// Jenis dan ID entitas yang terkena aksi; hanya ID, tanpa data pribadi (PRIV-01).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Entitas {
+    pub jenis: &'static str,
+    pub id: String,
+}
+
+impl Entitas {
+    pub fn pengguna(id: &str) -> Self {
+        Self {
+            jenis: "pengguna",
+            id: id.to_owned(),
+        }
+    }
+}
+
+/// Satu entri log. `alasan` berisi kode kesalahan atau alasan yang diketik pengguna, tidak
+/// pernah nama, NIK, alamat, atau data pribadi lain.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EntriLog {
+    pub konteks: KonteksAksi,
+    pub aksi: Aksi,
+    pub entitas: Option<Entitas>,
+    pub alasan: Option<String>,
+}
+
+impl EntriLog {
+    pub fn baru(konteks: &KonteksAksi, aksi: Aksi, entitas: Option<Entitas>) -> Self {
+        Self {
+            konteks: konteks.clone(),
+            aksi,
+            entitas,
+            alasan: None,
+        }
+    }
+
+    pub fn dengan_alasan(self, alasan: &str) -> Self {
+        Self {
+            alasan: Some(alasan.to_owned()),
+            ..self
+        }
+    }
+}
+
+/// Port pencatat. Adaptor database menulis di transaksi yang sedang berjalan, sehingga entri log
+/// tersimpan bersama aksinya atau tidak sama sekali.
+pub trait PencatatAktivitas {
+    fn catat(&self, entri: &EntriLog) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+}
+
+/// Filter halaman log (LOG-04). `pengguna_id` cocok dengan pelaku atau akun yang terkena aksi.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FilterLog {
+    pub pengguna_id: Option<String>,
+    pub aksi: Option<Aksi>,
+    pub mulai: Option<SystemTime>,
+    pub sebelum: Option<SystemTime>,
+}
+
+/// Baris halaman log, siap ditampilkan.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BarisLog {
+    pub waktu: SystemTime,
+    pub username_pelaku: Option<String>,
+    pub aksi: String,
+    pub entitas: Option<String>,
+    pub username_entitas: Option<String>,
+    pub alasan: Option<String>,
+    pub sumber: String,
+}
+
+pub const UKURAN_HALAMAN_LOG: u32 = 50;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HalamanLog {
+    pub baris: Vec<BarisLog>,
+    pub ada_berikutnya: bool,
+}
+
+/// Port pembaca dan pembersih log. Tidak ada ubah atau hapus per entri (LOG-03).
+pub trait RepositoriLog {
+    /// Urut dari yang terbaru; `halaman` mulai dari 1.
+    fn daftar(
+        &self,
+        filter: &FilterLog,
+        halaman: u32,
+    ) -> impl Future<Output = Result<HalamanLog, GalatPenyimpanan>> + Send;
+
+    /// Menghapus entri yang `waktu`-nya lebih dari [`UMUR_LOG_BULAN`] bulan sebelum `sekarang`.
+    fn hapus_yang_kedaluwarsa(
+        &self,
+        sekarang: SystemTime,
+    ) -> impl Future<Output = Result<u64, GalatPenyimpanan>> + Send;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn log_01_kode_aksi_stabil_dan_bisa_dibaca_kembali() {
+        for aksi in Aksi::SEMUA {
+            assert_eq!(Aksi::dari_kode(aksi.kode()), Some(aksi));
+        }
+        assert_eq!(Aksi::LoginGagal.kode(), "login_gagal");
+        assert_eq!(Aksi::dari_kode("tidak_ada"), None);
+    }
+
+    #[test]
+    fn log_02_konteks_web_tanpa_perangkat() {
+        let konteks = KonteksAksi::web(SystemTime::UNIX_EPOCH, Some("p-1".to_owned()));
+
+        assert_eq!(konteks.sumber.kode(), "web");
+        assert_eq!(konteks.perangkat_id, None);
+    }
+}

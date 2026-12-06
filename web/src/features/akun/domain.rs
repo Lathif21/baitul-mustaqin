@@ -59,6 +59,9 @@ impl StatusKunci {
 
 /// Akun yang password-nya cocok; hanya akun aktif yang boleh masuk (AUTH-02).
 pub trait AkunMasuk {
+    /// UUID akun dalam bentuk teks.
+    fn id(&self) -> String;
+
     fn is_aktif(&self) -> bool;
 }
 
@@ -71,6 +74,12 @@ pub trait PemeriksaKredensial {
         &self,
         username: &Username,
     ) -> impl Future<Output = Result<Option<Self::Akun>, GalatPenyimpanan>> + Send;
+
+    /// ID akun dengan username itu, tanpa memeriksa password; untuk log login gagal (D-56).
+    fn cari_id(
+        &self,
+        username: &Username,
+    ) -> impl Future<Output = Result<Option<String>, GalatPenyimpanan>> + Send;
 }
 
 /// Port penyimpanan status kunci per username.

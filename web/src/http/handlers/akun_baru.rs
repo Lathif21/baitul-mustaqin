@@ -1,3 +1,5 @@
+use laravel::auth::Authenticated;
+use laravel::db;
 use laravel::hash::Password;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -5,13 +7,15 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::features::akun::domain::{PasswordBaru, Username};
-use crate::features::akun::infrastructure::RepositoriPenggunaDatabase;
+use crate::features::akun::infrastructure::{Pengguna, RepositoriPenggunaDatabase};
 use crate::features::akun::use_cases::{BuatAkun, DataAkunBaru, GagalBuatAkun, JenisAkun};
 use crate::features::dpd::infrastructure::RepositoriDpdDatabase;
-use crate::features::dpd::use_cases::GagalBuatDpd;
+use crate::features::dpd::use_cases::{BuatDpd, GagalBuatDpd};
+use crate::features::log::infrastructure::RepositoriLogDatabase;
 use crate::features::wilayah::domain::KodeWilayah;
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 use crate::features::wilayah::use_cases::DaftarKabkota;
+use crate::http::konteks::konteks_oleh;
 
 const PESAN_USERNAME: &str = "Username harus 3–32 huruf kecil, angka, titik, _ atau -.";
 const PESAN_KABKOTA: &str = "Pilih kab/kota untuk akun DPD.";
@@ -52,16 +56,17 @@ pub async fn create() -> laravel::Result<Page> {
     ))
 }
 
-pub async fn store(Valid(form): Valid<FormulirAkun>) -> laravel::Result<Redirect> {
+/// Akun baru dan entri log-nya tersimpan dalam satu transaksi (LOG-01).
+pub async fn store(
+    pengguna: Authenticated<Pengguna>,
+    Valid(form): Valid<FormulirAkun>,
+) -> laravel::Result<Redirect> {
     let data = data_akun(&form)?;
-    let password = password_baru(&form.password)?;
-    let buat = BuatAkun::new(
-        RepositoriPenggunaDatabase,
-        RepositoriWilayahDatabase,
-        RepositoriDpdDatabase,
-    );
-    match buat.jalankan(&data, &password).await {
-        Ok(()) => Ok(Redirect::to("/akun").with("status", "Akun dibuat.")),
+    let dpd = BuatDpd::new(RepositoriWilayahDatabase, RepositoriDpdDatabase);
+    let buat = BuatAkun::new(RepositoriPenggunaDatabase, dpd, RepositoriLogDatabase);
+    let konteks = konteks_oleh(&pengguna);
+    match db::transaction(async |_| Ok(buat.jalankan(&data, &konteks).await)).await? {
+        Ok(_) => Ok(Redirect::to("/akun").with("status", "Akun dibuat.")),
         Err(GagalBuatAkun::UsernameSudahAda) => invalid!(username => "Username sudah dipakai."),
         Err(GagalBuatAkun::NamaTampilanKosong) => {
             invalid!(nama_tampilan => "Nama tampilan wajib diisi.")
@@ -80,6 +85,7 @@ fn data_akun(form: &FormulirAkun) -> laravel::Result<DataAkunBaru> {
         username,
         nama_tampilan: form.nama_tampilan.clone(),
         jenis: jenis_akun(form)?,
+        password: password_baru(&form.password)?,
     })
 }
 

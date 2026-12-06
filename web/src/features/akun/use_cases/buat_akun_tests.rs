@@ -1,6 +1,9 @@
+use std::time::{Duration, SystemTime};
+
 use super::*;
 use crate::features::akun::memori::RepositoriPenggunaMemori;
 use crate::features::dpd::memori::RepositoriDpdMemori;
+use crate::features::log::memori::PencatatMemori;
 use crate::features::wilayah::domain::Wilayah;
 use crate::features::wilayah::memori::RepositoriWilayahMemori;
 
@@ -8,6 +11,7 @@ struct Repositori {
     pengguna: RepositoriPenggunaMemori,
     wilayah: RepositoriWilayahMemori,
     dpd: RepositoriDpdMemori,
+    log: PencatatMemori,
 }
 
 impl Repositori {
@@ -23,13 +27,14 @@ impl Repositori {
             pengguna: RepositoriPenggunaMemori::default(),
             wilayah,
             dpd: RepositoriDpdMemori::default(),
+            log: PencatatMemori::default(),
         }
     }
 
-    async fn buat(&self, data: &DataAkunBaru) -> Result<(), GagalBuatAkun> {
-        let password = PasswordBaru::dari("password-sintetis").unwrap();
-        BuatAkun::new(&self.pengguna, &self.wilayah, &self.dpd)
-            .jalankan(data, &password)
+    async fn buat(&self, data: &DataAkunBaru) -> Result<String, GagalBuatAkun> {
+        let dpd = BuatDpd::new(&self.wilayah, &self.dpd);
+        BuatAkun::new(&self.pengguna, dpd, &self.log)
+            .jalankan(data, &konteks())
             .await
     }
 }
@@ -39,7 +44,13 @@ fn data(username: &str, nama_tampilan: &str, jenis: JenisAkun) -> DataAkunBaru {
         username: Username::dari(username).unwrap(),
         nama_tampilan: nama_tampilan.to_owned(),
         jenis,
+        password: PasswordBaru::dari("password-sintetis").unwrap(),
     }
+}
+
+fn konteks() -> KonteksAksi {
+    let waktu = SystemTime::UNIX_EPOCH + Duration::from_secs(1_800_000_000);
+    KonteksAksi::web(waktu, Some("admin-pelaku".to_owned()))
 }
 
 fn dpd(kode: &str) -> JenisAkun {
@@ -104,6 +115,7 @@ async fn auth_02_menolak_username_yang_sudah_dipakai() {
         .await;
 
     assert_eq!(hasil.unwrap_err().kode(), "username_sudah_ada");
+    assert_eq!(repositori.log.semua().len(), 1);
 }
 
 #[tokio::test]
@@ -115,4 +127,17 @@ async fn auth_02_menolak_nama_tampilan_kosong() {
         .await;
 
     assert_eq!(hasil.unwrap_err().kode(), "nama_tampilan_kosong");
+}
+
+#[tokio::test]
+async fn log_01_akun_baru_dicatat_atas_nama_admin_dengan_entitas_akun_baru() {
+    let repositori = Repositori::baru().await;
+
+    let id = repositori
+        .buat(&data("dpd-malang", "DPD", dpd("3507")))
+        .await
+        .unwrap();
+
+    let harapan = EntriLog::baru(&konteks(), Aksi::AkunDibuat, Some(Entitas::pengguna(&id)));
+    assert_eq!(repositori.log.semua(), [harapan]);
 }

@@ -16,9 +16,9 @@ impl RepositoriPengguna for RepositoriPenggunaDatabase {
         &self,
         akun: &AkunBaru,
         password: &PasswordBaru,
-    ) -> Result<(), GagalSimpanPengguna> {
+    ) -> Result<String, GagalSimpanPengguna> {
         match sisipkan(akun, password).await {
-            Ok(()) => Ok(()),
+            Ok(id) => Ok(id),
             Err(galat) if db::is_unique_violation(&galat) => {
                 Err(GagalSimpanPengguna::UsernameSudahAda)
             }
@@ -132,9 +132,9 @@ fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanAkun> {
 }
 
 /// Dalam savepoint, agar pelanggaran unik tidak membatalkan transaksi pemanggil.
-async fn sisipkan(akun: &AkunBaru, password: &PasswordBaru) -> laravel::Result<()> {
+async fn sisipkan(akun: &AkunBaru, password: &PasswordBaru) -> laravel::Result<String> {
     let dpd_id = akun.role.dpd_id().map(str::parse::<Uuid>).transpose()?;
-    db::transaction(async |_| {
+    let pengguna = db::transaction(async |_| {
         create!(Pengguna {
             username: akun.username.nilai(),
             password: password.nilai(),
@@ -146,5 +146,5 @@ async fn sisipkan(akun: &AkunBaru, password: &PasswordBaru) -> laravel::Result<(
         .await
     })
     .await?;
-    Ok(())
+    Ok(pengguna.id.to_string())
 }

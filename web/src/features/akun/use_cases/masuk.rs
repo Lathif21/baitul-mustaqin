@@ -5,6 +5,7 @@ use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::akun::domain::{
     AkunMasuk, PemeriksaKredensial, RepositoriKunci, StatusKunci, Username,
 };
+use crate::features::log::domain::{Aksi, Entitas, EntriLog, KonteksAksi, PencatatAktivitas};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalMasuk {
@@ -27,23 +28,48 @@ impl KodeKesalahan for GagalMasuk {
     }
 }
 
-/// Login dengan username dan password, dengan kunci akun OP-08 (AUTH-01).
-pub struct Masuk<K, R> {
+/// Login dengan username dan password, dengan kunci akun OP-08 (AUTH-01). Setiap percobaan
+/// dicatat di log (LOG-01); login gagal menunjuk akun yang dicoba bila ada (D-56).
+pub struct Masuk<K, R, L> {
     kredensial: K,
     kunci: R,
+    log: L,
 }
 
-impl<K: PemeriksaKredensial + Sync, R: RepositoriKunci + Sync> Masuk<K, R> {
-    pub fn new(kredensial: K, kunci: R) -> Self {
-        Self { kredensial, kunci }
+impl<K, R, L> Masuk<K, R, L>
+where
+    K: PemeriksaKredensial + Sync,
+    R: RepositoriKunci + Sync,
+    L: PencatatAktivitas + Sync,
+{
+    pub fn new(kredensial: K, kunci: R, log: L) -> Self {
+        Self {
+            kredensial,
+            kunci,
+            log,
+        }
     }
 
-    /// Selama terkunci, password tidak diperiksa sama sekali.
     pub async fn jalankan(
         &self,
         username: &Username,
-        sekarang: SystemTime,
+        konteks: &KonteksAksi,
     ) -> Result<K::Akun, GagalMasuk> {
+        let hasil = self.coba(username, konteks.waktu).await;
+        let entri = match &hasil {
+            Ok(akun) => EntriLog::baru(&konteks.oleh(akun.id()), Aksi::LoginBerhasil, None),
+            Err(GagalMasuk::Penyimpanan(_)) => return hasil,
+            Err(galat @ (GagalMasuk::KredensialSalah | GagalMasuk::Terkunci)) => self
+                .entri_gagal(username, konteks)
+                .await?
+                .dengan_alasan(galat.kode()),
+        };
+        self.log.catat(&entri).await?;
+        hasil
+    }
+
+    /// Selama terkunci, password tidak diperiksa sama sekali.
+    async fn coba(&self, username: &Username, sekarang: SystemTime) -> Result<K::Akun, GagalMasuk> {
         let status = self.kunci.baca(username).await?;
         if status.is_terkunci(sekarang) {
             return Err(GagalMasuk::Terkunci);
@@ -62,6 +88,17 @@ impl<K: PemeriksaKredensial + Sync, R: RepositoriKunci + Sync> Masuk<K, R> {
             }
         }
     }
+
+    /// Teks username tidak pernah dicatat; hanya ID akunnya bila username itu ada.
+    async fn entri_gagal(
+        &self,
+        username: &Username,
+        konteks: &KonteksAksi,
+    ) -> Result<EntriLog, GalatPenyimpanan> {
+        let akun = self.kredensial.cari_id(username).await?;
+        let entitas = akun.as_deref().map(Entitas::pengguna);
+        Ok(EntriLog::baru(konteks, Aksi::LoginGagal, entitas))
+    }
 }
 
 fn alasan_gagal(status: StatusKunci, sekarang: SystemTime) -> GagalMasuk {
@@ -72,100 +109,5 @@ fn alasan_gagal(status: StatusKunci, sekarang: SystemTime) -> GagalMasuk {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::time::Duration;
-
-    use super::*;
-    use crate::features::akun::memori::{AkunUji, KredensialMemori, RepositoriKunciMemori};
-
-    fn pukul(detik: u64) -> SystemTime {
-        SystemTime::UNIX_EPOCH + Duration::from_secs(1_800_000_000 + detik)
-    }
-
-    fn admin() -> Username {
-        Username::dari("admin").unwrap()
-    }
-
-    fn aktif() -> Option<AkunUji> {
-        Some(AkunUji { aktif: true })
-    }
-
-    async fn gagal_berulang(kunci: &RepositoriKunciMemori, kali: u32) {
-        let masuk = Masuk::new(KredensialMemori(None), kunci);
-        for _ in 0..kali {
-            let _ = masuk.jalankan(&admin(), pukul(0)).await;
-        }
-    }
-
-    #[tokio::test]
-    async fn auth_01_masuk_dengan_password_yang_cocok() {
-        let kunci = RepositoriKunciMemori::default();
-
-        let akun = Masuk::new(KredensialMemori(aktif()), &kunci)
-            .jalankan(&admin(), pukul(0))
-            .await;
-
-        assert_eq!(akun.unwrap(), AkunUji { aktif: true });
-    }
-
-    #[tokio::test]
-    async fn auth_01_menolak_password_salah_dengan_kode_umum() {
-        let kunci = RepositoriKunciMemori::default();
-
-        let hasil = Masuk::new(KredensialMemori(None), &kunci)
-            .jalankan(&admin(), pukul(0))
-            .await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "kredensial_salah");
-        assert_eq!(kunci.status(&admin()).gagal(), 1);
-    }
-
-    #[tokio::test]
-    async fn auth_02_menolak_akun_nonaktif_dengan_kode_yang_sama() {
-        let kunci = RepositoriKunciMemori::default();
-        let nonaktif = Some(AkunUji { aktif: false });
-
-        let hasil = Masuk::new(KredensialMemori(nonaktif), &kunci)
-            .jalankan(&admin(), pukul(0))
-            .await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "kredensial_salah");
-    }
-
-    #[tokio::test]
-    async fn auth_01_mengunci_pada_gagal_kelima() {
-        let kunci = RepositoriKunciMemori::default();
-        gagal_berulang(&kunci, 4).await;
-
-        let hasil = Masuk::new(KredensialMemori(None), &kunci)
-            .jalankan(&admin(), pukul(0))
-            .await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "akun_terkunci");
-    }
-
-    #[tokio::test]
-    async fn auth_01_menolak_password_benar_selama_terkunci() {
-        let kunci = RepositoriKunciMemori::default();
-        gagal_berulang(&kunci, 5).await;
-
-        let hasil = Masuk::new(KredensialMemori(aktif()), &kunci)
-            .jalankan(&admin(), pukul(14 * 60))
-            .await;
-
-        assert_eq!(hasil.unwrap_err().kode(), "akun_terkunci");
-    }
-
-    #[tokio::test]
-    async fn auth_01_masuk_lagi_setelah_kunci_berakhir_dan_hitungan_direset() {
-        let kunci = RepositoriKunciMemori::default();
-        gagal_berulang(&kunci, 5).await;
-
-        let hasil = Masuk::new(KredensialMemori(aktif()), &kunci)
-            .jalankan(&admin(), pukul(15 * 60))
-            .await;
-
-        assert!(hasil.is_ok());
-        assert_eq!(kunci.status(&admin()), StatusKunci::default());
-    }
-}
+#[path = "masuk_tests.rs"]
+mod tests;

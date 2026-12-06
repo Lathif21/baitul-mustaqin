@@ -1,4 +1,5 @@
 use laravel::auth::Authenticated;
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::str::Uuid;
@@ -6,10 +7,23 @@ use serde_json::{Value, json};
 
 use crate::features::akun::domain::RingkasanAkun;
 use crate::features::akun::infrastructure::{Pengguna, RepositoriPenggunaDatabase};
-use crate::features::akun::use_cases::{GagalKelolaAkun, KelolaAkun};
+use crate::features::akun::use_cases::{GagalKelolaAkun, KelolaAkun, UbahAkun};
+use crate::features::log::infrastructure::RepositoriLogDatabase;
+use crate::http::konteks::konteks_oleh;
 
 pub fn kelola() -> KelolaAkun<RepositoriPenggunaDatabase> {
     KelolaAkun::new(RepositoriPenggunaDatabase)
+}
+
+/// Perubahan akun atas nama Admin yang login; dicatat di log (LOG-01).
+pub fn ubah_oleh(
+    pengguna: &Pengguna,
+) -> UbahAkun<RepositoriPenggunaDatabase, RepositoriLogDatabase> {
+    UbahAkun::new(
+        RepositoriPenggunaDatabase,
+        RepositoriLogDatabase,
+        konteks_oleh(pengguna),
+    )
 }
 
 /// AUTH-02: daftar akun Admin dan DPD.
@@ -39,13 +53,19 @@ pub async fn nonaktifkan(
     pengguna: Authenticated<Pengguna>,
     Params(id): Params<Uuid>,
 ) -> laravel::Result<Redirect> {
-    let pelaku = pengguna.id.to_string();
-    let hasil = kelola().nonaktifkan(&pelaku, &id.to_string()).await;
+    let ubah = ubah_oleh(&pengguna);
+    let id = id.to_string();
+    let hasil = db::transaction(async |_| Ok(ubah.nonaktifkan(&id).await)).await?;
     kembali_dengan_pesan(hasil, "Akun dinonaktifkan.")
 }
 
-pub async fn aktifkan(Params(id): Params<Uuid>) -> laravel::Result<Redirect> {
-    let hasil = kelola().aktifkan(&id.to_string()).await;
+pub async fn aktifkan(
+    pengguna: Authenticated<Pengguna>,
+    Params(id): Params<Uuid>,
+) -> laravel::Result<Redirect> {
+    let ubah = ubah_oleh(&pengguna);
+    let id = id.to_string();
+    let hasil = db::transaction(async |_| Ok(ubah.aktifkan(&id).await)).await?;
     kembali_dengan_pesan(hasil, "Akun diaktifkan.")
 }
 

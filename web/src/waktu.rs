@@ -1,0 +1,46 @@
+//! Konversi antara waktu domain (`SystemTime`, tanpa framework) dan waktu Laravel Rust
+//! (`Timestamp`). Hanya dipakai di infrastruktur dan handler.
+
+use std::time::{Duration, SystemTime};
+
+use laravel::time::Timestamp;
+use laravel::time::civil::Date;
+use laravel::time::tz;
+
+/// Waktu sekarang dari jam aplikasi, agar tes bisa memajukan waktu (`app.travel`).
+pub fn sekarang() -> SystemTime {
+    ke_waktu_sistem(laravel::now().timestamp())
+}
+
+/// Presisi detik cukup untuk masa kunci dan log.
+pub fn ke_waktu_sistem(waktu: Timestamp) -> SystemTime {
+    let detik = u64::try_from(waktu.as_second()).unwrap_or_default();
+    SystemTime::UNIX_EPOCH + Duration::from_secs(detik)
+}
+
+pub fn ke_timestamp(waktu: SystemTime) -> laravel::Result<Timestamp> {
+    Ok(Timestamp::try_from(waktu)?)
+}
+
+/// WIB tidak memakai musim panas, jadi selisih tetap +07.00 tanpa basis data zona waktu.
+const SELISIH_WIB_JAM: i8 = 7;
+
+/// Awal tanggal itu (pukul 00.00) menurut WIB, misalnya untuk filter tanggal di layar.
+pub fn awal_hari_wib(tanggal: Date) -> laravel::Result<SystemTime> {
+    let awal = tz::offset(SELISIH_WIB_JAM).to_timestamp(tanggal.at(0, 0, 0, 0))?;
+    Ok(ke_waktu_sistem(awal))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn log_04_awal_hari_wib_adalah_pukul_17_utc_hari_sebelumnya() {
+        let tanggal: Date = "2026-12-06".parse().unwrap();
+
+        let awal = ke_timestamp(awal_hari_wib(tanggal).unwrap()).unwrap();
+
+        assert_eq!(awal.to_string(), "2026-12-05T17:00:00Z");
+    }
+}

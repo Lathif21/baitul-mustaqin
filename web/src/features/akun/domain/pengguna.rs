@@ -94,12 +94,13 @@ pub enum GagalUbahAkun {
 
 /// Port penyimpanan akun. `id` adalah UUID akun dalam bentuk teks.
 pub trait RepositoriPengguna {
-    /// Menolak username yang sudah dipakai walau ada dua permintaan bersamaan.
+    /// Mengembalikan ID akun baru. Menolak username yang sudah dipakai walau ada dua permintaan
+    /// bersamaan.
     fn buat(
         &self,
         akun: &AkunBaru,
         password: &PasswordBaru,
-    ) -> impl Future<Output = Result<(), GagalSimpanPengguna>> + Send;
+    ) -> impl Future<Output = Result<String, GagalSimpanPengguna>> + Send;
 
     fn temukan(
         &self,

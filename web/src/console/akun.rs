@@ -1,9 +1,13 @@
 use laravel::console::{Console, command};
+use laravel::db;
 
 use crate::features::akun::domain::{PasswordBaru, Username};
 use crate::features::akun::infrastructure::RepositoriPenggunaDatabase;
 use crate::features::akun::use_cases::{BuatAkun, DataAkunBaru, GagalBuatAkun, JenisAkun};
 use crate::features::dpd::infrastructure::RepositoriDpdDatabase;
+use crate::features::dpd::use_cases::BuatDpd;
+use crate::features::log::domain::KonteksAksi;
+use crate::features::log::infrastructure::RepositoriLogDatabase;
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 
 const PANJANG_PASSWORD: usize = 16;
@@ -27,26 +31,27 @@ pub async fn buat_admin(
         username,
         nama_tampilan,
         jenis: JenisAkun::Admin,
+        password: PasswordBaru::dari(&laravel::str::password(PANJANG_PASSWORD))?,
     };
-    let password = PasswordBaru::dari(&laravel::str::password(PANJANG_PASSWORD))?;
-    let hasil = simpan_admin(&data, &password).await;
-    laporkan(console, hasil, &password)
+    let hasil = simpan_admin(&data).await?;
+    laporkan(console, hasil, &data.password)
 }
 
-async fn simpan_admin(data: &DataAkunBaru, password: &PasswordBaru) -> Result<(), GagalBuatAkun> {
-    let wilayah = RepositoriWilayahDatabase;
-    BuatAkun::new(RepositoriPenggunaDatabase, wilayah, RepositoriDpdDatabase)
-        .jalankan(data, password)
-        .await
+/// Dijalankan dari terminal server, tanpa Admin yang login: pelaku di log kosong (LOG-01).
+async fn simpan_admin(data: &DataAkunBaru) -> laravel::Result<Result<String, GagalBuatAkun>> {
+    let dpd = BuatDpd::new(RepositoriWilayahDatabase, RepositoriDpdDatabase);
+    let buat = BuatAkun::new(RepositoriPenggunaDatabase, dpd, RepositoriLogDatabase);
+    let konteks = KonteksAksi::web(crate::waktu::sekarang(), None);
+    db::transaction(async |_| Ok(buat.jalankan(data, &konteks).await)).await
 }
 
 fn laporkan(
     console: &mut Console,
-    hasil: Result<(), GagalBuatAkun>,
+    hasil: Result<String, GagalBuatAkun>,
     password: &PasswordBaru,
 ) -> laravel::Result<u8> {
     match hasil {
-        Ok(()) => tampilkan_password(console, password),
+        Ok(_) => tampilkan_password(console, password),
         Err(GagalBuatAkun::NamaTampilanKosong) => gagal(console, "Nama tampilan wajib diisi."),
         Err(GagalBuatAkun::UsernameSudahAda) => gagal(console, "Username sudah dipakai."),
         Err(galat @ (GagalBuatAkun::Dpd(_) | GagalBuatAkun::Penyimpanan(_))) => Err(galat.into()),

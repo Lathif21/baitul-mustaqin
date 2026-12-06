@@ -1,5 +1,3 @@
-use std::time::{Duration, SystemTime};
-
 use laravel::auth::{Auth, Authenticatable, RememberToken};
 use laravel::hash::{Password, PasswordHash};
 use laravel::model::model;
@@ -62,6 +60,10 @@ impl Pengguna {
 }
 
 impl AkunMasuk for Pengguna {
+    fn id(&self) -> String {
+        self.id.to_string()
+    }
+
     fn is_aktif(&self) -> bool {
         self.aktif
     }
@@ -79,6 +81,14 @@ impl PemeriksaKredensial for KredensialFormulir<'_> {
     async fn periksa(&self, username: &Username) -> Result<Option<Pengguna>, GalatPenyimpanan> {
         self.auth
             .validate(username.nilai(), self.password)
+            .await
+            .map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn cari_id(&self, username: &Username) -> Result<Option<String>, GalatPenyimpanan> {
+        let username = username.nilai();
+        db::query!("SELECT id::text FROM pengguna WHERE username = {username}")
+            .scalar::<String>()
             .await
             .map_err(GalatPenyimpanan::dari)
     }
@@ -172,7 +182,7 @@ async fn simpan_ke_pengguna(
 }
 
 fn ke_status(tersimpan: &KunciTersimpan) -> StatusKunci {
-    let sampai = tersimpan.terkunci_sampai.map(ke_waktu_sistem);
+    let sampai = tersimpan.terkunci_sampai.map(crate::waktu::ke_waktu_sistem);
     StatusKunci::baru(tersimpan.gagal, sampai)
 }
 
@@ -186,15 +196,4 @@ fn dari_status(status: StatusKunci) -> Result<KunciTersimpan, GalatPenyimpanan> 
         gagal: status.gagal(),
         terkunci_sampai,
     })
-}
-
-/// Waktu sekarang dari jam aplikasi, agar tes bisa memajukan waktu (`app.travel`).
-pub fn waktu_sekarang() -> SystemTime {
-    ke_waktu_sistem(laravel::now().timestamp())
-}
-
-/// Presisi detik cukup untuk masa kunci 15 menit.
-fn ke_waktu_sistem(waktu: Timestamp) -> SystemTime {
-    let detik = u64::try_from(waktu.as_second()).unwrap_or_default();
-    SystemTime::UNIX_EPOCH + Duration::from_secs(detik)
 }

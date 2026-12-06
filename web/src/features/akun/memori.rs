@@ -12,24 +12,63 @@ use super::domain::{
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AkunUji {
+    pub id: String,
     pub aktif: bool,
 }
 
+impl AkunUji {
+    pub fn aktif(id: &str) -> Self {
+        Self {
+            id: id.to_owned(),
+            aktif: true,
+        }
+    }
+}
+
 impl AkunMasuk for AkunUji {
+    fn id(&self) -> String {
+        self.id.clone()
+    }
+
     fn is_aktif(&self) -> bool {
         self.aktif
     }
 }
 
-/// Hasil pemeriksaan password yang sudah ditentukan tes: `None` berarti username atau password
-/// salah.
-pub struct KredensialMemori(pub Option<AkunUji>);
+/// Hasil pemeriksaan password yang sudah ditentukan tes.
+pub struct KredensialMemori {
+    akun: Option<AkunUji>,
+    id_terdaftar: Option<String>,
+}
+
+impl KredensialMemori {
+    /// Password cocok untuk akun ini.
+    pub fn terdaftar(akun: AkunUji) -> Self {
+        let id_terdaftar = Some(akun.id.clone());
+        Self {
+            akun: Some(akun),
+            id_terdaftar,
+        }
+    }
+
+    /// Password salah; `id_terdaftar` kosong berarti username-nya tidak ada.
+    pub fn password_salah(id_terdaftar: Option<&str>) -> Self {
+        Self {
+            akun: None,
+            id_terdaftar: id_terdaftar.map(str::to_owned),
+        }
+    }
+}
 
 impl PemeriksaKredensial for KredensialMemori {
     type Akun = AkunUji;
 
     async fn periksa(&self, _username: &Username) -> Result<Option<AkunUji>, GalatPenyimpanan> {
-        Ok(self.0.clone())
+        Ok(self.akun.clone())
+    }
+
+    async fn cari_id(&self, _username: &Username) -> Result<Option<String>, GalatPenyimpanan> {
+        Ok(self.id_terdaftar.clone())
     }
 }
 
@@ -137,7 +176,7 @@ impl RepositoriPengguna for &RepositoriPenggunaMemori {
         &self,
         akun: &AkunBaru,
         password: &PasswordBaru,
-    ) -> Result<(), GagalSimpanPengguna> {
+    ) -> Result<String, GagalSimpanPengguna> {
         let mut semua = self.akun.lock().unwrap();
         if semua.iter().any(|ada| ada.akun.username == akun.username) {
             return Err(GagalSimpanPengguna::UsernameSudahAda);
@@ -145,12 +184,12 @@ impl RepositoriPengguna for &RepositoriPenggunaMemori {
         let id = format!("akun-{}", semua.len() + 1);
         let password = password.nilai().to_owned();
         semua.push(AkunTersimpan {
-            id,
+            id: id.clone(),
             akun: akun.clone(),
             aktif: true,
             password,
         });
-        Ok(())
+        Ok(id)
     }
 
     async fn temukan(&self, id: &str) -> Result<Option<RingkasanAkun>, GalatPenyimpanan> {

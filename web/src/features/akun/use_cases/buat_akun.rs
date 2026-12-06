@@ -4,6 +4,7 @@ use crate::features::akun::domain::{
 };
 use crate::features::dpd::domain::RepositoriDpd;
 use crate::features::dpd::use_cases::{BuatDpd, GagalBuatDpd};
+use crate::features::log::domain::{Aksi, Entitas, EntriLog, KonteksAksi, PencatatAktivitas};
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
 /// Akun DPD dipilih lewat kab/kota-nya; DPD dibuat bila belum ada (D-54).
@@ -17,6 +18,7 @@ pub struct DataAkunBaru {
     pub username: Username,
     pub nama_tampilan: String,
     pub jenis: JenisAkun,
+    pub password: PasswordBaru,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -52,24 +54,30 @@ impl From<GagalSimpanPengguna> for GagalBuatAkun {
 }
 
 /// Admin membuat akun Admin atau DPD (AUTH-02); juga dipakai perintah Admin pertama (D-51).
-pub struct BuatAkun<P, W, D> {
+/// Akun baru dicatat di log (LOG-01).
+pub struct BuatAkun<P, W, D, L> {
     pengguna: P,
     dpd: BuatDpd<W, D>,
+    log: L,
 }
 
-impl<P: RepositoriPengguna, W: RepositoriWilayah, D: RepositoriDpd> BuatAkun<P, W, D> {
-    pub fn new(pengguna: P, wilayah: W, dpd: D) -> Self {
-        Self {
-            pengguna,
-            dpd: BuatDpd::new(wilayah, dpd),
-        }
+impl<P, W, D, L> BuatAkun<P, W, D, L>
+where
+    P: RepositoriPengguna,
+    W: RepositoriWilayah,
+    D: RepositoriDpd,
+    L: PencatatAktivitas,
+{
+    pub fn new(pengguna: P, dpd: BuatDpd<W, D>, log: L) -> Self {
+        Self { pengguna, dpd, log }
     }
 
+    /// Mengembalikan ID akun baru.
     pub async fn jalankan(
         &self,
         data: &DataAkunBaru,
-        password: &PasswordBaru,
-    ) -> Result<(), GagalBuatAkun> {
+        konteks: &KonteksAksi,
+    ) -> Result<String, GagalBuatAkun> {
         let nama_tampilan = data.nama_tampilan.trim();
         if nama_tampilan.is_empty() {
             return Err(GagalBuatAkun::NamaTampilanKosong);
@@ -79,7 +87,10 @@ impl<P: RepositoriPengguna, W: RepositoriWilayah, D: RepositoriDpd> BuatAkun<P, 
             nama_tampilan: nama_tampilan.to_owned(),
             role: self.role_untuk(&data.jenis).await?,
         };
-        Ok(self.pengguna.buat(&akun, password).await?)
+        let id = self.pengguna.buat(&akun, &data.password).await?;
+        let entri = EntriLog::baru(konteks, Aksi::AkunDibuat, Some(Entitas::pengguna(&id)));
+        self.log.catat(&entri).await?;
+        Ok(id)
     }
 
     async fn role_untuk(&self, jenis: &JenisAkun) -> Result<Role, GagalBuatAkun> {
