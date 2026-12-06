@@ -37,6 +37,7 @@ const labelAksi: Record<string, string> = {
     akun_dinonaktifkan: 'Akun dinonaktifkan',
     akun_diaktifkan: 'Akun diaktifkan',
     password_direset: 'Password direset',
+    santri_dibuat: 'Santri didaftarkan',
 };
 
 const labelAlasan: Record<string, string> = {

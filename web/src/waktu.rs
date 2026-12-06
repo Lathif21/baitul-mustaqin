@@ -7,6 +7,8 @@ use laravel::time::Timestamp;
 use laravel::time::civil::Date;
 use laravel::time::tz;
 
+use crate::bersama::Tanggal;
+
 /// Waktu sekarang dari jam aplikasi, agar tes bisa memajukan waktu (`app.travel`).
 pub fn sekarang() -> SystemTime {
     ke_waktu_sistem(laravel::now().timestamp())
@@ -29,6 +31,14 @@ const SELISIH_WIB_JAM: i8 = 7;
 pub fn awal_hari_wib(tanggal: Date) -> laravel::Result<SystemTime> {
     let awal = tz::offset(SELISIH_WIB_JAM).to_timestamp(tanggal.at(0, 0, 0, 0))?;
     Ok(ke_waktu_sistem(awal))
+}
+
+/// Tanggal kalender domain sebagai `date` untuk query.
+pub fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
+    let tahun = i16::try_from(tanggal.tahun())?;
+    let bulan = i8::try_from(tanggal.bulan())?;
+    let hari = i8::try_from(tanggal.hari())?;
+    Ok(Date::new(tahun, bulan, hari)?)
 }
 
 #[cfg(test)]

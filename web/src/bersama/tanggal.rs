@@ -8,7 +8,8 @@ const DETIK_SEHARI: u64 = 24 * 60 * 60;
 
 /// Tanggal kalender tanpa jam dan zona, misalnya tanggal pendaftaran santri (`YYMMDD` di nomor
 /// santri: tanggal WIB saat disimpan, D-58) atau tanggal lahir.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+/// Urutan perbandingan mengikuti kalender: tahun, lalu bulan, lalu hari.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Tanggal {
     tahun: i32,
     bulan: u8,

@@ -1,8 +1,14 @@
+mod foto;
+mod repositori_santri;
+
 use laravel::db;
-use laravel::time::civil::Date;
 
 use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::wilayah::domain::KodeWilayah;
+use crate::waktu::ke_date;
+
+pub use foto::PenyimpanFotoDisk;
+pub use repositori_santri::RepositoriSantriDatabase;
 
 use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};
 
@@ -42,11 +48,4 @@ async fn ambil(tanggal: &Tanggal, kode_dpd: &KodeWilayah) -> laravel::Result<u16
     .await?;
     let urutan = urutan.ok_or_else(|| laravel::Error::msg("urutan nomor santri tidak kembali"))?;
     Ok(u16::try_from(urutan)?)
-}
-
-fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
-    let tahun = i16::try_from(tanggal.tahun())?;
-    let bulan = i8::try_from(tanggal.bulan())?;
-    let hari = i8::try_from(tanggal.hari())?;
-    Ok(Date::new(tahun, bulan, hari)?)
 }

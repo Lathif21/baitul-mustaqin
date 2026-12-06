@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{akun, akun_baru, beranda, kelola_akun, log, reset_password};
+use crate::http::handlers::{
+    akun, akun_baru, beranda, foto_santri, kelola_akun, log, reset_password, santri_baru,
+};
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
 pub fn routes(route: &mut Router) {
@@ -15,10 +17,18 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", beranda::show);
             route.post("/keluar", akun::keluar);
+            rute_santri(route);
             route.middleware(hanya_admin).group(rute_pusat);
         });
 
     route.fallback(async || laravel::abort(404));
+}
+
+/// Santri untuk Admin dan DPD; setiap handler membatasi data dengan cakupan wilayah (D-55).
+fn rute_santri(route: &mut Router) {
+    route.get("/santri/baru", santri_baru::create);
+    route.post("/santri", santri_baru::store);
+    route.get("/santri/{santri}/foto", foto_santri::show);
 }
 
 /// Fitur pusat, khusus Admin (AUTH-04): kelola akun dan log sekarang; kamar, loker, kartu, impor,

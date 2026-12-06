@@ -1,4 +1,4 @@
-//! Santri: nomor santri (SAN-02); data, domisili, dan foto santri menyusul tugas Langkah 2.
+//! Santri: pendaftaran dengan domisili dan foto (SAN-01, FOTO-01/02), nomor santri (SAN-02).
 
 pub mod domain;
 pub mod infrastructure;

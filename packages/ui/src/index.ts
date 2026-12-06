@@ -9,3 +9,14 @@ export {
     formatWaktu,
     type HasilBacaTanggal,
 } from './tanggal';
+export {
+    areaPotong,
+    batasiPosisi,
+    posisiAwal,
+    ubahZoom,
+    UKURAN_FOTO,
+    ZOOM_MAKS,
+    type Posisi,
+    type Ruang,
+    type Ukuran,
+} from './bingkai-foto';

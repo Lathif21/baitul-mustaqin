@@ -16,16 +16,18 @@ pub enum Aksi {
     AkunDinonaktifkan,
     AkunDiaktifkan,
     PasswordDireset,
+    SantriDibuat,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 6] = [
+    pub const SEMUA: [Self; 7] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
         Self::AkunDinonaktifkan,
         Self::AkunDiaktifkan,
         Self::PasswordDireset,
+        Self::SantriDibuat,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -36,6 +38,7 @@ impl Aksi {
             Self::AkunDinonaktifkan => "akun_dinonaktifkan",
             Self::AkunDiaktifkan => "akun_diaktifkan",
             Self::PasswordDireset => "password_direset",
+            Self::SantriDibuat => "santri_dibuat",
         }
     }
 
@@ -99,6 +102,13 @@ impl Entitas {
     pub fn pengguna(id: &str) -> Self {
         Self {
             jenis: "pengguna",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn santri(id: &str) -> Self {
+        Self {
+            jenis: "santri",
             id: id.to_owned(),
         }
     }

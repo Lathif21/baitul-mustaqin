@@ -7,6 +7,7 @@ mod dpd;
 mod kelola_akun;
 mod log;
 mod nik;
+mod pendaftaran_santri;
 mod santri;
 mod tampilan;
 mod wilayah;
