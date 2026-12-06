@@ -59,6 +59,8 @@ export async function simpanDanLihatNomor(page: Page): Promise<void> {
     await expect(page.getByLabel('Nama', { exact: true })).toHaveValue('');
 }
 
+const BATAS_PROSES_FOTO_MS = 15_000;
+
 /** Memilih file gambar, lalu memakai hasil crop-nya (dengan perbesaran bila diberikan). */
 export async function pilihFotoFile(page: Page, gambar: Buffer, zoom?: string): Promise<void> {
     await page.getByLabel('Pilih file').setInputFiles({
@@ -69,7 +71,13 @@ export async function pilihFotoFile(page: Page, gambar: Buffer, zoom?: string): 
     await expect(page.getByTestId('bingkai-foto')).toBeVisible();
     if (zoom !== undefined) await page.getByLabel('Perbesar').fill(zoom);
     await page.getByRole('button', { name: 'Pakai foto' }).click();
-    await expect(page.getByAltText('Foto santri terpilih')).toBeVisible();
+    await tungguPratinjauFoto(page);
+}
+
+/** Crop dan encoding JPEG di peramban bisa melewati 5 detik di runner CI yang sibuk. */
+export async function tungguPratinjauFoto(page: Page): Promise<void> {
+    const pratinjau = page.getByAltText('Foto santri terpilih');
+    await expect(pratinjau).toBeVisible({ timeout: BATAS_PROSES_FOTO_MS });
 }
 
 /** Isian multipart untuk pendaftaran langsung lewat HTTP, berdomisili di Kota Malang. */

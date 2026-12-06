@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { masukSebagaiAdmin } from './bantuan';
-import { DONOMULYO, isiDataSantri, nikUji, simpanDanLihatNomor } from './santri-uji';
+import {
+    DONOMULYO,
+    isiDataSantri,
+    nikUji,
+    simpanDanLihatNomor,
+    tungguPratinjauFoto,
+} from './santri-uji';
 
 // Kamera palsu Chromium: video uji bawaan, izin kamera diberikan tanpa dialog.
 test.use({
@@ -20,7 +26,7 @@ test.describe('FOTO-01 foto dari kamera', () => {
         await expect(page.getByLabel('Pratinjau kamera')).toBeVisible();
         await page.getByRole('button', { name: 'Jepret' }).click();
         await page.getByRole('button', { name: 'Pakai foto' }).click();
-        await expect(page.getByAltText('Foto santri terpilih')).toBeVisible();
+        await tungguPratinjauFoto(page);
 
         await simpanDanLihatNomor(page);
     });

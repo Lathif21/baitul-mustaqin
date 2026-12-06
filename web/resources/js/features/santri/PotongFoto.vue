@@ -21,6 +21,8 @@ const gambar = ref<HTMLImageElement | null>(null);
 const ruang = ref<Ruang | null>(null);
 const posisi = ref<Posisi>({ x: 0, y: 0, zoom: 1 });
 let seret: { x: number; y: number } | null = null;
+// Crop dan encoding JPEG bisa makan beberapa detik di perangkat lambat; tombol dikunci selama itu.
+const isMemproses = ref(false);
 
 const gaya = computed(() => {
     if (ruang.value === null) return {};
@@ -59,18 +61,28 @@ function perbesar(event: Event): void {
     posisi.value = ubahZoom(posisi.value, zoom, ruang.value);
 }
 
-function pakai(): void {
-    const img = gambar.value;
-    if (img === null || ruang.value === null) return;
+/** Bagian gambar di dalam bingkai, digambar ulang pada kanvas 600 × 800 px. */
+function kanvasPotongan(img: HTMLImageElement, ruangGambar: Ruang): HTMLCanvasElement {
     const kanvas = document.createElement('canvas');
-    kanvas.width = UKURAN_FOTO.lebar;
-    kanvas.height = UKURAN_FOTO.tinggi;
-    const area = areaPotong(posisi.value, ruang.value);
     const { lebar, tinggi } = UKURAN_FOTO;
+    kanvas.width = lebar;
+    kanvas.height = tinggi;
+    const area = areaPotong(posisi.value, ruangGambar);
     kanvas
         .getContext('2d')
         ?.drawImage(img, area.x, area.y, area.lebar, area.tinggi, 0, 0, lebar, tinggi);
-    kanvas.toBlob((foto) => foto && emit('selesai', foto), 'image/jpeg', 0.85);
+    return kanvas;
+}
+
+function pakai(): void {
+    const img = gambar.value;
+    if (img === null || ruang.value === null || isMemproses.value) return;
+    isMemproses.value = true;
+    const selesai = (foto: Blob | null): void => {
+        isMemproses.value = false;
+        if (foto) emit('selesai', foto);
+    };
+    kanvasPotongan(img, ruang.value).toBlob(selesai, 'image/jpeg', 0.85);
 }
 </script>
 
@@ -111,7 +123,7 @@ function pakai(): void {
             <button
                 type="button"
                 class="rounded bg-teal-700 px-3 py-1 text-white disabled:opacity-50"
-                :disabled="ruang === null"
+                :disabled="ruang === null || isMemproses"
                 @click="pakai"
             >
                 Pakai foto
@@ -119,6 +131,7 @@ function pakai(): void {
             <button type="button" class="rounded border px-3 py-1" @click="emit('batal')">
                 Batal
             </button>
+            <p v-if="isMemproses" aria-live="polite" class="text-sm">Memproses foto…</p>
         </div>
     </div>
 </template>
