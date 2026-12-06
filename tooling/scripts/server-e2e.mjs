@@ -1,6 +1,7 @@
 // Menjalankan web untuk tes end-to-end dengan database PostgreSQL sendiri (baitul_mustaqin_e2e),
 // dikosongkan dan dimigrasi ulang tiap kali. Alamat database diambil dari DATABASE_URL (CI) atau
-// web/.env, lalu nama databasenya diganti; password tidak pernah dicetak.
+// web/.env, lalu nama databasenya diganti; password tidak pernah dicetak. APP_KEY dibuat baru tiap
+// kali (kunci sekali pakai), karena CI tidak punya web/.env dan sesi e2e tidak perlu bertahan.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -21,7 +22,12 @@ function alamatDatabaseE2e() {
     return alamat.toString();
 }
 
-const env = { ...envDenganCargo(), APP_ENV: 'testing', DATABASE_URL: alamatDatabaseE2e() };
+const env = {
+    ...envDenganCargo(),
+    APP_ENV: 'testing',
+    APP_KEY: '',
+    DATABASE_URL: alamatDatabaseE2e(),
+};
 
 /**
  * @param {string} perintah
@@ -35,7 +41,22 @@ function jalankanSampaiSelesai(perintah, argumen, folder) {
     }
 }
 
+function kunciAplikasiSekaliPakai() {
+    const hasil = spawnSync(BINARY, ['key:generate', '--show'], {
+        cwd: WEB,
+        env,
+        encoding: 'utf8',
+    });
+    const kunci = hasil.stdout.trim();
+    if (hasil.status !== 0 || !kunci.startsWith('base64:')) {
+        console.error('Gagal membuat APP_KEY untuk e2e.');
+        process.exit(1);
+    }
+    return kunci;
+}
+
 jalankanSampaiSelesai('cargo', ['build', '-p', 'web'], ROOT);
+env.APP_KEY = kunciAplikasiSekaliPakai();
 jalankanSampaiSelesai(BINARY, ['migrate:fresh', '--force'], WEB);
 spawn(BINARY, ['serve', '--host', '127.0.0.1', '--port', port], {
     cwd: WEB,
