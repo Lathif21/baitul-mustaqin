@@ -1,7 +1,7 @@
 # Berkas ini berlaku untuk seluruh repositori.
 
 # Dependensi dan hasil build (folder build Cargo ada di luar repositori, lihat .cargo/config.toml)
-/node_modules/
+node_modules/
 /target/
 /.cargo/config.local.toml
 /web/public/build/
