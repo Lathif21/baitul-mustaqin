@@ -1,8 +1,8 @@
 # 01 · Overview
 
 Sistem presensi dan administrasi santri Yayasan Pondok Pesantren Baitul Mukhlashin (pusat di Kab.
-Malang). Plan ini ditulis per 29 November 2026 dan diperbarui 6 Desember 2026 untuk stack Laravel,
-Inertia + Vue, dan Rust.
+Malang). Plan ini ditulis per 29 November 2026 dan diperbarui 6 Desember 2026 untuk stack Laravel
+Rust, Inertia + Vue, dan Tauri.
 
 ## Konteks
 
@@ -16,7 +16,7 @@ yang diimpor dari file `.xls`. Per periode, santri yang datang berjumlah puluhan
 
 Sistem terdiri dari dua aplikasi:
 
-- **Web** (Laravel + Inertia + Vue): dipakai Admin dan DPD di browser untuk data santri, izin,
+- **Web** (Laravel Rust + Inertia + Vue): dipakai Admin dan DPD di browser untuk data santri, izin,
   master data, kartu, impor, laporan, dan log.
 - **Aplikasi pos** (Rust + Tauri, tampilan Vue): aplikasi desktop di satu perangkat di pos scan
   pusat untuk scan masuk, scan keluar, penitipan barang, dan tanda terima. Bekerja tanpa internet
@@ -28,8 +28,8 @@ Pengguna: **Admin** (pengurus pusat) dan **DPD** (pengurus daerah). Santri tidak
 
 Istilah domain ditulis dalam bahasa Indonesia, di kode maupun antarmuka. Istilah teknis
 (repository, use case, controller) tetap bahasa Inggris. Kolom "Kode" adalah bentuk dasarnya:
-`camelCase` untuk variabel dan fungsi di PHP dan TypeScript, `snake_case` di Rust dan database,
-`PascalCase` untuk class, struct, dan komponen Vue (`Santri`, `KedatanganAktif`).
+`camelCase` untuk variabel dan fungsi di TypeScript, `snake_case` di Rust dan database,
+`PascalCase` untuk struct, enum, dan komponen Vue (`Santri`, `KedatanganAktif`).
 
 | Istilah | Kode | Arti |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Istilah domain ditulis dalam bahasa Indonesia, di kode maupun antarmuka. Istilah
 | Pusat | `pusat` | Pondok pusat di Kab. Malang, satu-satunya tempat santri mondok. |
 | DPD | `dpd` | Pengurus daerah, satu per kabupaten/kota, kode = kode kab/kota. |
 | Admin | `admin` | Pengurus pusat. Akses penuh. |
-| Web | `web` | Aplikasi Laravel untuk Admin dan DPD. |
+| Web | `web` | Aplikasi Laravel Rust untuk Admin dan DPD. |
 | Aplikasi pos | `pos` | Aplikasi desktop di pos scan pusat. Bekerja offline. |
 | Perangkat | `perangkat` | Komputer pos yang didaftarkan Admin dan punya token sinkron. |
 | Wilayah | `wilayah` | Provinsi, kab/kota, kecamatan, desa/kelurahan berkode Kemendagri. |
@@ -127,12 +127,16 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-39 | Perangkat: scanner QR 2D USB (mode keyboard) dan printer struk thermal. |
 | D-40 | Diganti oleh D-42. (Sebelumnya: SvelteKit + TypeScript.) |
 | D-41 | Privasi mengikuti UU No. 27/2022 (UU PDP), termasuk persetujuan santri atas pengolahan datanya. |
-| D-42 | Web dan server: Laravel dengan Inertia + Vue (TypeScript); database PostgreSQL. |
+| D-42 | Diganti oleh D-49. (Sebelumnya: web dan server Laravel PHP dengan Inertia + Vue, PostgreSQL.) |
 | D-43 | Scan masuk, scan keluar, penitipan, pengambilan, dan tanda terima dijalankan di aplikasi pos: aplikasi desktop Rust (Tauri) dengan tampilan Vue, offline-first, di satu perangkat pusat, sinkron ke server Laravel. |
 | D-44 | Lint dan format TypeScript/Vue memakai Vite+ (oxlint dan oxfmt lewat `vp check`) bawaan starter kit Laravel Vue, bukan ESLint dan Prettier; batas kode di `CLAUDE.md` disetel di konfigurasinya. |
-| D-45 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (port `Transaksi`, `ModelDasar`) tinggal di `web/app/Bersama/` dengan lapisan `Domain` dan `Infrastructure`. Konsep domain bersama tetap di fitur pemiliknya. |
+| D-45 | Diganti oleh D-52. (Sebelumnya: kode teknis lintas fitur, seperti port `Transaksi` dan `ModelDasar`, di `web/app/Bersama/`.) |
 | D-47 | Data wilayah dimuat dari konversi Kepmendagri No. 300.2.2-2430 Tahun 2025 oleh `cahyadsn/wilayah` (MIT), dipatok ke satu commit dan disimpan sebagai CSV di `web/database/data/`; tes memeriksa jumlah per tingkat terhadap total keputusan. Kemendagri hanya menerbitkan PDF. |
 | D-48 | DPD tidak dibuat massal untuk semua kab/kota. Admin membuat DPD saat membuat akun DPD pertama untuk kab/kota itu, dengan nama bawaan "DPD <nama kab/kota>". |
+| D-49 | Web dan server: Laravel Rust (`laravel-rust`) dengan Inertia + Vue (TypeScript); database PostgreSQL. Server dan aplikasi pos satu bahasa, sehingga aturan bersama ditulis sekali di crate `crates/aturan/` dan dipakai keduanya. |
+| D-50 | Dependensi dan penyimpanan dijaga kecil: versi Laravel Rust dikunci (`=0.2.0`) dan dinaikkan dengan sengaja; crate seminimal mungkin dengan fitur yang perlu saja; build rilis dioptimalkan ukurannya (LTO, strip, `panic = "abort"`); folder build Cargo di luar repositori. |
+| D-51 | Akun: Admin pertama dibuat lewat perintah yang membuat password acak dan menampilkannya sekali; sesi web berakhir setelah 12 jam tanpa aktivitas; setelah reset oleh Admin, pengguna tidak wajib mengganti password; scheduler (penghapusan log) berjalan di staging dan produksi. |
+| D-52 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (`KodeKesalahan`, `GalatPenyimpanan`) tinggal di `web/src/bersama/`, tanpa Laravel. Konsep domain bersama tetap di fitur pemiliknya. |
 
 ## Open points
 
@@ -156,6 +160,7 @@ Belum diputuskan. Bangun usulannya dan buat mudah diubah.
 | OP-14 | Sistem operasi perangkat pusat? | Windows 10/11 64-bit. |
 | OP-15 | Pemasangan dan pembaruan aplikasi pos? | Installer pertama dipasang manual; pembaruan berikutnya lewat fitur update otomatis Tauri dari server sendiri. |
 | OP-16 | Perlindungan data santri di perangkat pos? | Enkripsi disk sistem operasi (BitLocker) wajib aktif, plus login aplikasi; database lokal tidak dienkripsi terpisah. |
+| OP-17 | Penyimpanan token perangkat, karena Laravel Rust belum punya Sanctum? | Kolom `token_hash` (SHA-256) dan `token_dicabut_at` di tabel `perangkat`; token acak ditampilkan sekali saat didaftarkan; middleware API pos mencocokkan hash dan menolak token yang dicabut. |
 
 ### Bahan yang ditunggu
 

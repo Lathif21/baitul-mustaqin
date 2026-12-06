@@ -3,21 +3,22 @@
 Dua database: **PostgreSQL** di server (sumber kebenaran) dan **SQLite** di aplikasi pos (salinan
 lokal dan antrean). Aturan migrasi ada di `.claude/rules/database.md`.
 
-## Konvensi server (Laravel)
+## Konvensi server (Laravel Rust)
 
 - Nama tabel dan kolom memakai istilah domain dalam `snake_case`, **tunggal** (`santri`, bukan
-  `santris`). Setiap model Eloquent menyetel `$table` secara eksplisit karena pluralisasi bawaan
-  Laravel berbahasa Inggris.
-- Primary key `id` bertipe UUID (UUIDv7, trait `HasUuids`). Entitas yang bisa dibuat di aplikasi pos
+  `santris`). Model `#[model]` Laravel Rust menyebut tabelnya secara eksplisit
+  (`#[model(table = "santri")]`) karena pluralisasi bawaannya berbahasa Inggris.
+- Primary key `id` bertipe UUID (UUIDv7, `laravel::str::uuid7()` atau kunci `Uuid` pada `#[model]`). Entitas yang bisa dibuat di aplikasi pos
   (kedatangan, penitipan, barang titipan, kejadian penitipan, jenis barang) memakai UUID yang dibuat
   perangkat, sehingga ID yang sama dipakai di kedua database.
 - `created_at`/`updated_at` bertipe `timestamptz`. Waktu disimpan dalam UTC dan ditampilkan dalam
   WIB; waktu kedatangan dan penitipan dibulatkan ke menit. `updated_at` juga menjadi cursor
   sinkronisasi, jadi setiap tabel yang ditarik aplikasi pos punya indeks pada `updated_at`.
-- Constraint yang tidak didukung Schema Builder (indeks unik parsial, exclusion constraint) ditulis
-  sebagai SQL mentah di dalam migrasi.
-- Tabel bawaan Laravel tetap dipakai sesuai fungsinya: `sessions`, `cache`, `jobs`, `job_batches`,
-  `failed_jobs`, `personal_access_tokens` (Sanctum, untuk token perangkat).
+- Tabel domain ditulis sebagai SQL di dalam migrasi Rust, karena Schema Builder Laravel Rust membuat
+  `timestamp` tanpa zona waktu dan tidak punya CHECK komposit, indeks unik parsial, maupun exclusion
+  constraint.
+- Tabel bawaan Laravel Rust dipakai sesuai fungsinya: `sessions` (`user_id` UUID), `cache`,
+  `cache_locks`, `jobs`, `job_batches`, `job_batch_jobs`, `failed_jobs`.
 
 ## Wilayah dan akun
 
@@ -40,24 +41,26 @@ tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
 | tingkat | text, selalu `kabkota` (CHECK) | Bersama `kode_kabkota` menjadi FK komposit ke `wilayah(kode, tingkat)`, sehingga database menjamin kode DPD adalah kab/kota |
 | nama | text | Bawaan "DPD <nama kab/kota>" (D-48) |
 
-**pengguna** — model autentikasi Laravel (menggantikan `users`).
+**pengguna** — model autentikasi Laravel Rust (`Authenticatable`).
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | username | text unik | Huruf kecil |
-| password | text | Hash bawaan Laravel (argon2id atau bcrypt) |
+| password | text | Hash bcrypt bawaan Laravel Rust |
 | nama_tampilan | text | |
 | role | enum `admin`, `dpd` | |
 | dpd_id | uuid FK dpd, null | Wajib jika `role = dpd`, kosong jika `admin` (CHECK) |
 | aktif | boolean | |
 | gagal_login, terkunci_sampai | int, timestamptz null | OP-08 |
 
-**perangkat** — perangkat pos terdaftar (AUTH-05). Token disimpan di `personal_access_tokens` dengan
-`tokenable` = perangkat.
+**perangkat** — perangkat pos terdaftar (AUTH-05). Laravel Rust belum punya Sanctum; usulan OP-17:
+hash token di tabel ini.
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
 | nama | text | Misalnya "Pos Utama" |
 | aktif | boolean | |
 | terakhir_sinkron_at | timestamptz null | |
+| token_hash | text unik | SHA-256 token sinkron; token asli hanya ditampilkan sekali (usulan OP-17) |
+| token_dicabut_at | timestamptz null | Token dicabut: API pos menolak (usulan OP-17) |
 
 ## Santri
 
@@ -74,7 +77,7 @@ tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
 | status_nik | enum `belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil` | NIK-04 |
 | no_hp | text null | Wajib untuk santri baru (aturan aplikasi) |
 | email | text null | |
-| foto_path | text null | Path di disk privat Laravel, bukan URL publik |
+| foto_path | text null | Path di disk privat (`storage/`), bukan URL publik |
 | tanggal_masuk_pertama | date null | |
 | dpd_pendaftar_id | uuid FK dpd null | DPD dari kode di nomor santri |
 | jumlah_kedatangan_sebelumnya | int null, ≥ 0 | Null = "belum diisi" |

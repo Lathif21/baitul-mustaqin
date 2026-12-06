@@ -2,16 +2,16 @@
 
 Setiap requirement punya ID dan acceptance criteria (AC). Istilah mengikuti `01-overview.md`; angka
 `D-xx` dan `OP-xx` merujuk ke decision log dan open points di sana. AC ditulis sebagai kondisi yang
-bisa diuji: unit test untuk aturan domain (PHP dan Rust), tes fitur Laravel untuk endpoint,
+bisa diuji: unit test untuk aturan domain (Rust), tes fitur `#[laravel::test]` untuk endpoint,
 Playwright untuk alur web, dan tes end-to-end aplikasi pos untuk alur scan.
 
-Tempat: **[web]** = aplikasi web Laravel, **[pos]** = aplikasi pos, **[server]** = aturan di server
+Tempat: **[web]** = aplikasi web Laravel Rust, **[pos]** = aplikasi pos, **[server]** = aturan di server
 yang berlaku untuk keduanya.
 
 ## PRIV · Privasi dan keamanan (berlaku untuk setiap perubahan)
 
 - **PRIV-01** Data pribadi (nama, NIK, alamat, no. HP, email, foto) tidak muncul di URL, log
-  aktivitas, log Laravel, maupun log aplikasi pos. Halaman memakai ID internal, bukan nomor santri
+  aktivitas, log server, maupun log aplikasi pos. Halaman memakai ID internal, bukan nomor santri
   atau NIK, di URL.
 - **PRIV-02** Setiap santri punya catatan persetujuan pengolahan data (waktu dan pencatat). Santri
   baru tidak bisa disimpan tanpa persetujuan. Santri lama: lihat OP-04.
@@ -225,7 +225,7 @@ besar. Setiap ekspor tercatat di log.
   kartu hanya ada di web (OP-11).
 - **OFF-05** [server, pos] Aturan bersama (jeda, urutan dan status kedatangan, urutan pengecekan scan
   masuk, saran loker, pembeda isi QR) memberi hasil yang sama di server dan aplikasi pos. AC: setiap
-  kasus di `fixtures/aturan/` lolos di tes PHP dan tes Rust.
+  kasus di `fixtures/aturan/` lolos di tes crate `aturan` yang dipakai server dan aplikasi pos.
 
 ## UI · Antarmuka
 

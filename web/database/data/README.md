@@ -1,7 +1,7 @@
 # Data wilayah
 
 `wilayah-kepmendagri-2025.csv` berisi kode dan nama wilayah administrasi pemerintahan (provinsi,
-kab/kota, kecamatan, desa/kelurahan) untuk seeder `WilayahSeeder` (WIL-01, D-11, D-47).
+kab/kota, kecamatan, desa/kelurahan) untuk seeder `wilayah` (WIL-01, D-11, D-47).
 
 ## Sumber
 
@@ -23,9 +23,10 @@ tingkat atas ke bawah agar induk selalu dimuat lebih dulu.
 
 1. Unduh `db/wilayah.sql` dari commit sumber yang baru, di folder terpisah.
 2. `node tooling/scripts/konversi-wilayah.mjs <wilayah.sql> web/database/data/wilayah-kepmendagri-2025.csv`
-3. Perbarui commit dan nomor Kepmendagri di README ini, lalu jalankan
-   `php artisan db:seed --class=WilayahSeeder`. Kode yang hilang dari edisi baru tidak dihapus,
-   karena mungkin sudah dipakai domisili santri (WIL-01).
+3. Perbarui commit dan nomor Kepmendagri di README ini. CSV ikut di dalam binary
+   (`include_str!`), jadi build ulang, lalu jalankan `web db:seed wilayah --force` (lokal:
+   `cargo run -p web -- db:seed wilayah` dari `web/`). Kode yang hilang dari edisi baru
+   tidak dihapus, karena mungkin sudah dipakai domisili santri (WIL-01).
 
 ## Lisensi sumber
 

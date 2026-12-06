@@ -9,41 +9,50 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 
 | Bagian | Pilihan | Catatan |
 | --- | --- | --- |
-| Server dan web | Laravel (PHP) | Satu aplikasi untuk Admin, DPD, dan API aplikasi pos |
-| Tampilan web | Inertia + Vue 3 (`<script setup>`, Composition API), TypeScript | Dari starter kit Vue resmi Laravel |
+| Server dan web | Laravel Rust (D-49) | Satu binary untuk Admin, DPD, API aplikasi pos, antrean, dan scheduler |
+| Tampilan web | Inertia + Vue 3 (`<script setup>`, Composition API), TypeScript | Kerangka `laravel/rust` dengan React diganti Vue |
 | Aplikasi pos | Tauri 2: inti Rust, tampilan Vue 3 + TypeScript | Logika, database lokal, sinkron, dan cetak di Rust |
 | Database server | PostgreSQL | Ekstensi `btree_gist` untuk constraint kedatangan |
 | Database lokal | SQLite di aplikasi pos | |
-| Pekerjaan latar | Antrean Laravel (driver database) dan scheduler | Impor, laporan besar, penghapusan log |
-| Autentikasi | Sesi Laravel untuk web; token Sanctum per perangkat untuk API pos | |
-| Tes | Pest/PHPUnit (PHP), Vitest (Vue), `cargo test` (Rust), Playwright (web), WebDriver Tauri (pos) | |
+| Pekerjaan latar | Antrean Laravel Rust (driver database) dan scheduler | Impor, laporan besar, penghapusan log |
+| Autentikasi | Sesi Laravel Rust untuk web; token perangkat buatan sendiri (hash di database) untuk API pos | Laravel Rust belum punya pengganti Sanctum |
+| Tes | `cargo test` (Rust, termasuk `#[laravel::test]` dengan PostgreSQL), Vitest (Vue), Playwright (web), WebDriver Tauri (pos) | |
 
 ### Versi terpasang (Langkah 1, 6 Desember 2026)
 
 | Komponen | Versi |
 | --- | --- |
-| PHP | 8.5.13 (8.6.0 baru rilis; dipilih 8.5 sampai Larastan dan PHPMD mendukung 8.6) |
-| Composer | 2.11.3 |
-| Laravel | 13.45.0, dari `laravel/vue-starter-kit` cabang `main` (Fortify 1.44, Wayfinder) |
-| Inertia | `inertia-laravel` 3.8.0, `@inertiajs/vue3` 3.11.0 |
+| Rust | 1.100.1 (edisi 2024); minimal 1.99 untuk Laravel Rust |
+| Laravel Rust | `laravel-rust` 0.2.0 (beta, dikunci `=0.2.0`, D-50), fitur `inertia`, `minijinja`, `database-postgres` |
+| Inertia | `@inertiajs/vue3` 3.11.0 |
 | Node / npm | 24.22.3 / 11.19.1 |
 | Vue / TypeScript | 3.5.47 / 5.9.3 |
 | Tailwind CSS | 4.3.5 |
 | Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
-| Pest / Vitest | 5.3.7 / 5.1.1 |
-| Larastan / Pint / PHPMD | 3.16.0 / 1.32.3 / 3.0.0 |
+| Vitest / Playwright | 5.1.1 / 1.65.2 |
 | PostgreSQL | 18.7 |
-| Rust / Tauri | Belum dipasang; menyusul di Langkah 6 |
+| Tauri | Belum dipasang; menyusul di Langkah 6 |
+
+Toolchain Rust di Windows: `stable-x86_64-pc-windows-msvc` butuh Visual Studio Build Tools (C++),
+yang memerlukan persetujuan administrator. Sampai terpasang, PC pengembangan memakai
+`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Tauri di Langkah 6
+memakai MSVC. CI memakai Linux.
 
 ## Struktur repositori
 
-Satu repositori (monorepo) dengan npm workspaces untuk semua kode Vue.
+Satu repositori (monorepo): workspace Cargo untuk semua kode Rust dan npm workspaces untuk semua
+kode Vue.
 
 ```
-web/                  Laravel + Inertia + Vue
+web/                  Laravel Rust + Inertia + Vue (crate `web`, library `app`)
+  src/                  Kode Rust server
+  database/             Migrasi Rust, seeder, data wilayah
+  resources/            Halaman dan komponen Vue, template HTML
+  tests/                Tes integrasi dengan PostgreSQL
 pos/                  Aplikasi pos
   src/                  Tampilan Vue
-  src-tauri/            Inti Rust (Cargo crate)
+  src-tauri/            Inti Rust (anggota workspace Cargo)
+crates/aturan/        Crate aturan bersama server dan pos (dibuat di Langkah 5)
 packages/ui/          Komponen Vue bersama web dan pos (UI-04)
 fixtures/aturan/      Kasus uji aturan bersama dalam JSON (OFF-05)
 fixtures/aksi/        Contoh aksi perangkat sebagai kontrak API pos
@@ -53,6 +62,9 @@ tooling/              Workspace alat: batas kode bersama, skrip verify/format, t
   e2e/web/              Tes end-to-end web (Playwright)
 .githooks/            pre-commit, commit-msg, pre-push; aktifkan dengan `npm run hooks:install`
 .github/              CI: `npm run verify` dan `npm run test:e2e`
+Cargo.toml            Workspace Cargo: versi dependensi, lint Clippy, profil rilis (D-50)
+clippy.toml           Ambang batas kode CLAUDE.md untuk Clippy
+.cargo/config.toml    Folder build Cargo di luar repositori (`~/.cargo/build/baitul-mustaqin`)
 .claude/              Plan dan aturan kerja
 package.json          Skrip root: verify, format, test:e2e
 ```
@@ -64,27 +76,32 @@ Konfigurasi Vite+ di root berlaku juga untuk semua workspace, jadi root sengaja 
 
 Light Clean Architecture sesuai `.claude/rules/architecture.md`: aturan bisnis di `Domain`, alur
 di `UseCases`, akses database dan layanan luar di `Infrastructure`, dan lapisan masuk (controller,
-halaman, perintah Tauri) tetap tipis. Arah dependensi selalu ke dalam: `Domain` tidak mengenal
-Laravel, Eloquent, Tauri, maupun SQLite.
+halaman, perintah Tauri) tetap tipis. Arah dependensi selalu ke dalam: `domain` tidak mengenal
+Laravel Rust, Tauri, maupun SQLite.
 
-### Server (Laravel)
+### Server (Laravel Rust)
 
 ```
-web/app/Features/<Fitur>/
-  Domain/             Aturan murni PHP, tanpa Laravel
-  UseCases/           Satu class per use case
-  Infrastructure/     Model Eloquent, repository, adapter
-  Http/               Controller, Form Request, Resource
-web/app/Bersama/      Kode teknis lintas fitur (D-45)
-  Domain/             Port bersama, misalnya `Transaksi`
-  Infrastructure/     `ModelDasar` (UUIDv7, timestamptz), `TransaksiDatabase`, service provider
+web/src/features/<fitur>/
+  domain.rs           Aturan murni Rust, tanpa Laravel; port (trait repository)
+  use_cases.rs        Satu struct per use case, generik atas port
+  infrastructure.rs   Repository PostgreSQL (`db::query!`), adapter
+  memori.rs           Repository di memori untuk tes unit (`#[cfg(test)]`)
+  http.rs             Handler, input tervalidasi, props Inertia (bila ada)
+web/src/bersama/      Kode teknis lintas fitur tanpa Laravel (D-45): `KodeKesalahan`, `GalatPenyimpanan`
+web/src/http/         Middleware dan handler umum (beranda)
+web/src/routes/       Rute web dan API
+web/database/migrations/  Migrasi Rust; tabel domain ditulis dalam SQL (timestamptz, CHECK)
+web/database/seeders/     Seeder (`db:seed`), termasuk wilayah
 web/resources/js/pages/<fitur>/      Halaman Inertia
 web/resources/js/features/<fitur>/   Komponen Vue khusus web
 ```
 
-Setiap model Eloquent fitur menurunkan `ModelDasar` dan menyetel `$table`. Repository: interface di
-`Domain` fitur, implementasi Eloquent di `Infrastructure`, dan binding di service provider fitur.
-Tes arsitektur (`web/tests/Unit/ArsitekturTest.php`) menjaga aturan lapisan dan model ini.
+Sebuah file boleh dipecah menjadi folder (`domain/mod.rs`, …) bila melewati sekitar 200 baris.
+Repository: trait di `domain` fitur, implementasi PostgreSQL di `infrastructure`; use case menerima
+implementasinya sebagai parameter generik. Kunci UUIDv7 dibuat dengan `laravel::str::uuid7()`;
+kolom waktu `timestamptz` diisi UTC. Transaksi memakai `db::transaction` di `infrastructure`; di
+dalam transaksi lain ia menjadi savepoint.
 
 | Fitur | Isi utama | Ada di | Requirement |
 | --- | --- | --- | --- |
@@ -117,17 +134,19 @@ Tampilan Vue hanya memanggil perintah Tauri dan menampilkan hasilnya; tidak ada 
 TypeScript aplikasi pos. Komponen di `packages/ui` hanya menerima props dan memancarkan event, tanpa
 mengimpor Inertia atau API Tauri, agar bisa dipakai di kedua aplikasi.
 
-### Aturan bersama (PHP dan Rust)
+### Aturan bersama (server dan pos)
 
-Aturan yang dijalankan di server dan aplikasi pos ditulis dua kali: jeda (OP-02), urutan dan status
+Aturan yang dijalankan di server dan aplikasi pos ditulis sekali di crate `crates/aturan/` dan
+dipakai keduanya (D-49): jeda (OP-02), urutan dan status
 kedatangan (KED-03), urutan pengecekan scan masuk (KED-01), saran loker (D-30), dan pembeda isi QR
-(13 digit = kartu santri, `TT-…` = tanda terima). Agar keduanya tidak menyimpang:
+(13 digit = kartu santri, `TT-…` = tanda terima). Crate ini murni Rust: tanpa Laravel, Tauri,
+SQLite, maupun jam sistem.
 
 1. Setiap aturan punya kasus uji di `fixtures/aturan/<aturan>.json` (input dan hasil yang
    diharapkan, termasuk batas seperti akhir bulan dan tahun kabisat).
-2. Tes PHP dan tes Rust sama-sama membaca semua fixture; `npm run verify` menjalankan keduanya.
-3. Mengubah aturan dimulai dari fixture: tambah atau ubah kasus (merah di kedua sisi), lalu ubah
-   kedua implementasi sampai hijau.
+2. Tes crate `aturan` membaca semua fixture; `npm run verify` menjalankannya.
+3. Mengubah aturan dimulai dari fixture: tambah atau ubah kasus (merah), lalu ubah crate sampai
+   hijau. Server dan pos ikut berubah karena memakai crate yang sama.
 
 Server tetap penentu akhir (OFF-02). Aturan yang hanya ada di server tidak diduplikasi: nomor
 santri, validasi NIK, izin, impor, laporan.
@@ -142,8 +161,8 @@ santri, validasi NIK, izin, impor, laporan.
   di `aksi_perangkat`, dan membalas `diterima` atau `ditolak` dengan alasan. Antrean berhenti di aksi
   yang gagal karena jaringan, tetapi berlanjut melewati aksi yang ditolak aturan.
 - **Kontrak**: setiap jenis aksi perangkat punya contoh di `fixtures/aksi/<jenis>.json` yang diuji oleh
-  tes Laravel dan tes Rust.
-- **API**: `web/routes/api.php` dengan prefix `/api/pos/`, dilindungi token perangkat (AUTH-05).
+  tes server dan tes aplikasi pos.
+- **API**: `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi token perangkat (AUTH-05).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
 
@@ -160,12 +179,12 @@ santri, validasi NIK, izin, impor, laporan.
 ## Dependensi yang dibutuhkan
 
 Setiap penambahan melalui "Ask first" di `CLAUDE.md`; pilih paket yang terawat dan berlisensi
-permisif.
+permisif. Crate dipakai dengan fitur seminimal mungkin (`default-features = false` bila bisa) dan
+didaftarkan di `[workspace.dependencies]` root (D-50).
 
-- PHP: starter kit Laravel Vue (Inertia), Sanctum, pustaka spreadsheet yang bisa membaca `.xls`
-  (BIFF) dan menulis `.xlsx` secara bertahap, pembuat QR code (SVG), linter (Pint, PHPStan/Larastan,
-  PHPMD), Pest.
-- Rust: Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
+- Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` (terpasang);
+  menyusul pembaca `.xls` (BIFF) dan penulis `.xlsx` bertahap, pembuat QR code (SVG).
+- Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
   klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
 
@@ -177,24 +196,30 @@ permisif.
 | Staging | Uji coba pengurus, latihan impor, uji aplikasi pos | Salinan data lama yang disamarkan atau hasil impor uji; build pos staging mengarah ke server staging |
 | Produksi | Pemakaian nyata | Hosting OP-07, backup database dan foto harian, disimpan minimal 30 hari |
 
-Database PostgreSQL lokal: role `baitul_mustaqin` (password hanya di `web/.env`), dengan database
-`baitul_mustaqin` (pengembangan), `baitul_mustaqin_test` (tes Pest, lewat `phpunit.xml`), dan
-`baitul_mustaqin_e2e` (Playwright, dimigrasi ulang tiap jalan). Koneksi selalu memakai zona waktu
-UTC (`config/database.php`), apa pun zona waktu server PostgreSQL. CI memakai kontainer
-`postgres:18` tanpa password.
+Database PostgreSQL lokal: role `baitul_mustaqin` (password hanya di `web/.env`, izin `CREATEDB`),
+dengan database `baitul_mustaqin` (pengembangan) dan `baitul_mustaqin_e2e` (Playwright, dimigrasi
+ulang tiap jalan). `cargo test` meminjam salinan bernomor dari database `DATABASE_URL`
+(`baitul_mustaqin_1`, …), dimigrasi sekali dan di-rollback per tes. Laravel Rust menyimpan waktu
+dalam UTC. CI memakai kontainer `postgres:18` tanpa password.
 
-Konfigurasi web lewat `.env` Laravel. Alamat server untuk aplikasi pos ditetapkan saat build per
+Rilis server: `cargo build --release -p web` dan `npm run build -w web`. Di server cukup binary
+`target/release/web` beserta folder `web/public/`, `web/resources/views/`, dan `web/storage/`,
+dijalankan dari folder itu (atau `APP_BASE_PATH`): `web migrate --force`, lalu `web serve`,
+`web queue:work`, dan cron `web schedule:run` tiap menit. Health check di `/up`.
+
+Konfigurasi web lewat `web/.env` (`DATABASE_URL`, `APP_KEY`, `SESSION_LIFETIME`, …). Alamat server untuk aplikasi pos ditetapkan saat build per
 lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, bukan di file biasa.
 
 ## Pekerjaan terjadwal dan latar
 
-- Scheduler Laravel, harian: hapus log aktivitas berumur lebih dari 6 bulan (LOG-03).
+- Scheduler Laravel Rust (`schedule:run` lewat cron, atau `schedule:work`), harian: hapus log aktivitas berumur lebih dari 6 bulan (LOG-03).
 - Worker antrean (`queue:work`, dijaga process manager di produksi): impor dan laporan besar.
 - Kedaluwarsa izin tidak butuh job karena dihitung dari `kedaluwarsa_at`.
 
 ## Integrasi
 
-- **Wilayah Kemendagri**: dataset diimpor lewat `WilayahSeeder` (D-11, D-47), bukan API saat runtime.
+- **Wilayah Kemendagri**: dataset ikut di dalam binary dan dimuat lewat seeder `wilayah` (D-11, D-47),
+  bukan API saat runtime.
   Sumber, lisensi, dan cara memperbarui ada di `web/database/data/README.md`.
 - **Dukcapil**: belum ada. Fitur `Nik` menyediakan antarmuka verifikasi agar adapter Dukcapil bisa
   ditambahkan setelah PKS (D-22) tanpa mengubah alur pendaftaran dan izin.

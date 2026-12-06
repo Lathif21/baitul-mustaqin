@@ -1,7 +1,7 @@
 # Fixture aturan bersama
 
-Kasus uji untuk aturan yang dijalankan di server (PHP) dan aplikasi pos (Rust): jeda, urutan dan
-status kedatangan, urutan pengecekan scan masuk, saran loker, dan pembeda isi QR (OFF-05).
+Kasus uji untuk aturan yang dijalankan di server dan aplikasi pos lewat satu crate Rust,
+`crates/aturan/` (D-49): jeda, urutan dan status kedatangan, urutan pengecekan scan masuk, saran loker, dan pembeda isi QR (OFF-05).
 
 Satu file per aturan, `<aturan>.json`:
 
@@ -22,10 +22,10 @@ Satu file per aturan, `<aturan>.json`:
 ```
 
 - Input berupa JSON biasa: waktu ISO 8601 dengan offset, kode sebagai string, tanpa ID database.
-- Penolakan menyimpan `kode` error domain di `hasil`; `kode` yang sama dipakai di PHP, Rust, dan
-  kunci pesan Vue.
-- Tes PHP dan tes Rust memuat setiap file di folder ini. File yang `aturan`-nya tidak punya adapter
-  membuat kedua tes gagal.
+- Penolakan menyimpan `kode` error domain di `hasil`; `kode` yang sama dipakai di server, aplikasi
+  pos, dan kunci pesan Vue.
+- Tes crate `aturan` memuat setiap file di folder ini. File yang `aturan`-nya tidak punya adapter
+  membuat tes gagal.
 - Hanya data sintetis; tidak ada data santri asli.
 
 Ubah aturan lewat skill `aturan-bersama`: fixture selalu diubah lebih dulu.

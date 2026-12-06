@@ -18,21 +18,24 @@ AC-nya.
 
 ## Langkah 1 · Fondasi
 
-- [x] Monorepo: `web/` dari starter kit Laravel Vue, npm workspaces, `packages/ui`,
-      `fixtures/aturan/` (struktur di `04-tech-setup.md`).
+- [x] Monorepo: `web/` (kerangka `laravel/rust` dengan Vue), workspace Cargo, npm workspaces,
+      `packages/ui`, `fixtures/aturan/` (struktur di `04-tech-setup.md`).
 - [x] Skrip root `npm run verify`, `format`, `test:e2e`, dan linter tiap bahasa dengan batas di
       `CLAUDE.md`; git hooks.
-- [x] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
+- [x] Hook format/lint di `.claude/settings.json` untuk Vue/TypeScript dan Rust (aturan
       kerja sudah ada di `.claude/rules/`).
 - [x] `.gitignore` untuk `.env`, build, dan data santri asli (`*.xls`, `*.xlsx` di luar fixtures).
 - [x] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
 - [x] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
+- [x] Pindah server dari Laravel PHP ke Laravel Rust (D-49 s.d. D-52): tugas di atas dibangun ulang
+      di Rust, kode PHP dihapus, dokumen dan aturan kerja disesuaikan.
 - [ ] Login web, sesi, role, kunci akun (AUTH-01, OP-08).
 - [ ] Kelola akun Admin dan DPD (AUTH-02).
 - [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
 - [ ] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04).
 - [ ] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02).
-- [ ] Hapus fitur contoh bawaan template setelah fitur pertama ada (melalui "Ask first").
+- [x] Hapus fitur contoh bawaan template: tidak ada lagi sejak D-49 (kerangka Laravel Rust dipakai
+      tanpa fitur contoh).
 
 ## Langkah 2 · Data santri
 
@@ -64,22 +67,24 @@ AC-nya.
 
 ## Langkah 5 · Kedatangan dan penitipan di server
 
-- [ ] Fixture aturan bersama dan implementasi PHP-nya: jeda, urutan dan status kedatangan, urutan
-      pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02, TTP-01).
+- [ ] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
+      urutan pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02,
+      TTP-01).
 - [ ] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05).
-- [ ] Pendaftaran perangkat dan token sinkron (AUTH-05).
+- [ ] Pendaftaran perangkat dan token sinkron (AUTH-05, OP-17).
 - [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
       penggabungan jenis barang (OFF-02, OFF-03, TTP-01).
 - [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
 - [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
 - [ ] Notifikasi 6 minggu di dashboard (KED-05).
 - [ ] Riwayat penghuni kamar (KMR-02).
-- [ ] Tes fitur Laravel: setiap jenis aksi perangkat diterima dan ditolak sesuai aturan.
+- [ ] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
+      aturan.
 
 ## Langkah 6 · Aplikasi pos
 
 - [ ] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi.
-- [ ] Aturan bersama dalam Rust, lolos semua fixture (OFF-05).
+- [ ] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
 - [ ] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13).
 - [ ] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06).
 - [ ] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03).
