@@ -29,7 +29,8 @@ AC-nya.
 - [x] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
 - [x] Pindah server dari Laravel PHP ke Laravel Rust (D-49 s.d. D-52): tugas di atas dibangun ulang
       di Rust, kode PHP dihapus, dokumen dan aturan kerja disesuaikan.
-- [ ] Login web, sesi, role, kunci akun (AUTH-01, OP-08).
+- [x] Login web, sesi, role, kunci akun (AUTH-01, OP-08, D-51, D-53); Admin pertama lewat
+      `web akun:buat-admin <username> <nama>`.
 - [ ] Kelola akun Admin dan DPD (AUTH-02).
 - [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
 - [ ] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04).

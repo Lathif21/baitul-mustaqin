@@ -207,7 +207,7 @@ Rilis server: `cargo build --release -p web` dan `npm run build -w web`. Di serv
 dijalankan dari folder itu (atau `APP_BASE_PATH`): `web migrate --force`, lalu `web serve`,
 `web queue:work`, dan cron `web schedule:run` tiap menit. Health check di `/up`.
 
-Konfigurasi web lewat `web/.env` (`DATABASE_URL`, `APP_KEY`, `SESSION_LIFETIME`, …). Alamat server untuk aplikasi pos ditetapkan saat build per
+Konfigurasi web lewat `web/.env` (`DATABASE_URL`, `APP_KEY`, …); lama sesi 12 jam (D-51) ditetapkan di `web/src/app.rs`. Alamat server untuk aplikasi pos ditetapkan saat build per
 lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, bukan di file biasa.
 
 ## Pekerjaan terjadwal dan latar

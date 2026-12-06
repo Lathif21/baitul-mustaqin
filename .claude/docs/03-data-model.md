@@ -44,13 +44,16 @@ tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
 **pengguna** — model autentikasi Laravel Rust (`Authenticatable`).
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
-| username | text unik | Huruf kecil |
+| id | uuid | UUIDv7 dari kunci `Uuid` pada `#[model]` |
+| username | text unik | Huruf kecil (CHECK), tanpa spasi |
 | password | text | Hash bcrypt bawaan Laravel Rust |
+| remember_token | text null | Dibutuhkan `Authenticatable`; fitur "ingat saya" tidak dipakai |
 | nama_tampilan | text | |
-| role | enum `admin`, `dpd` | |
+| role | text `admin`, `dpd` (CHECK) | |
 | dpd_id | uuid FK dpd, null | Wajib jika `role = dpd`, kosong jika `admin` (CHECK) |
-| aktif | boolean | |
-| gagal_login, terkunci_sampai | int, timestamptz null | OP-08 |
+| aktif | boolean, bawaan true | |
+| gagal_login, terkunci_sampai | int ≥ 0 bawaan 0, timestamptz null | OP-08, D-53; username yang tidak ada dihitung di cache |
+| created_at, updated_at | timestamptz | |
 
 **perangkat** — perangkat pos terdaftar (AUTH-05). Laravel Rust belum punya Sanctum; usulan OP-17:
 hash token di tabel ini.

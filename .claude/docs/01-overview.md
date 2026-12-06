@@ -137,6 +137,7 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-50 | Dependensi dan penyimpanan dijaga kecil: versi Laravel Rust dikunci (`=0.2.0`) dan dinaikkan dengan sengaja; crate seminimal mungkin dengan fitur yang perlu saja; build rilis dioptimalkan ukurannya (LTO, strip, `panic = "abort"`); folder build Cargo di luar repositori. |
 | D-51 | Akun: Admin pertama dibuat lewat perintah yang membuat password acak dan menampilkannya sekali; sesi web berakhir setelah 12 jam tanpa aktivitas; setelah reset oleh Admin, pengguna tidak wajib mengganti password; scheduler (penghapusan log) berjalan di staging dan produksi. |
 | D-52 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (`KodeKesalahan`, `GalatPenyimpanan`) tinggal di `web/src/bersama/`, tanpa Laravel. Konsep domain bersama tetap di fitur pemiliknya. |
+| D-53 | Kunci akun (OP-08) berlaku per username, juga untuk username yang tidak ada (hitungannya disimpan di cache 30 hari), dan memakai pesan yang sama sehingga keberadaan akun tidak bisa ditebak. Username tidak peka huruf besar. Akun nonaktif mendapat pesan yang sama dengan password salah. |
 
 ## Open points
 
