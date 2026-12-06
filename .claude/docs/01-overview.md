@@ -1,0 +1,160 @@
+# 01 · Overview
+
+Sistem presensi dan administrasi santri Yayasan Pondok Pesantren Baitul Mukhlashin (pusat di Kab.
+Malang). Plan ini ditulis per 29 November 2026 dan diperbarui 6 Desember 2026 untuk stack Laravel,
+Inertia + Vue, dan Rust.
+
+## Konteks
+
+Pondok memakai model **mondok periodik**: santri datang ke pusat, tinggal 1–6 minggu, pulang, dan
+boleh datang lagi setelah jeda minimal 1 bulan. Santri berasal dari seluruh Indonesia dan dikelola
+per daerah oleh **DPD** (satu DPD per kabupaten/kota). Setiap kedatangan ke pusat wajib membawa
+**izin digital** dari DPD domisilinya.
+
+Sistem menggantikan pencatatan manual di Excel. Ada sekitar 44.000 data santri lama (1998–2016)
+yang diimpor dari file `.xls`. Per periode, santri yang datang berjumlah puluhan hingga ratusan.
+
+Sistem terdiri dari dua aplikasi:
+
+- **Web** (Laravel + Inertia + Vue): dipakai Admin dan DPD di browser untuk data santri, izin,
+  master data, kartu, impor, laporan, dan log.
+- **Aplikasi pos** (Rust + Tauri, tampilan Vue): aplikasi desktop di satu perangkat di pos scan
+  pusat untuk scan masuk, scan keluar, penitipan barang, dan tanda terima. Bekerja tanpa internet
+  dan menyinkronkan datanya ke server saat online.
+
+Pengguna: **Admin** (pengurus pusat) dan **DPD** (pengurus daerah). Santri tidak memakai sistem.
+
+## Istilah domain
+
+Istilah domain ditulis dalam bahasa Indonesia, di kode maupun antarmuka. Istilah teknis
+(repository, use case, controller) tetap bahasa Inggris. Kolom "Kode" adalah bentuk dasarnya:
+`camelCase` untuk variabel dan fungsi di PHP dan TypeScript, `snake_case` di Rust dan database,
+`PascalCase` untuk class, struct, dan komponen Vue (`Santri`, `KedatanganAktif`).
+
+| Istilah | Kode | Arti |
+| --- | --- | --- |
+| Santri | `santri` | Orang yang terdaftar di pondok, putra atau putri. |
+| Jenis kelamin | `jenisKelamin` | `L` (putra) atau `P` (putri). Menentukan kamar dan loker. |
+| Nomor santri | `nomorSantri` | Identitas unik 13 digit, lihat aturan di bawah. Isi QR kartu. |
+| Pusat | `pusat` | Pondok pusat di Kab. Malang, satu-satunya tempat santri mondok. |
+| DPD | `dpd` | Pengurus daerah, satu per kabupaten/kota, kode = kode kab/kota. |
+| Admin | `admin` | Pengurus pusat. Akses penuh. |
+| Web | `web` | Aplikasi Laravel untuk Admin dan DPD. |
+| Aplikasi pos | `pos` | Aplikasi desktop di pos scan pusat. Bekerja offline. |
+| Perangkat | `perangkat` | Komputer pos yang didaftarkan Admin dan punya token sinkron. |
+| Wilayah | `wilayah` | Provinsi, kab/kota, kecamatan, desa/kelurahan berkode Kemendagri. |
+| Domisili | `domisili` | Alamat santri dengan tanggal berlaku. Disimpan sebagai riwayat. |
+| Pindah domisili | `pindahDomisili` | Alamat baru; alamat lama ditutup dan masuk riwayat. |
+| Koreksi alamat | `koreksiAlamat` | Memperbaiki salah ketik tanpa membuat riwayat baru. |
+| Izin | `izin` | Izin digital dari DPD untuk satu kedatangan. |
+| Kedatangan | `kedatangan` | Satu periode mondok, dari scan masuk sampai scan keluar. |
+| Scan masuk / keluar | `scanMasuk` / `scanKeluar` | Pencatatan awal dan akhir kedatangan, di aplikasi pos. |
+| Kedatangan aktif | `kedatanganAktif` | Kedatangan yang belum di-scan keluar. Santri "di pondok". |
+| Jeda | `jeda` | Waktu sejak scan keluar terakhir. Minimal 1 bulan. |
+| Urutan kedatangan | `urutanKedatangan` | Kedatangan sebelumnya + kedatangan di sistem. |
+| Status kedatangan | `statusKedatangan` | "Ke-1" sampai "Ke-10", lalu "Sering" mulai kedatangan ke-11. |
+| Kedatangan sebelumnya | `jumlahKedatanganSebelumnya` | Jumlah dari data lama. Kosong = "belum diisi". |
+| Kamar | `kamar` | Master data, putra atau putri. Dipilih saat scan masuk. |
+| Loker | `loker` | 100 putra (`PA-001`…`PA-100`), 100 putri (`PI-001`…`PI-100`). |
+| Penitipan | `penitipan` | Barang yang wajib dititipkan selama satu kedatangan. |
+| Jenis barang | `jenisBarang` | Dropdown yang bisa ditambah langsung dari form. |
+| Tanda terima | `tandaTerima` | Struk cetak ber-QR sebagai bukti penitipan. |
+| Kejadian penitipan | `kejadianPenitipan` | Catatan barang hilang, rusak, atau tidak sesuai. |
+| Kartu santri | `kartuSantri` | Kartu PVC ber-QR. Judul "Kartu Santri" / "Kartu Santriwati". |
+| Validasi NIK lokal | `validasiNikLokal` | Cek NIK terhadap wilayah, tanggal lahir, jenis kelamin. |
+| Calon duplikat | `calonDuplikat` | Dua data santri yang mungkin orang yang sama. |
+| Aturan bersama | `aturanBersama` | Aturan domain yang dijalankan di server dan di aplikasi pos. |
+| Aksi perangkat | `aksiPerangkat` | Satu aksi dari aplikasi pos yang dikirim ke server, ber-ID unik. |
+| Sinkronisasi | `sinkronisasi` | Aplikasi pos mengirim aksi perangkat dan menarik data terbaru. |
+| Log aktivitas | `logAktivitas` | Catatan siapa melakukan apa. Disimpan 6 bulan. |
+
+### Nomor santri
+
+Format `YYMMDDKKKKNNN` (13 digit):
+
+- `YYMMDD`: tanggal pendaftaran. Untuk data lama: tanggal masuk dari Excel.
+- `KKKK`: kode DPD (kode kab/kota Kemendagri). Didaftarkan DPD: kode DPD itu. Didaftarkan Admin
+  atau data lama: kab/kota domisili saat pendaftaran.
+- `NNN`: urutan per tanggal per DPD, mulai `001`.
+
+Nomor tidak pernah berubah (juga saat pindah domisili), tidak pernah dipakai ulang, dan hanya dibuat
+oleh server. Contoh: `2611293517001`.
+
+## Decision log
+
+Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
+
+| ID | Keputusan |
+| --- | --- |
+| D-01 | Presensi = kedatangan ke pusat (scan masuk dan scan keluar), bukan presensi kegiatan harian. |
+| D-02 | Durasi kedatangan 1–6 minggu. Dashboard memberi notifikasi H-1 dan hari H saat 6 minggu tercapai. |
+| D-03 | Jeda minimal 1 bulan dihitung dari scan keluar. Scan masuk sebelum jeda terpenuhi ditolak. |
+| D-04 | Penolakan jeda tidak bisa dilewati. Admin boleh mengedit data kedatangan sebelumnya (wajib alasan, tercatat). |
+| D-05 | Status kedatangan dihitung dari jumlah kedatangan: ke-1 s.d. ke-10, ke-11 dst. "Sering". |
+| D-06 | Scan keluar wajib; tidak ada "tandai keluar manual". Kedatangan tanpa scan keluar tetap aktif. |
+| D-07 | Scan masuk saat masih di pondok ditolak dengan notifikasi dan aksi edit kedatangan aktif. |
+| D-08 | Santri lupa kartu dicari dengan nomor santri, atau nama + tanggal lahir. |
+| D-09 | Kamar dari master data, dipisah putra/putri, dipilih saat scan masuk, tidak bisa pindah selama kedatangan. |
+| D-10 | Riwayat penghuni kamar bisa dicari per waktu (presisi jam:menit) dan per rentang. Semua input waktu presisi menit. |
+| D-11 | Wilayah memakai kode Kemendagri, diimpor ke database (bukan dipanggil dari API saat runtime). |
+| D-12 | Domisili disimpan sebagai riwayat; ada aksi pindah domisili dan koreksi alamat. Kartu tidak perlu dicetak ulang. |
+| D-13 | Laporan bertanggal memakai domisili saat kedatangan; laporan tanpa rentang memakai domisili terkini. |
+| D-14 | Field santri: nomor santri, NIK, nama, jenis kelamin, tempat & tanggal lahir, pekerjaan, domisili, tanggal masuk pertama, no. HP, email (opsional), foto, jumlah kedatangan sebelumnya. Tidak ada data wali dan status santri. |
+| D-15 | Nomor santri 13 digit sesuai format di atas; nomor lama dari Excel hanya disimpan sebagai referensi. |
+| D-16 | DPD = kab/kota (1:1). DPD punya akun, dibuat Admin, dan melihat santri berdasarkan domisili terkini. |
+| D-17 | DPD bisa mendaftarkan santri baru dari wilayahnya; Admin juga bisa. |
+| D-18 | Izin digital dari DPD wajib di setiap kedatangan, termasuk santri Kab. Malang. Tanpa izin berlaku, scan masuk ditolak. |
+| D-19 | Izin berlaku untuk satu scan masuk dan kedaluwarsa 30 hari setelah terbit jika tidak dipakai. |
+| D-20 | DPD tidak bisa menerbitkan izin untuk santri yang masih di pondok; jika jeda belum terpenuhi, DPD melihat tanggal paling awal boleh masuk. |
+| D-21 | NIK wajib untuk santri baru. Santri lama wajib melengkapi NIK sebelum izin berikutnya bisa terbit. |
+| D-22 | Verifikasi NIK tahap 1 = validasi lokal. Verifikasi Dukcapil menyusul setelah PKS dengan Ditjen Dukcapil. |
+| D-23 | Kartu santri: nama, nomor santri, TTL, jenis kelamin, alamat lengkap (dipecah per wilayah), pekerjaan, foto, QR berisi nomor santri. Cetak satuan. Kartu hilang tidak ditangani sistem. |
+| D-24 | Desain kartu putra sama dengan kartu santriwati, judul "Kartu Santri". Kartu prototype yang ada tidak beredar. |
+| D-25 | Foto: upload file atau ambil dari kamera, crop 3:4, foto harus jelas. |
+| D-26 | Barang (dompet, HP, dll.) wajib dititipkan saat masuk, dicatat dengan jenis barang + detail, tanpa foto barang. |
+| D-27 | Tanda terima dicetak saat penitipan. Barang hanya diambil saat scan keluar, oleh santri sendiri, dengan scan QR tanda terima. |
+| D-28 | Tanda terima hilang: pengambilan memakai QR kartu santri, tercatat "tanpa tanda terima". |
+| D-29 | Scan keluar ditolak selama barang belum dikonfirmasi dikembalikan. |
+| D-30 | Satu santri satu loker. Jika loker sejenis penuh, satu loker boleh dipakai bersama; sistem menyarankan loker paling sepi. |
+| D-31 | Kejadian penitipan (hilang, rusak, tidak sesuai) dicatat per penitipan. |
+| D-32 | Role hanya Admin dan DPD. Setiap petugas punya akun sendiri. |
+| D-33 | Laporan Excel: Laporan Pusat, Laporan Daerah, Laporan Penitipan, Riwayat Kamar. Rentang 1 minggu atau 1 bulan. |
+| D-34 | Laporan Daerah tanpa rentang waktu = semua santri terdaftar di wilayah terpilih; minimal satu kab/kota wajib dipilih. |
+| D-35 | Log aktivitas disimpan 6 bulan bergulir, lalu terhapus otomatis. Riwayat data (domisili, kedatangan, koreksi) permanen. |
+| D-36 | Diganti oleh D-43. (Sebelumnya: mode offline di browser satu perangkat pusat.) |
+| D-37 | Impor data lama: kolom jumlah kedatangan dipakai; yang kosong = "belum diisi" dan bisa diisi manual. Impor bisa dijalankan ulang. |
+| D-38 | Impor: nilai jumlah kedatangan yang tidak masuk akal ditandai untuk dicek; calon duplikat tidak digabung otomatis. |
+| D-39 | Perangkat: scanner QR 2D USB (mode keyboard) dan printer struk thermal. |
+| D-40 | Diganti oleh D-42. (Sebelumnya: SvelteKit + TypeScript.) |
+| D-41 | Privasi mengikuti UU No. 27/2022 (UU PDP), termasuk persetujuan santri atas pengolahan datanya. |
+| D-42 | Web dan server: Laravel dengan Inertia + Vue (TypeScript); database PostgreSQL. |
+| D-43 | Scan masuk, scan keluar, penitipan, pengambilan, dan tanda terima dijalankan di aplikasi pos: aplikasi desktop Rust (Tauri) dengan tampilan Vue, offline-first, di satu perangkat pusat, sinkron ke server Laravel. |
+
+## Open points
+
+Belum diputuskan. Bangun usulannya dan buat mudah diubah.
+
+| ID | Pertanyaan | Usulan |
+| --- | --- | --- |
+| OP-01 | Scan keluar sebelum 1 minggu (durasi minimal)? | Diizinkan dengan peringatan dan alasan wajib, tercatat di log. |
+| OP-02 | Definisi "1 bulan" jeda? | Tanggal yang sama bulan berikutnya; jika tidak ada, akhir bulan itu (keluar 31 Jan → boleh 28/29 Feb). |
+| OP-03 | Hak DPD atas data santri? | DPD boleh menambah, mengedit, dan mencatat pindah domisili santri wilayahnya; menghapus hanya Admin. |
+| OP-04 | Persetujuan UU PDP untuk santri lama? | Dicatat DPD saat melengkapi NIK, sebelum izin terbit. |
+| OP-05 | Foto wajib? | Wajib untuk santri baru; santri lama wajib sebelum kartu dicetak. |
+| OP-06 | Siapa mencetak kartu? | Admin pusat, dari web, saat santri datang. |
+| OP-07 | Hosting? | VPS di Indonesia dengan backup harian; penyedia belum dipilih. |
+| OP-08 | Keamanan login? | Password min. 10 karakter, kunci 15 menit setelah 5 gagal, sesi web 12 jam; reset password oleh Admin. |
+| OP-09 | Batas wajar jumlah kedatangan lama? | Ditandai jika melebihi 10 × jumlah tahun sejak tanggal masuk pertama. |
+| OP-10 | Menggabungkan calon duplikat? | Admin memilih data yang dipertahankan; data lain dihapus lunak dan nomornya tidak dipakai ulang. |
+| OP-11 | Pendaftaran santri di aplikasi pos? | Tidak; pendaftaran hanya di web karena nomor santri dibuat server. Santri baru didaftarkan DPD sebelum datang. |
+| OP-12 | Cara cetak tanda terima? | Langsung dari Rust ke printer thermal (perintah ESC/POS) tanpa dialog; dialog cetak sebagai cadangan. |
+| OP-13 | Login aplikasi pos saat offline? | Bisa bagi akun Admin yang pernah login online di perangkat itu dalam 7 hari terakhir, diverifikasi dengan hash yang disimpan lokal. |
+| OP-14 | Sistem operasi perangkat pusat? | Windows 10/11 64-bit. |
+| OP-15 | Pemasangan dan pembaruan aplikasi pos? | Installer pertama dipasang manual; pembaruan berikutnya lewat fitur update otomatis Tauri dari server sendiri. |
+| OP-16 | Perlindungan data santri di perangkat pos? | Enkripsi disk sistem operasi (BitLocker) wajib aktif, plus login aplikasi; database lokal tidak dienkripsi terpisah. |
+
+### Bahan yang ditunggu
+
+Tidak menghalangi pengembangan; dicatat sebagai dependensi di `05-roadmap.md`: desain final kartu
+(ukuran dan tata letak), spesifikasi scanner dan printer struk, daftar kamar, data santri 2017–2026
+jika ada, dan PKS Dukcapil.

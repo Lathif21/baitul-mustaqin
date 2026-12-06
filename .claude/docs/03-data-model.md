@@ -1,0 +1,209 @@
+# 03 · Data model
+
+Dua database: **PostgreSQL** di server (sumber kebenaran) dan **SQLite** di aplikasi pos (salinan
+lokal dan antrean). Aturan migrasi ada di `.claude/rules/database.md`.
+
+## Konvensi server (Laravel)
+
+- Nama tabel dan kolom memakai istilah domain dalam `snake_case`, **tunggal** (`santri`, bukan
+  `santris`). Setiap model Eloquent menyetel `$table` secara eksplisit karena pluralisasi bawaan
+  Laravel berbahasa Inggris.
+- Primary key `id` bertipe UUID (UUIDv7, trait `HasUuids`). Entitas yang bisa dibuat di aplikasi pos
+  (kedatangan, penitipan, barang titipan, kejadian penitipan, jenis barang) memakai UUID yang dibuat
+  perangkat, sehingga ID yang sama dipakai di kedua database.
+- `created_at`/`updated_at` bertipe `timestamptz`. Waktu disimpan dalam UTC dan ditampilkan dalam
+  WIB; waktu kedatangan dan penitipan dibulatkan ke menit. `updated_at` juga menjadi cursor
+  sinkronisasi, jadi setiap tabel yang ditarik aplikasi pos punya indeks pada `updated_at`.
+- Constraint yang tidak didukung Schema Builder (indeks unik parsial, exclusion constraint) ditulis
+  sebagai SQL mentah di dalam migrasi.
+- Tabel bawaan Laravel tetap dipakai sesuai fungsinya: `sessions`, `cache`, `jobs`, `job_batches`,
+  `failed_jobs`, `personal_access_tokens` (Sanctum, untuk token perangkat).
+
+## Wilayah dan akun
+
+**wilayah** — seed Kemendagri; PK teks, bukan UUID.
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| kode | text PK | Tanpa titik: `35`, `3517`, `351701`, `3517012001` |
+| nama | text | |
+| tingkat | enum `provinsi`, `kabkota`, `kecamatan`, `desa` | |
+| kode_induk | text FK wilayah, null untuk provinsi | |
+
+**dpd**
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| kode_kabkota | text FK wilayah, unik | Harus bertingkat `kabkota` (D-16) |
+| nama | text | |
+
+**pengguna** — model autentikasi Laravel (menggantikan `users`).
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| username | text unik | Huruf kecil |
+| password | text | Hash bawaan Laravel (argon2id atau bcrypt) |
+| nama_tampilan | text | |
+| role | enum `admin`, `dpd` | |
+| dpd_id | uuid FK dpd, null | Wajib jika `role = dpd`, kosong jika `admin` (CHECK) |
+| aktif | boolean | |
+| gagal_login, terkunci_sampai | int, timestamptz null | OP-08 |
+
+**perangkat** — perangkat pos terdaftar (AUTH-05). Token disimpan di `personal_access_tokens` dengan
+`tokenable` = perangkat.
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| nama | text | Misalnya "Pos Utama" |
+| aktif | boolean | |
+| terakhir_sinkron_at | timestamptz null | |
+
+## Santri
+
+**santri**
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| nomor_santri | char(13) unik, null | Null hanya untuk impor yang belum lengkap (IMP-04) |
+| nama | text | |
+| jenis_kelamin | enum `L`, `P` | |
+| tempat_lahir | text null | Null hanya data lama |
+| tanggal_lahir | date null | Null hanya data lama "perlu dilengkapi" |
+| pekerjaan | text null | |
+| nik | char(16) unik, null | |
+| status_nik | enum `belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil` | NIK-04 |
+| no_hp | text null | Wajib untuk santri baru (aturan aplikasi) |
+| email | text null | |
+| foto_path | text null | Path di disk privat Laravel, bukan URL publik |
+| tanggal_masuk_pertama | date null | |
+| dpd_pendaftar_id | uuid FK dpd null | DPD dari kode di nomor santri |
+| jumlah_kedatangan_sebelumnya | int null, ≥ 0 | Null = "belum diisi" |
+| perlu_cek_kedatangan | boolean | IMP-05 / OP-09 |
+| persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02 |
+| nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
+| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |
+
+Indeks: `lower(nama), tanggal_lahir` untuk SAN-03.
+
+**urutan_nomor_santri**: PK (`tanggal` date, `kode_dpd` text), `terakhir` int. Diambil dengan
+`UPDATE … RETURNING` di dalam transaksi pendaftaran agar urutan tanpa bentrok (SAN-02).
+
+**domisili**
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| santri_id | uuid FK santri | |
+| kode_desa | text FK wilayah null | Null hanya data lama yang desanya belum cocok |
+| kode_kabkota | text FK wilayah | Disalin dari desa untuk query laporan dan akses DPD |
+| alamat_detail, rt, rw | text null | |
+| berlaku_sejak | date | |
+| berlaku_sampai | date null | Null = domisili terkini |
+
+Satu domisili terkini per santri: indeks unik parsial `(santri_id) WHERE berlaku_sampai IS NULL`.
+Koreksi alamat mengubah baris terkini; pindah domisili menutup baris terkini dan menambah baris baru.
+
+**calon_duplikat**: `santri_a_id`, `santri_b_id` (unik sebagai pasangan), `alasan` enum
+`nama_tanggal_lahir`, `nik`, `status` enum `terbuka`, `digabung`, `bukan_duplikat`.
+
+## Izin dan kedatangan
+
+**izin**
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| santri_id | uuid FK santri | |
+| dpd_id | uuid FK dpd | |
+| diterbitkan_oleh | uuid FK pengguna | |
+| diterbitkan_at, kedaluwarsa_at | timestamptz | kedaluwarsa = terbit + 30 hari |
+| status | enum `aktif`, `dipakai`, `dibatalkan` | Kedaluwarsa dihitung dari waktu, bukan disimpan |
+
+Satu izin aktif per santri: indeks unik parsial `(santri_id) WHERE status = 'aktif'`.
+
+**kamar**: `nomor` text unik, `jenis_kelamin` enum `L`, `P`, `aktif` boolean.
+
+**kedatangan** — ID dibuat aplikasi pos.
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| santri_id | uuid FK santri | |
+| izin_id | uuid FK izin, unik | Satu izin untuk satu kedatangan |
+| kamar_id | uuid FK kamar | Jenis kelamin kamar = jenis kelamin santri (dicek aturan) |
+| domisili_id | uuid FK domisili | Domisili saat scan masuk (D-13) |
+| waktu_masuk | timestamptz | Waktu kejadian di perangkat |
+| waktu_keluar | timestamptz null | Null = kedatangan aktif; CHECK > waktu_masuk |
+| dicatat_masuk_oleh, dicatat_keluar_oleh | uuid FK pengguna | |
+| perangkat_id | uuid FK perangkat | |
+
+Satu kedatangan aktif per santri: indeks unik parsial `(santri_id) WHERE waktu_keluar IS NULL`.
+Tidak tumpang tindih: exclusion constraint pada `santri_id` dan `tstzrange(waktu_masuk,
+waktu_keluar)` (butuh ekstensi `btree_gist`). Urutan dan status kedatangan dihitung, tidak disimpan.
+
+**koreksi_kedatangan**: `kedatangan_id`, `kolom` enum `waktu_masuk`, `waktu_keluar`, `nilai_lama`,
+`nilai_baru` (timestamptz), `alasan` text, `oleh` FK pengguna. Permanen (D-35).
+
+## Penitipan
+
+**loker**: `kode` text unik (`PA-001`…`PA-100`, `PI-001`…`PI-100`), `jenis_kelamin` enum `L`, `P`.
+
+**jenis_barang** — bisa dibuat aplikasi pos: `nama` text unik tanpa membedakan huruf besar/kecil
+(indeks unik `lower(nama)`). Jenis bernama sama dari pos digabung ke jenis yang sudah ada saat
+sinkron; aplikasi pos menerima pemetaan ID lamanya.
+
+**penitipan** — ID dibuat aplikasi pos.
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| kedatangan_id | uuid FK kedatangan, unik | |
+| loker_id | uuid FK loker | Beberapa penitipan aktif boleh di loker yang sama (D-30) |
+| kode_tanda_terima | text unik | Isi QR `TT-<kode>`, dibuat perangkat |
+| dititipkan_at | timestamptz | |
+| diambil_at | timestamptz null | Null = penitipan aktif |
+| cara_ambil | enum `tanda_terima`, `kartu_santri` null | |
+
+**barang_titipan**: `penitipan_id`, `jenis_barang_id`, `jumlah` int > 0, `keterangan` text null.
+
+**kejadian_penitipan**: `penitipan_id`, `jenis` enum `hilang`, `rusak`, `tidak_sesuai`,
+`keterangan` text, `dicatat_oleh` FK pengguna.
+
+## Sinkronisasi
+
+**aksi_perangkat** — satu baris per aksi yang diterima dari aplikasi pos (OFF-02).
+| Kolom | Tipe | Aturan |
+| --- | --- | --- |
+| id | uuid PK | Dibuat perangkat; kunci idempotensi |
+| perangkat_id | uuid FK perangkat | |
+| pengguna_id | uuid FK pengguna | Admin yang login di aplikasi pos |
+| jenis | text | Misalnya `scan_masuk`, `penitipan`, `scan_keluar`, `pengambilan` |
+| isi | jsonb | Data aksi |
+| terjadi_at | timestamptz | Waktu di perangkat |
+| status | enum `diterima`, `ditolak`, `ditinjau` | `ditinjau` = sudah ditangani Admin |
+| alasan_tolak | text null | |
+
+Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa diproses ulang.
+
+## Impor
+
+**impor_batch**: `nama_file`, `oleh`, `status` enum `diproses`, `perlu_tinjau`, `selesai`, ringkasan
+jumlah baru/diperbarui/gagal/perlu cek.
+
+**impor_baris**: `batch_id`, `nomor_baris`, `data_mentah` jsonb null (dihapus saat batch selesai,
+PRIV-05), `status` enum `baru`, `diperbarui`, `gagal`, `perlu_cek`, `pesan`, `santri_id` null.
+
+**pencocokan_kabkota**: `teks_asli` text unik (huruf besar, spasi dirapikan), `kode_kabkota` FK
+wilayah null, `diputuskan_oleh` null. Satu keputusan berlaku untuk semua baris dengan teks sama
+(IMP-03).
+
+## Log
+
+**log_aktivitas**: `waktu`, `pengguna_id` null (null untuk login gagal), `aksi` text, `entitas`
+text, `entitas_id` uuid null, `alasan` text null, `sumber` enum `web`, `pos`, `perangkat_id` null.
+Tanpa data pribadi. Indeks pada `waktu` untuk penghapusan 6 bulan (LOG-03).
+
+## Database lokal aplikasi pos (SQLite)
+
+Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/`. ID dan nama kolom sama dengan
+tabel server agar pemetaan sinkron sederhana.
+
+| Tabel | Isi |
+| --- | --- |
+| `santri_ringkas` | id, nomor santri, nama, jenis kelamin, tanggal lahir, status NIK, jumlah kedatangan sebelumnya, jumlah kedatangan di sistem, waktu keluar terakhir |
+| `foto_santri` | id santri, file foto; hanya santri dengan izin aktif atau kedatangan aktif (PRIV-06) |
+| `izin_aktif` | id, santri, kedaluwarsa |
+| `kedatangan_aktif` | kedatangan yang belum keluar, termasuk yang dibuat lokal |
+| `penitipan_aktif`, `barang_titipan` | penitipan yang belum diambil beserta barangnya |
+| `kamar`, `loker`, `jenis_barang` | master data |
+| `antrean_aksi` | aksi perangkat berurutan yang belum diterima server |
+| `perlu_ditinjau` | aksi yang ditolak server beserta alasannya |
+| `sesi_lokal` | hash verifikasi login offline per akun dan batas berlakunya (OP-13) |
+| `status_sinkron` | cursor `updated_at` terakhir per tabel |

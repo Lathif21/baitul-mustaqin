@@ -1,0 +1,119 @@
+# 05 · Roadmap
+
+**Langkah saat ini: Langkah 1 · Fondasi.**
+
+Kerjakan langkah secara berurutan; langkah berikutnya dimulai setelah semua tugas langkah sekarang
+dicentang dan `npm run verify` lolos. Setiap tugas menyebut requirement yang harus terpenuhi beserta
+AC-nya.
+
+## Mencatat keputusan
+
+- **Open point terjawab**: pindahkan dari tabel open points ke decision log di `01-overview.md`
+  dengan ID `D-` berikutnya, lalu sesuaikan requirement dan data model yang terdampak.
+- **Keputusan berubah**: tambahkan entri `D-` baru, dan ubah entri lama menjadi "Diganti oleh D-xx"
+  dengan ringkasan isi lamanya. Entri tidak dihapus.
+- **Celah baru ditemukan saat implementasi**: tanyakan di chat, lalu catat jawabannya sebagai `D-`
+  baru, atau sebagai `OP-` baru beserta usulan jika belum diputuskan.
+- Centang tugas di file ini begitu selesai, dan perbarui baris "Langkah saat ini".
+
+## Langkah 1 · Fondasi
+
+- [ ] Monorepo: `web/` dari starter kit Laravel Vue, npm workspaces, `packages/ui`,
+      `fixtures/aturan/` (struktur di `04-tech-setup.md`).
+- [ ] Skrip root `npm run verify`, `format`, `test:e2e`, dan linter tiap bahasa dengan batas di
+      `CLAUDE.md`; git hooks.
+- [ ] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
+      kerja sudah ada di `.claude/rules/`).
+- [ ] `.gitignore` untuk `.env`, build, dan data santri asli (`*.xls`, `*.xlsx` di luar fixtures).
+- [ ] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
+- [ ] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
+- [ ] Login web, sesi, role, kunci akun (AUTH-01, OP-08).
+- [ ] Kelola akun Admin dan DPD (AUTH-02).
+- [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
+- [ ] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04).
+- [ ] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02).
+- [ ] Hapus fitur contoh bawaan template setelah fitur pertama ada (melalui "Ask first").
+
+## Langkah 2 · Data santri
+
+- [ ] Domain nomor santri dan urutan tanpa bentrok (SAN-02).
+- [ ] Validasi NIK lokal dan keunikan NIK (NIK-01, NIK-02, NIK-04).
+- [ ] Form pendaftaran dengan dropdown wilayah berjenjang dan persetujuan (SAN-01, WIL-02, PRIV-02).
+- [ ] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04).
+- [ ] Pencarian santri di web (SAN-03).
+- [ ] Pindah domisili dan koreksi alamat (SAN-04).
+- [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06).
+
+## Langkah 3 · Impor data lama
+
+- [ ] Worker antrean dan halaman kemajuan impor (IMP-01).
+- [ ] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
+- [ ] Normalisasi tanggal dan jenis kelamin (IMP-02).
+- [ ] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
+- [ ] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
+- [ ] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
+- [ ] Daftar calon duplikat dan penggabungan (SAN-07, OP-10).
+- [ ] Gladi impor file asli di staging; catat temuan sebagai `D-`/`OP-`.
+
+## Langkah 4 · Izin DPD
+
+- [ ] Penerbitan izin dengan pengecekan di pondok, NIK, izin ganda, dan peringatan jeda (IZN-01,
+      NIK-03).
+- [ ] Kedaluwarsa dan pembatalan izin (IZN-02).
+- [ ] Daftar izin per wilayah (IZN-03).
+
+## Langkah 5 · Kedatangan dan penitipan di server
+
+- [ ] Fixture aturan bersama dan implementasi PHP-nya: jeda, urutan dan status kedatangan, urutan
+      pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02, TTP-01).
+- [ ] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05).
+- [ ] Pendaftaran perangkat dan token sinkron (AUTH-05).
+- [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
+      penggabungan jenis barang (OFF-02, OFF-03, TTP-01).
+- [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
+- [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
+- [ ] Notifikasi 6 minggu di dashboard (KED-05).
+- [ ] Riwayat penghuni kamar (KMR-02).
+- [ ] Tes fitur Laravel: setiap jenis aksi perangkat diterima dan ditolak sesuai aturan.
+
+## Langkah 6 · Aplikasi pos
+
+- [ ] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi.
+- [ ] Aturan bersama dalam Rust, lolos semua fixture (OFF-05).
+- [ ] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13).
+- [ ] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06).
+- [ ] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03).
+- [ ] Pencarian santri offline (SAN-03).
+- [ ] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01).
+- [ ] Cetak tanda terima (TTP-02, OP-12).
+- [ ] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01).
+- [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
+      online dan offline lalu sinkron.
+
+## Langkah 7 · Kartu dan laporan
+
+- [ ] Template dan cetak kartu santri (KRT-01, KRT-02, OP-05, OP-06).
+- [ ] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04).
+
+## Langkah 8 · Siap pakai
+
+- [ ] Installer dan pembaruan otomatis aplikasi pos (OP-14, OP-15).
+- [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
+- [ ] Uji perangkat nyata: scanner, printer kartu, printer struk, komputer pos.
+- [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
+- [ ] Panduan singkat untuk Admin dan DPD.
+
+## Setelah rilis
+
+- Verifikasi NIK ke Dukcapil setelah PKS (D-22, NIK-04).
+
+## Dependensi dari pondok
+
+| Bahan | Dibutuhkan paling lambat |
+| --- | --- |
+| Daftar kamar | Langkah 5 |
+| Spesifikasi scanner dan printer struk | Langkah 6 |
+| Sistem operasi komputer pos (OP-14) | Langkah 6 |
+| Desain final kartu (putra dan putri) | Langkah 7 |
+| Data santri 2017–2026, jika ada | Langkah 8 |
+| PKS Dukcapil | Setelah rilis |
