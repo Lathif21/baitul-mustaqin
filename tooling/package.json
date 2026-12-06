@@ -1,0 +1,16 @@
+{
+    "name": "@baitul-mustaqin/tooling",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "vp check",
+        "types:check": "tsc --noEmit",
+        "e2e": "playwright test"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.65.2",
+        "@types/node": "^22.13.5",
+        "typescript": "^5.2.2",
+        "vite-plus": "1.8.0"
+    }
+}

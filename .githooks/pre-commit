@@ -1,0 +1,3 @@
+#!/bin/sh
+# Format, lint, dan cek tipe sebelum commit (CLAUDE.md, bagian Git).
+exec npm run --silent verify:statis

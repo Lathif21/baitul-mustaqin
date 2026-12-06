@@ -1,0 +1,3 @@
+#!/bin/sh
+# Pesan commit mengikuti Conventional Commits (CLAUDE.md, bagian Git).
+exec node tooling/scripts/cek-pesan-commit.mjs "$1"

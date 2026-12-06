@@ -1,0 +1,3 @@
+#!/bin/sh
+# Tes unit sebelum push (CLAUDE.md, bagian Git).
+exec npm run --silent test:unit

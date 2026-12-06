@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_pgsql, pgsql, pdo_sqlite, sodium, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          composer install --no-interaction --no-progress --working-dir=web
+
+      - name: Prepare web environment
+        working-directory: web
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Verify (format, lint, types, unit tests)
+        run: npm run verify
+
+      - name: Install Playwright browser
+        run: npm exec -w tooling -- playwright install --with-deps chromium
+
+      - name: End-to-end tests (web)
+        run: npm run test:e2e
