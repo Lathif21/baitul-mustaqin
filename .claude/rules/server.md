@@ -22,9 +22,11 @@ lines and holds no rules.
 
 - Every web route sits behind the auth middleware; `/api/pos/` routes sit behind the device token
   middleware (OP-17).
-- Authorization decides Admin vs DPD. DPD wilayah scope (AUTH-03) is applied in the repository query
-  by an explicit scope parameter, so a forgotten check returns nothing rather than everything; a
-  santri outside the scope responds 404.
+- Authorization decides Admin vs DPD. Central features go in the Admin-only `rute_pusat` group in
+  `web/src/routes/web.rs` (AUTH-04). DPD wilayah scope (AUTH-03) is a `CakupanWilayah` from
+  `crate::http::cakupan::cakupan_untuk`, passed to the use case and into every santri repository
+  query as a required parameter, so a forgotten check cannot compile; a santri outside the scope
+  responds 404 (D-55).
 - Device actions also check that the logged-in pos user is active and Admin.
 
 ## Data access

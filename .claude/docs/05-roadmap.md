@@ -32,7 +32,9 @@ AC-nya.
 - [x] Login web, sesi, role, kunci akun (AUTH-01, OP-08, D-51, D-53); Admin pertama lewat
       `web akun:buat-admin <username> <nama>`.
 - [x] Kelola akun Admin dan DPD (AUTH-02, D-54) di `/akun`.
-- [ ] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03).
+- [x] Pengecekan akses server dan pembatasan wilayah DPD (AUTH-03, AUTH-04, PRIV-03): mekanisme
+      `CakupanWilayah` dan grup rute pusat (D-55). Penerapan ke data santri ada di setiap tugas
+      Langkah 2.
 - [ ] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04).
 - [ ] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02).
 - [x] Hapus fitur contoh bawaan template: tidak ada lagi sejak D-49 (kerangka Laravel Rust dipakai
@@ -44,7 +46,8 @@ AC-nya.
 - [ ] Validasi NIK lokal dan keunikan NIK (NIK-01, NIK-02, NIK-04).
 - [ ] Form pendaftaran dengan dropdown wilayah berjenjang dan persetujuan (SAN-01, WIL-02, PRIV-02).
 - [ ] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04).
-- [ ] Pencarian santri di web (SAN-03).
+- [ ] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
+      (AUTH-03, D-55).
 - [ ] Pindah domisili dan koreksi alamat (SAN-04).
 - [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06).
 

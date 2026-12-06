@@ -139,6 +139,7 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-52 | Kode teknis yang dipakai banyak fitur dan bukan konsep domain (`KodeKesalahan`, `GalatPenyimpanan`) tinggal di `web/src/bersama/`, tanpa Laravel. Konsep domain bersama tetap di fitur pemiliknya. |
 | D-53 | Kunci akun (OP-08) berlaku per username, juga untuk username yang tidak ada (hitungannya disimpan di cache 30 hari), dan memakai pesan yang sama sehingga keberadaan akun tidak bisa ditebak. Username tidak peka huruf besar. Akun nonaktif mendapat pesan yang sama dengan password salah. |
 | D-54 | Kelola akun (AUTH-02): Admin mengetik password akun baru dan password reset, minimal 10 karakter, dengan konfirmasi. Username 3–32 karakter: huruf kecil, angka, titik, garis bawah, atau strip. Akun DPD dibuat dengan memilih kab/kota; DPD kab/kota itu dibuat otomatis bila belum ada. Admin tidak bisa menonaktifkan akunnya sendiri maupun Admin aktif terakhir. Akun yang dinonaktifkan langsung keluar dari sesi web; reset password membuka kunci akun. |
+| D-55 | Akses server (AUTH-03, AUTH-04, PRIV-03): fitur pusat berada di grup rute khusus Admin (`rute_pusat`, DPD mendapat 403). Data santri dibaca dan ditulis lewat `CakupanWilayah` pengguna yang login (Admin: semua; DPD: kab/kota DPD-nya), yang wajib diteruskan ke setiap query repositori santri; santri di luar cakupan mendapat 404. Mekanismenya dibuat di Langkah 1; setiap tugas santri di Langkah 2 memakainya dan menyertakan tes 404 untuk santri di luar wilayah. |
 
 ## Open points
 
