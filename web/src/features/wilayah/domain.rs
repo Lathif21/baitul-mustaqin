@@ -117,6 +117,12 @@ pub trait RepositoriWilayah {
     /// Semua kab/kota, urut menurut provinsi lalu nama.
     fn daftar_kabkota(&self)
     -> impl Future<Output = Result<Vec<Kabkota>, GalatPenyimpanan>> + Send;
+
+    /// Wilayah satu tingkat di bawah induk, urut nama; tanpa induk: semua provinsi.
+    fn daftar_anak(
+        &self,
+        induk: Option<&KodeWilayah>,
+    ) -> impl Future<Output = Result<Vec<Wilayah>, GalatPenyimpanan>> + Send;
 }
 
 #[cfg(test)]

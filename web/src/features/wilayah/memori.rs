@@ -31,6 +31,20 @@ impl RepositoriWilayah for &RepositoriWilayahMemori {
         Ok(self.wilayah.lock().unwrap().get(kode).cloned())
     }
 
+    async fn daftar_anak(
+        &self,
+        induk: Option<&KodeWilayah>,
+    ) -> Result<Vec<Wilayah>, GalatPenyimpanan> {
+        let semua = self.wilayah.lock().unwrap();
+        let mut anak: Vec<Wilayah> = semua
+            .values()
+            .filter(|wilayah| wilayah.kode.induk().as_ref() == induk)
+            .cloned()
+            .collect();
+        anak.sort_by(|a, b| a.nama.cmp(&b.nama));
+        Ok(anak)
+    }
+
     async fn daftar_kabkota(&self) -> Result<Vec<Kabkota>, GalatPenyimpanan> {
         let semua = self.wilayah.lock().unwrap();
         let nama_induk = |kode: &KodeWilayah| {

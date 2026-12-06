@@ -1,6 +1,10 @@
+mod pilihan_wilayah;
+
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 
 use super::domain::{Kabkota, KodeWilayah, KodeWilayahTidakValid, RepositoriWilayah, Wilayah};
+
+pub use pilihan_wilayah::{DaftarPilihan, PilihanWilayah, Terpilih};
 
 /// Satu baris data sumber: kode boleh bertitik, nama apa adanya.
 #[derive(Clone, Debug, PartialEq, Eq)]

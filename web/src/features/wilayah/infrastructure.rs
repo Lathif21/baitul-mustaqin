@@ -45,6 +45,23 @@ impl RepositoriWilayah for RepositoriWilayahDatabase {
         }))
     }
 
+    async fn daftar_anak(
+        &self,
+        induk: Option<&KodeWilayah>,
+    ) -> Result<Vec<Wilayah>, GalatPenyimpanan> {
+        // Dua query terpisah agar keduanya memakai indeks kode_induk (IS NULL juga terindeks).
+        let baris = match induk.map(KodeWilayah::nilai) {
+            None => {
+                db::query!("SELECT kode, nama FROM wilayah WHERE kode_induk IS NULL ORDER BY nama")
+            }
+            Some(induk) => db::query!(
+                "SELECT kode, nama FROM wilayah WHERE kode_induk = {induk} ORDER BY nama"
+            ),
+        };
+        let baris = baris.select().await.map_err(GalatPenyimpanan::dari)?;
+        baris.iter().map(baca_wilayah).collect()
+    }
+
     async fn daftar_kabkota(&self) -> Result<Vec<Kabkota>, GalatPenyimpanan> {
         let baris = db::query!(
             "SELECT k.kode, k.nama, p.nama AS nama_provinsi
@@ -56,6 +73,14 @@ impl RepositoriWilayah for RepositoriWilayahDatabase {
         .map_err(GalatPenyimpanan::dari)?;
         baris.iter().map(baca_kabkota).collect()
     }
+}
+
+fn baca_wilayah(baris: &db::AnyRow) -> Result<Wilayah, GalatPenyimpanan> {
+    let kode: String = baris.try_get("kode").map_err(GalatPenyimpanan::dari)?;
+    Ok(Wilayah {
+        kode: KodeWilayah::dari(&kode).map_err(GalatPenyimpanan::dari)?,
+        nama: baris.try_get("nama").map_err(GalatPenyimpanan::dari)?,
+    })
 }
 
 fn baca_kabkota(baris: &db::AnyRow) -> Result<Kabkota, GalatPenyimpanan> {
