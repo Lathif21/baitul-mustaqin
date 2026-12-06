@@ -1,7 +1,8 @@
-use app::features::akun::domain::{GagalUbahAkun, RepositoriPengguna};
+use app::features::akun::domain::{CakupanWilayah, GagalUbahAkun, RepositoriPengguna};
 use app::features::akun::infrastructure::{Pengguna, RepositoriPenggunaDatabase};
 use app::features::akun::use_cases::JenisAkun;
 use app::features::wilayah::domain::KodeWilayah;
+use app::http::cakupan::cakupan_untuk;
 use laravel::db;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
@@ -231,5 +232,20 @@ async fn auth_02_database_menolak_menonaktifkan_admin_aktif_terakhir(
         .await;
 
     assert!(matches!(hasil, Err(GagalUbahAkun::AdminAktifTerakhir)));
+    Ok(())
+}
+
+#[laravel::test]
+async fn auth_03_cakupan_admin_semua_dan_dpd_kabkota_dpd_nya(
+    _app: Application,
+) -> laravel::Result<()> {
+    let admin = buat_admin("admin").await?;
+    let dpd = buat_dpd("dpd-malang").await?;
+
+    assert_eq!(cakupan_untuk(&admin).await?, CakupanWilayah::Semua);
+    assert_eq!(
+        cakupan_untuk(&dpd).await?,
+        CakupanWilayah::Kabkota(KodeWilayah::dari("3507")?)
+    );
     Ok(())
 }

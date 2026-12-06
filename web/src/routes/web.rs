@@ -15,14 +15,16 @@ pub fn routes(route: &mut Router) {
         .group(|route| {
             route.get("/", beranda::show);
             route.post("/keluar", akun::keluar);
-            route.middleware(hanya_admin).group(akun_admin);
+            route.middleware(hanya_admin).group(rute_pusat);
         });
 
     route.fallback(async || laravel::abort(404));
 }
 
-/// Kelola akun, khusus Admin (AUTH-02).
-fn akun_admin(route: &mut Router) {
+/// Fitur pusat, khusus Admin (AUTH-04): kelola akun sekarang; kamar, loker, kartu, impor, log,
+/// laporan pusat, dan perangkat ditambahkan di sini. Rute santri tidak di sini: Admin dan DPD
+/// memakainya dengan cakupan wilayah (D-55).
+fn rute_pusat(route: &mut Router) {
     route.get("/akun", kelola_akun::index);
     route.get("/akun/buat", akun_baru::create);
     route.post("/akun", akun_baru::store);

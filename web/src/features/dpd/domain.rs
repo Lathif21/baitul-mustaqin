@@ -21,6 +21,12 @@ pub enum GagalSimpanDpd {
 
 /// Port penyimpanan DPD.
 pub trait RepositoriDpd {
+    /// `id` adalah UUID DPD dalam bentuk teks.
+    fn temukan(
+        &self,
+        id: &str,
+    ) -> impl Future<Output = Result<Option<Dpd>, GalatPenyimpanan>> + Send;
+
     fn temukan_untuk(
         &self,
         kode_kabkota: &KodeWilayah,

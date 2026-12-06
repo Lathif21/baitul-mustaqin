@@ -8,6 +8,24 @@ use super::domain::{Dpd, GagalSimpanDpd, RepositoriDpd};
 pub struct RepositoriDpdDatabase;
 
 impl RepositoriDpd for RepositoriDpdDatabase {
+    async fn temukan(&self, id: &str) -> Result<Option<Dpd>, GalatPenyimpanan> {
+        let baris = db::query!("SELECT kode_kabkota, nama FROM dpd WHERE id = {id}::uuid")
+            .select_one()
+            .await
+            .map_err(GalatPenyimpanan::dari)?;
+        let Some(baris) = baris else {
+            return Ok(None);
+        };
+        let kode: String = baris
+            .try_get("kode_kabkota")
+            .map_err(GalatPenyimpanan::dari)?;
+        Ok(Some(Dpd {
+            id: id.to_owned(),
+            kode_kabkota: KodeWilayah::dari(&kode).map_err(GalatPenyimpanan::dari)?,
+            nama: baris.try_get("nama").map_err(GalatPenyimpanan::dari)?,
+        }))
+    }
+
     async fn temukan_untuk(
         &self,
         kode_kabkota: &KodeWilayah,

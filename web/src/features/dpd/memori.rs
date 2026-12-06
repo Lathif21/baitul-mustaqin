@@ -19,6 +19,11 @@ impl RepositoriDpdMemori {
 }
 
 impl RepositoriDpd for &RepositoriDpdMemori {
+    async fn temukan(&self, id: &str) -> Result<Option<Dpd>, GalatPenyimpanan> {
+        let semua = self.dpd.lock().unwrap();
+        Ok(semua.iter().find(|dpd| dpd.id == id).cloned())
+    }
+
     async fn temukan_untuk(
         &self,
         kode_kabkota: &KodeWilayah,

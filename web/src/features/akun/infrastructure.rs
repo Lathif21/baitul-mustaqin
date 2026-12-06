@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::bersama::GalatPenyimpanan;
 
-use super::domain::{AkunMasuk, PemeriksaKredensial, RepositoriKunci, StatusKunci, Username};
+use super::domain::{AkunMasuk, PemeriksaKredensial, RepositoriKunci, Role, StatusKunci, Username};
 
 mod repositori_pengguna;
 
@@ -45,6 +45,19 @@ pub struct Pengguna {
 impl Pengguna {
     pub fn is_admin(&self) -> bool {
         self.role == "admin"
+    }
+
+    /// Role domain dari kolom `role` dan `dpd_id`; CHECK di tabel menjamin keduanya cocok.
+    pub fn role_domain(&self) -> laravel::Result<Role> {
+        match (self.role.as_str(), self.dpd_id) {
+            ("admin", None) => Ok(Role::Admin),
+            ("dpd", Some(dpd_id)) => Ok(Role::Dpd {
+                dpd_id: dpd_id.to_string(),
+            }),
+            (role, _) => Err(laravel::Error::msg(format!(
+                "role akun tidak dikenal: {role}"
+            ))),
+        }
     }
 }
 

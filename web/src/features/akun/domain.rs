@@ -3,9 +3,11 @@ use std::time::{Duration, SystemTime};
 
 use crate::bersama::GalatPenyimpanan;
 
+mod cakupan;
 mod pengguna;
 mod username;
 
+pub use cakupan::CakupanWilayah;
 pub use pengguna::{
     AkunBaru, GagalSimpanPengguna, GagalUbahAkun, PANJANG_MIN_PASSWORD, PasswordBaru,
     PasswordTerlaluPendek, RepositoriPengguna, RingkasanAkun, Role,
