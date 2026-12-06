@@ -53,7 +53,7 @@ pos/                  Aplikasi pos
   src/                  Tampilan Vue
   src-tauri/            Inti Rust (anggota workspace Cargo)
 crates/aturan/        Crate aturan bersama server dan pos (dibuat di Langkah 5)
-packages/ui/          Komponen Vue bersama web dan pos (UI-04)
+packages/ui/          Komponen Vue dan format tanggal/waktu bersama web dan pos (UI-04, D-57)
 fixtures/aturan/      Kasus uji aturan bersama dalam JSON (OFF-05)
 fixtures/aksi/        Contoh aksi perangkat sebagai kontrak API pos
 tooling/              Workspace alat: batas kode bersama, skrip verify/format, tes Playwright web

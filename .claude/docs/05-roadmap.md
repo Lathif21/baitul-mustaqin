@@ -1,6 +1,6 @@
 # 05 · Roadmap
 
-**Langkah saat ini: Langkah 1 · Fondasi.**
+**Langkah saat ini: Langkah 2 · Data santri.**
 
 Kerjakan langkah secara berurutan; langkah berikutnya dimulai setelah semua tugas langkah sekarang
 dicentang dan `npm run verify` lolos. Setiap tugas menyebut requirement yang harus terpenuhi beserta
@@ -37,7 +37,7 @@ AC-nya.
       Langkah 2.
 - [x] Log aktivitas dan penghapusan 6 bulan (LOG-01 s.d. LOG-04, D-56) di `/log`: login dan
       perubahan akun tercatat; aksi fitur lain dicatat oleh tugasnya masing-masing.
-- [ ] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02).
+- [x] Layout web berbahasa Indonesia dengan format tanggal dan waktu (UI-02, D-57).
 - [x] Hapus fitur contoh bawaan template: tidak ada lagi sejak D-49 (kerangka Laravel Rust dipakai
       tanpa fitur contoh).
 
