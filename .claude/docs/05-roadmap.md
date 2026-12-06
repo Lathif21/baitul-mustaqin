@@ -44,9 +44,11 @@ AC-nya.
 ## Langkah 2 · Data santri
 
 - [x] Domain nomor santri dan urutan tanpa bentrok (SAN-02, D-58).
-- [ ] Validasi NIK lokal dan keunikan NIK (NIK-01, NIK-02, NIK-04).
+- [x] Validasi NIK lokal dan keunikan NIK (NIK-01, NIK-02, NIK-04, D-59): aturan dan use case;
+      indeks unik NIK dan adaptor pemilik NIK dibuat bersama tabel santri di SAN-01.
 - [ ] Form pendaftaran dengan dropdown wilayah berjenjang dan persetujuan (SAN-01, WIL-02, PRIV-02),
-      termasuk tes pendaftaran paralel lewat HTTP untuk nomor santri tanpa bentrok (SAN-02, D-58).
+      termasuk tes pendaftaran paralel lewat HTTP untuk nomor santri tanpa bentrok (SAN-02, D-58),
+      indeks unik `nik` dan adaptor `RepositoriPemilikNik` dengan tesnya (NIK-02, D-59).
 - [ ] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04).
 - [ ] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
       (AUTH-03, D-55).
