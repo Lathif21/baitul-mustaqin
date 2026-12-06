@@ -46,14 +46,16 @@ AC-nya.
 - [x] Domain nomor santri dan urutan tanpa bentrok (SAN-02, D-58).
 - [x] Validasi NIK lokal dan keunikan NIK (NIK-01, NIK-02, NIK-04, D-59): aturan dan use case;
       indeks unik NIK dan adaptor pemilik NIK dibuat bersama tabel santri di SAN-01.
-- [ ] Form pendaftaran dengan dropdown wilayah berjenjang dan persetujuan (SAN-01, WIL-02, PRIV-02),
+- [x] Form pendaftaran dengan dropdown wilayah berjenjang dan persetujuan (SAN-01, WIL-02, PRIV-02,
+      D-60),
       termasuk tes pendaftaran paralel lewat HTTP untuk nomor santri tanpa bentrok (SAN-02, D-58),
       indeks unik `nik` dan adaptor `RepositoriPemilikNik` dengan tesnya (NIK-02, D-59).
-- [ ] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04).
+- [x] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04, D-60).
 - [ ] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
       (AUTH-03, D-55).
 - [ ] Pindah domisili dan koreksi alamat (SAN-04).
-- [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06).
+- [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06), termasuk tautan
+      petunjuk NIK-02 ke profil santri pemilik NIK (D-60).
 
 ## Langkah 3 · Impor data lama
 

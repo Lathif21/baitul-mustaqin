@@ -76,20 +76,21 @@ hash token di tabel ini.
 | tempat_lahir | text null | Null hanya data lama |
 | tanggal_lahir | date null | Null hanya data lama "perlu dilengkapi" |
 | pekerjaan | text null | |
-| nik | char(16) unik, null | |
-| status_nik | enum `belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil` | NIK-04 |
-| no_hp | text null | Wajib untuk santri baru (aturan aplikasi) |
+| nik | char(16) null, CHECK 16 angka | Unik di antara santri yang belum dihapus lunak (indeks unik parsial, NIK-02) |
+| status_nik | enum `belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil` | NIK-04; CHECK `belum_diisi` tepat bila `nik` null |
+| no_hp | text null | Wajib untuk santri baru, disimpan `08…` 10–13 angka (D-60) |
 | email | text null | |
-| foto_path | text null | Path di disk privat (`storage/`), bukan URL publik |
+| foto_path | text null | `foto-santri/<uuid>.jpg` (atau `.png`) di disk privat `local`, bukan URL publik; 3:4, tinggi 400–800 px (D-60) |
 | tanggal_masuk_pertama | date null | |
-| dpd_pendaftar_id | uuid FK dpd null | DPD dari kode di nomor santri |
+| dpd_pendaftar_id | uuid FK dpd null | DPD dari kode di nomor santri (kab/kota domisili), null bila belum ada (D-60) |
 | jumlah_kedatangan_sebelumnya | int null, ≥ 0 | Null = "belum diisi" |
 | perlu_cek_kedatangan | boolean | IMP-05 / OP-09 |
-| persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02 |
+| persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02; CHECK keduanya terisi atau keduanya null |
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
 | deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |
 
-Indeks: `lower(nama), tanggal_lahir` untuk SAN-03.
+Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `dpd_pendaftar_id`. CHECK: nomor 13 angka, nama
+tidak kosong, `jumlah_kedatangan_sebelumnya` ≥ 0.
 
 **urutan_nomor_santri** (D-58): PK (`tanggal` date, `kode_dpd` text FK `wilayah`, CHECK 4 digit),
 `terakhir` int CHECK 1–999. Diambil dengan `INSERT … ON CONFLICT DO UPDATE … RETURNING` di dalam
@@ -106,6 +107,8 @@ transaksi pendaftaran agar urutan tanpa bentrok dan tanpa celah (SAN-02).
 | berlaku_sampai | date null | Null = domisili terkini |
 
 Satu domisili terkini per santri: indeks unik parsial `(santri_id) WHERE berlaku_sampai IS NULL`.
+CHECK: `kode_kabkota` 4 angka, `kode_desa` 10 angka yang diawali `kode_kabkota`, `berlaku_sampai` ≥
+`berlaku_sejak`. Indeks: `kode_kabkota` domisili terkini (cakupan DPD), `kode_desa`.
 Koreksi alamat mengubah baris terkini; pindah domisili menutup baris terkini dan menambah baris baru.
 
 **calon_duplikat**: `santri_a_id`, `santri_b_id` (unik sebagai pasangan), `alasan` enum
