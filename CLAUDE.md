@@ -43,9 +43,11 @@ inventing replacements.
 
 - `npm run verify`: format check, lint, type check and unit tests for PHP, TypeScript/Vue and Rust,
   including the shared rule fixtures. Run it before reporting a task as done.
-- `npm run format`: format every file (Prettier, Pint, rustfmt).
+- `npm run format`: format every file (oxfmt via Vite+, Pint, rustfmt).
 - `npm run test:e2e`: Playwright end-to-end tests for `web`.
 - `npm run test:e2e:pos`: end-to-end tests for `pos` (Tauri WebDriver).
+- `npm run hooks:install` once per clone (turns on `.githooks/`), and `npm run test:e2e:pasang`
+  once per machine (downloads Chromium for Playwright).
 - `composer test` in `web/`, `npm run test:watch` in a workspace, `cargo test` in `pos/src-tauri/`:
   one language's tests while working test-first.
 - `composer dev` in `web/` and `npm run tauri dev` in `pos/`: run the apps locally.
@@ -59,7 +61,7 @@ Ask in chat and wait for a clear yes before you:
 - change the `pos` sync API or the shape of a device action
 - delete a file
 - deviate from the plan documents
-- silence a safety check: `@ts-expect-error`, `@ts-ignore`, `eslint-disable`, `@phpstan-ignore`,
+- silence a safety check: `@ts-expect-error`, `@ts-ignore`, `eslint-disable` / `oxlint-disable`, `@phpstan-ignore`,
   `#[allow(...)]`, `unsafe`, `.unwrap()` outside tests, a skipped or focused test (`.skip`, `.only`,
   `->skip()`, `#[ignore]`), or weakening any lint, type or test setting
 - use an external (third-party) skill or plugin
@@ -98,9 +100,9 @@ Code follows _Clean Code_ and a light version of _Clean Architecture_ (Robert C.
 
 The same limits apply in every language: functions up to 20 lines, up to 3 parameters, files aim for
 200 lines (warning) with 500 as the hard limit, lines up to 100 characters, and exhaustive matching on
-union and enum types. ESLint and Prettier (TypeScript/Vue), Pint, PHPStan and PHPMD (PHP), and rustfmt
-and Clippy (Rust) enforce what each tool can; review covers the rest. A hook formats and lints every
-file you edit; fix what it reports.
+union and enum types. Vite+ (oxlint and oxfmt, D-44) and `vue-tsc` (TypeScript/Vue), Pint,
+PHPStan and PHPMD (PHP), and rustfmt and Clippy (Rust) enforce what each tool can; review covers
+the rest. A hook formats and lints every file you edit; fix what it reports.
 
 ## Security
 

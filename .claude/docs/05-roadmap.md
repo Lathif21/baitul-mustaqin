@@ -18,9 +18,9 @@ AC-nya.
 
 ## Langkah 1 · Fondasi
 
-- [ ] Monorepo: `web/` dari starter kit Laravel Vue, npm workspaces, `packages/ui`,
+- [x] Monorepo: `web/` dari starter kit Laravel Vue, npm workspaces, `packages/ui`,
       `fixtures/aturan/` (struktur di `04-tech-setup.md`).
-- [ ] Skrip root `npm run verify`, `format`, `test:e2e`, dan linter tiap bahasa dengan batas di
+- [x] Skrip root `npm run verify`, `format`, `test:e2e`, dan linter tiap bahasa dengan batas di
       `CLAUDE.md`; git hooks.
 - [ ] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
       kerja sudah ada di `.claude/rules/`).

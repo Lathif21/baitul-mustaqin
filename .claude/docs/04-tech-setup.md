@@ -18,6 +18,23 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Autentikasi | Sesi Laravel untuk web; token Sanctum per perangkat untuk API pos | |
 | Tes | Pest/PHPUnit (PHP), Vitest (Vue), `cargo test` (Rust), Playwright (web), WebDriver Tauri (pos) | |
 
+### Versi terpasang (Langkah 1, 6 Desember 2026)
+
+| Komponen | Versi |
+| --- | --- |
+| PHP | 8.5.13 (8.6.0 baru rilis; dipilih 8.5 sampai Larastan dan PHPMD mendukung 8.6) |
+| Composer | 2.11.3 |
+| Laravel | 13.45.0, dari `laravel/vue-starter-kit` cabang `main` (Fortify 1.44, Wayfinder) |
+| Inertia | `inertia-laravel` 3.8.0, `@inertiajs/vue3` 3.11.0 |
+| Node / npm | 24.22.3 / 11.19.1 |
+| Vue / TypeScript | 3.5.47 / 5.9.3 |
+| Tailwind CSS | 4.3.5 |
+| Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
+| Pest / Vitest | 5.3.7 / 5.1.1 |
+| Larastan / Pint / PHPMD | 3.16.0 / 1.32.3 / 3.0.0 |
+| PostgreSQL | 18.7 |
+| Rust / Tauri | Belum dipasang; menyusul di Langkah 6 |
+
 ## Struktur repositori
 
 Satu repositori (monorepo) dengan npm workspaces untuk semua kode Vue.
@@ -30,9 +47,18 @@ pos/                  Aplikasi pos
 packages/ui/          Komponen Vue bersama web dan pos (UI-04)
 fixtures/aturan/      Kasus uji aturan bersama dalam JSON (OFF-05)
 fixtures/aksi/        Contoh aksi perangkat sebagai kontrak API pos
+tooling/              Workspace alat: batas kode bersama, skrip verify/format, tes Playwright web
+  batas-kode.ts         Batas CLAUDE.md untuk oxlint/oxfmt, dipakai semua vite.config.ts
+  scripts/              jalankan.mjs (verify, format), cek panjang baris, cek pesan commit
+  e2e/web/              Tes end-to-end web (Playwright)
+.githooks/            pre-commit, commit-msg, pre-push; aktifkan dengan `npm run hooks:install`
+.github/              CI: `npm run verify` dan `npm run test:e2e`
 .claude/              Plan dan aturan kerja
 package.json          Skrip root: verify, format, test:e2e
 ```
+
+Konfigurasi Vite+ di root berlaku juga untuk semua workspace, jadi root sengaja tidak punya
+`vite.config.ts`; berkas alat di level root tinggal di workspace `tooling/`.
 
 ## Arsitektur
 

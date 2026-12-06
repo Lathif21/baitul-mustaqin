@@ -129,6 +129,7 @@ Keputusan final. Mengubahnya berarti menambah entri baru, lihat `05-roadmap.md`.
 | D-41 | Privasi mengikuti UU No. 27/2022 (UU PDP), termasuk persetujuan santri atas pengolahan datanya. |
 | D-42 | Web dan server: Laravel dengan Inertia + Vue (TypeScript); database PostgreSQL. |
 | D-43 | Scan masuk, scan keluar, penitipan, pengambilan, dan tanda terima dijalankan di aplikasi pos: aplikasi desktop Rust (Tauri) dengan tampilan Vue, offline-first, di satu perangkat pusat, sinkron ke server Laravel. |
+| D-44 | Lint dan format TypeScript/Vue memakai Vite+ (oxlint dan oxfmt lewat `vp check`) bawaan starter kit Laravel Vue, bukan ESLint dan Prettier; batas kode di `CLAUDE.md` disetel di konfigurasinya. |
 
 ## Open points
 
