@@ -107,7 +107,13 @@ function pakai(): void {
             />
         </label>
         <div class="flex gap-3">
-            <button type="button" class="rounded bg-teal-700 px-3 py-1 text-white" @click="pakai">
+            <!-- Aktif setelah gambar termuat: sebelum itu belum ada ukuran untuk di-crop. -->
+            <button
+                type="button"
+                class="rounded bg-teal-700 px-3 py-1 text-white disabled:opacity-50"
+                :disabled="ruang === null"
+                @click="pakai"
+            >
                 Pakai foto
             </button>
             <button type="button" class="rounded border px-3 py-1" @click="emit('batal')">
