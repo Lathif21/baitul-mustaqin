@@ -25,6 +25,8 @@
 !/fixtures/**/*.xls
 !/fixtures/**/*.xlsx
 !/fixtures/**/*.csv
+# Pengecualian: data wilayah Kemendagri bersifat publik dan tanpa data pribadi (WIL-01).
+!/web/database/data/wilayah-*.csv
 
 # Database lokal (SQLite web untuk tes, SQLite aplikasi pos)
 *.sqlite
