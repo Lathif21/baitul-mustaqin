@@ -89,7 +89,8 @@ hash token di tabel ini.
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
 | deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |
 
-Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `dpd_pendaftar_id`. CHECK: nomor 13 angka, nama
+Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `tanggal_lahir` untuk pencarian sebagian nama
+(D-61); `dpd_pendaftar_id`. CHECK: nomor 13 angka, nama
 tidak kosong, `jumlah_kedatangan_sebelumnya` ≥ 0.
 
 **urutan_nomor_santri** (D-58): PK (`tanggal` date, `kode_dpd` text FK `wilayah`, CHECK 4 digit),

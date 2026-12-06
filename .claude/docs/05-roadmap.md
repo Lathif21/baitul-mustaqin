@@ -51,8 +51,8 @@ AC-nya.
       termasuk tes pendaftaran paralel lewat HTTP untuk nomor santri tanpa bentrok (SAN-02, D-58),
       indeks unik `nik` dan adaptor `RepositoriPemilikNik` dengan tesnya (NIK-02, D-59).
 - [x] Upload/kamera dan crop foto, endpoint foto berakses (FOTO-01, FOTO-02, PRIV-04, D-60).
-- [ ] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
-      (AUTH-03, D-55).
+- [x] Pencarian santri di web (SAN-03), dibatasi `CakupanWilayah` dengan tes 404 di luar wilayah
+      (AUTH-03, D-55, D-61).
 - [ ] Pindah domisili dan koreksi alamat (SAN-04).
 - [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06), termasuk tautan
       petunjuk NIK-02 ke profil santri pemilik NIK (D-60).

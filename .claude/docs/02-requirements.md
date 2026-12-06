@@ -55,9 +55,9 @@ yang berlaku untuk keduanya.
 - **SAN-02** [server] Nomor santri dibuat server saat santri disimpan (format di `01-overview.md`).
   AC: dua pendaftaran di tanggal dan DPD yang sama mendapat `NNN` berurutan tanpa celah dan tanpa
   bentrok, juga saat disimpan bersamaan; nomor tidak berubah saat data diedit atau domisili pindah.
-- **SAN-03** [web, pos] Pencarian santri dengan nomor santri, atau nama + tanggal lahir. AC:
-  pencarian nama tidak peka huruf besar/kecil; hasil dibatasi wilayah untuk DPD; di aplikasi pos
-  pencarian bekerja offline dari salinan lokal.
+- **SAN-03** [web, pos] Pencarian santri dengan nomor santri, NIK (D-61), atau nama + tanggal
+  lahir. AC: pencarian nama tidak peka huruf besar/kecil; hasil dibatasi wilayah untuk DPD; di
+  aplikasi pos pencarian bekerja offline dari salinan lokal.
 - **SAN-04** [web] Pindah domisili membuat riwayat baru dengan tanggal berlaku; koreksi alamat
   mengubah domisili aktif tanpa riwayat baru. AC: keduanya tercatat di log; riwayat tampil di profil.
 - **SAN-05** [web] Profil santri menampilkan status kedatangan, kedatangan aktif (jika ada), riwayat
