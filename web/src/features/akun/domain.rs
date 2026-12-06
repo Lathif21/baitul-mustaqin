@@ -1,55 +1,21 @@
 use std::future::Future;
 use std::time::{Duration, SystemTime};
 
-use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
+use crate::bersama::GalatPenyimpanan;
+
+mod pengguna;
+mod username;
+
+pub use pengguna::{
+    AkunBaru, GagalSimpanPengguna, GagalUbahAkun, PANJANG_MIN_PASSWORD, PasswordBaru,
+    PasswordTerlaluPendek, RepositoriPengguna, RingkasanAkun, Role,
+};
+pub use username::{Username, UsernameTidakValid};
 
 /// Gagal login beruntun yang membuat akun terkunci (OP-08).
 pub const BATAS_GAGAL_LOGIN: u32 = 5;
 /// Lama akun terkunci setelah mencapai batas gagal (OP-08).
 pub const LAMA_KUNCI: Duration = Duration::from_secs(15 * 60);
-
-/// Username akun: tanpa spasi, disimpan dalam huruf kecil agar login tidak peka huruf besar.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct Username(String);
-
-#[derive(Debug, thiserror::Error)]
-#[error("username tidak valid")]
-pub struct UsernameTidakValid;
-
-impl KodeKesalahan for UsernameTidakValid {
-    fn kode(&self) -> &'static str {
-        "username_tidak_valid"
-    }
-}
-
-impl Username {
-    pub fn dari(teks: &str) -> Result<Self, UsernameTidakValid> {
-        let bersih = teks.trim().to_lowercase();
-        if bersih.is_empty() || bersih.contains(char::is_whitespace) {
-            return Err(UsernameTidakValid);
-        }
-        Ok(Self(bersih))
-    }
-
-    pub fn nilai(&self) -> &str {
-        &self.0
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Role {
-    Admin,
-    Dpd,
-}
-
-impl Role {
-    pub fn nama(self) -> &'static str {
-        match self {
-            Self::Admin => "admin",
-            Self::Dpd => "dpd",
-        }
-    }
-}
 
 /// Hitungan gagal login dan masa kunci satu username (OP-08). Berlaku juga untuk username yang
 /// tidak ada, agar pesan kunci tidak membocorkan akun mana yang ada.
@@ -119,32 +85,6 @@ pub trait RepositoriKunci {
     ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
 }
 
-/// Data akun baru; password dibuat dan di-hash oleh adaptor.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AkunBaru {
-    pub username: Username,
-    pub nama_tampilan: String,
-    pub role: Role,
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum GagalSimpanPengguna {
-    #[error("username sudah dipakai")]
-    UsernameSudahAda,
-    #[error(transparent)]
-    Penyimpanan(#[from] GalatPenyimpanan),
-}
-
-/// Port penyimpanan akun.
-pub trait RepositoriPengguna {
-    /// Menolak username yang sudah dipakai walau ada dua permintaan bersamaan.
-    fn buat(
-        &self,
-        akun: &AkunBaru,
-        password: &str,
-    ) -> impl Future<Output = Result<(), GagalSimpanPengguna>> + Send;
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,19 +97,6 @@ mod tests {
         (0..kali).fold(StatusKunci::default(), |status, _| {
             status.setelah_gagal(sekarang)
         })
-    }
-
-    #[test]
-    fn auth_01_menyimpan_username_dalam_huruf_kecil_tanpa_spasi_tepi() {
-        let username = Username::dari("  Admin.Pusat ").unwrap();
-
-        assert_eq!(username.nilai(), "admin.pusat");
-    }
-
-    #[test]
-    fn auth_01_menolak_username_kosong_atau_berspasi() {
-        assert!(Username::dari("   ").is_err());
-        assert!(Username::dari("admin pusat").is_err());
     }
 
     #[test]

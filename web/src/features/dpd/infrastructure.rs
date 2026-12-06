@@ -8,13 +8,24 @@ use super::domain::{Dpd, GagalSimpanDpd, RepositoriDpd};
 pub struct RepositoriDpdDatabase;
 
 impl RepositoriDpd for RepositoriDpdDatabase {
-    async fn ada_untuk(&self, kode_kabkota: &KodeWilayah) -> Result<bool, GalatPenyimpanan> {
+    async fn temukan_untuk(
+        &self,
+        kode_kabkota: &KodeWilayah,
+    ) -> Result<Option<Dpd>, GalatPenyimpanan> {
         let kode = kode_kabkota.nilai();
-        db::query!("SELECT EXISTS (SELECT 1 FROM dpd WHERE kode_kabkota = {kode})")
-            .scalar::<bool>()
+        let baris = db::query!("SELECT id::text AS id, nama FROM dpd WHERE kode_kabkota = {kode}")
+            .select_one()
             .await
-            .map(|ada| ada.unwrap_or(false))
-            .map_err(GalatPenyimpanan::dari)
+            .map_err(GalatPenyimpanan::dari)?;
+        baris
+            .map(|baris| -> Result<Dpd, GalatPenyimpanan> {
+                Ok(Dpd {
+                    id: baris.try_get("id").map_err(GalatPenyimpanan::dari)?,
+                    kode_kabkota: kode_kabkota.clone(),
+                    nama: baris.try_get("nama").map_err(GalatPenyimpanan::dari)?,
+                })
+            })
+            .transpose()
     }
 
     async fn buat(&self, kode_kabkota: &KodeWilayah, nama: &str) -> Result<Dpd, GagalSimpanDpd> {

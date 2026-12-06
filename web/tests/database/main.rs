@@ -2,5 +2,7 @@
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
 mod akun;
+mod bantuan;
 mod dpd;
+mod kelola_akun;
 mod wilayah;

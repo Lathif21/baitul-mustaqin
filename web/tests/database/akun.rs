@@ -1,27 +1,11 @@
-use app::features::akun::domain::{AkunBaru, Role, Username};
-use app::features::akun::infrastructure::{Pengguna, RepositoriPenggunaDatabase};
-use app::features::akun::use_cases::BuatAkun;
 use laravel::db;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 
-const PASSWORD: &str = "password-uji-sintetis";
+use crate::bantuan::{PASSWORD, buat_admin};
+
 const PESAN_SALAH: &str = "Username atau password salah.";
 const PESAN_TERKUNCI: &str = "Terlalu banyak percobaan gagal.";
-
-async fn buat_admin(username: &str) -> laravel::Result<Pengguna> {
-    let akun = AkunBaru {
-        username: Username::dari(username)?,
-        nama_tampilan: "Admin Uji".to_owned(),
-        role: Role::Admin,
-    };
-    BuatAkun::new(RepositoriPenggunaDatabase)
-        .jalankan(&akun, PASSWORD)
-        .await?;
-    Pengguna::first_where(Pengguna::username.eq(username))
-        .await?
-        .ok_or_else(|| laravel::Error::msg("pengguna uji tidak tersimpan"))
-}
 
 async fn coba_masuk(app: &Application, username: &str, password: &str) -> TestResponse {
     app.post("/masuk")

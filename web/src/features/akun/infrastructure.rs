@@ -11,10 +11,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::bersama::GalatPenyimpanan;
 
-use super::domain::{
-    AkunBaru, AkunMasuk, GagalSimpanPengguna, PemeriksaKredensial, RepositoriKunci,
-    RepositoriPengguna, StatusKunci, Username,
-};
+use super::domain::{AkunMasuk, PemeriksaKredensial, RepositoriKunci, StatusKunci, Username};
+
+mod repositori_pengguna;
+
+pub use repositori_pengguna::RepositoriPenggunaDatabase;
 
 /// Akun web dan pos. Hash password dan remember token tidak pernah ikut ke halaman.
 #[model(table = "pengguna")]
@@ -39,6 +40,12 @@ pub struct Pengguna {
     pub terkunci_sampai: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl Pengguna {
+    pub fn is_admin(&self) -> bool {
+        self.role == "admin"
+    }
 }
 
 impl AkunMasuk for Pengguna {
@@ -166,37 +173,6 @@ fn dari_status(status: StatusKunci) -> Result<KunciTersimpan, GalatPenyimpanan> 
         gagal: status.gagal(),
         terkunci_sampai,
     })
-}
-
-pub struct RepositoriPenggunaDatabase;
-
-impl RepositoriPengguna for RepositoriPenggunaDatabase {
-    async fn buat(&self, akun: &AkunBaru, password: &str) -> Result<(), GagalSimpanPengguna> {
-        match sisipkan(akun, password).await {
-            Ok(()) => Ok(()),
-            Err(galat) if db::is_unique_violation(&galat) => {
-                Err(GagalSimpanPengguna::UsernameSudahAda)
-            }
-            Err(galat) => Err(GalatPenyimpanan::dari(galat).into()),
-        }
-    }
-}
-
-/// Dalam savepoint, agar pelanggaran unik tidak membatalkan transaksi pemanggil.
-async fn sisipkan(akun: &AkunBaru, password: &str) -> laravel::Result<()> {
-    db::transaction(async |_| {
-        laravel::model::create!(Pengguna {
-            username: akun.username.nilai(),
-            password: password,
-            remember_token: None,
-            nama_tampilan: &akun.nama_tampilan,
-            role: akun.role.nama(),
-            dpd_id: None,
-        })
-        .await
-    })
-    .await?;
-    Ok(())
 }
 
 /// Waktu sekarang dari jam aplikasi, agar tes bisa memajukan waktu (`app.travel`).

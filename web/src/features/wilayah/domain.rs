@@ -92,6 +92,14 @@ pub struct Wilayah {
     pub nama: String,
 }
 
+/// Kab/kota beserta nama provinsinya, untuk pilihan di formulir.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Kabkota {
+    pub kode: KodeWilayah,
+    pub nama: String,
+    pub nama_provinsi: String,
+}
+
 /// Port penyimpanan wilayah.
 pub trait RepositoriWilayah {
     /// Menyimpan semua wilayah sekaligus: semuanya tersimpan atau tidak satu pun. Kode yang sudah
@@ -105,6 +113,10 @@ pub trait RepositoriWilayah {
         &self,
         kode: &KodeWilayah,
     ) -> impl Future<Output = Result<Option<Wilayah>, GalatPenyimpanan>> + Send;
+
+    /// Semua kab/kota, urut menurut provinsi lalu nama.
+    fn daftar_kabkota(&self)
+    -> impl Future<Output = Result<Vec<Kabkota>, GalatPenyimpanan>> + Send;
 }
 
 #[cfg(test)]

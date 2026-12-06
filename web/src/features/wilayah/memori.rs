@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use crate::bersama::GalatPenyimpanan;
 
-use super::domain::{KodeWilayah, RepositoriWilayah, Wilayah};
+use super::domain::{Kabkota, KodeWilayah, RepositoriWilayah, Tingkat, Wilayah};
 
 #[derive(Default)]
 pub struct RepositoriWilayahMemori {
@@ -29,5 +29,24 @@ impl RepositoriWilayah for &RepositoriWilayahMemori {
 
     async fn temukan(&self, kode: &KodeWilayah) -> Result<Option<Wilayah>, GalatPenyimpanan> {
         Ok(self.wilayah.lock().unwrap().get(kode).cloned())
+    }
+
+    async fn daftar_kabkota(&self) -> Result<Vec<Kabkota>, GalatPenyimpanan> {
+        let semua = self.wilayah.lock().unwrap();
+        let nama_induk = |kode: &KodeWilayah| {
+            let induk = kode.induk()?;
+            semua.get(&induk).map(|provinsi| provinsi.nama.clone())
+        };
+        let mut kabkota: Vec<Kabkota> = semua
+            .values()
+            .filter(|wilayah| wilayah.kode.tingkat() == Tingkat::Kabkota)
+            .map(|wilayah| Kabkota {
+                kode: wilayah.kode.clone(),
+                nama: wilayah.nama.clone(),
+                nama_provinsi: nama_induk(&wilayah.kode).unwrap_or_default(),
+            })
+            .collect();
+        kabkota.sort_by(|a, b| (&a.nama_provinsi, &a.nama).cmp(&(&b.nama_provinsi, &b.nama)));
+        Ok(kabkota)
     }
 }

@@ -3,7 +3,7 @@ use laravel::time::Timestamp;
 
 use crate::bersama::GalatPenyimpanan;
 
-use super::domain::{KodeWilayah, RepositoriWilayah, Wilayah};
+use super::domain::{Kabkota, KodeWilayah, RepositoriWilayah, Wilayah};
 use super::use_cases::BarisWilayah;
 
 /// Data Kepmendagri No. 300.2.2-2430 Tahun 2025 (web/database/data/README.md), ikut di dalam
@@ -44,6 +44,29 @@ impl RepositoriWilayah for RepositoriWilayahDatabase {
             nama,
         }))
     }
+
+    async fn daftar_kabkota(&self) -> Result<Vec<Kabkota>, GalatPenyimpanan> {
+        let baris = db::query!(
+            "SELECT k.kode, k.nama, p.nama AS nama_provinsi
+             FROM wilayah k JOIN wilayah p ON p.kode = k.kode_induk
+             WHERE k.tingkat = 'kabkota' ORDER BY p.nama, k.nama"
+        )
+        .select()
+        .await
+        .map_err(GalatPenyimpanan::dari)?;
+        baris.iter().map(baca_kabkota).collect()
+    }
+}
+
+fn baca_kabkota(baris: &db::AnyRow) -> Result<Kabkota, GalatPenyimpanan> {
+    let kode: String = baris.try_get("kode").map_err(GalatPenyimpanan::dari)?;
+    Ok(Kabkota {
+        kode: KodeWilayah::dari(&kode).map_err(GalatPenyimpanan::dari)?,
+        nama: baris.try_get("nama").map_err(GalatPenyimpanan::dari)?,
+        nama_provinsi: baris
+            .try_get("nama_provinsi")
+            .map_err(GalatPenyimpanan::dari)?,
+    })
 }
 
 struct BarisTabel {

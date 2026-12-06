@@ -55,11 +55,27 @@ impl<W: RepositoriWilayah, D: RepositoriDpd> BuatDpd<W, D> {
         if kode_kabkota.tingkat() != Tingkat::Kabkota {
             return Err(GagalBuatDpd::BukanKabkota);
         }
-        if self.dpd.ada_untuk(kode_kabkota).await? {
+        if self.dpd.temukan_untuk(kode_kabkota).await?.is_some() {
             return Err(GagalBuatDpd::SudahAda);
         }
         let nama = format!("DPD {}", kabkota.nama);
         Ok(self.dpd.buat(kode_kabkota, &nama).await?)
+    }
+
+    /// DPD kab/kota itu, dibuat bila belum ada, misalnya saat Admin membuat akun DPD (D-54).
+    pub async fn pastikan(&self, kode_kabkota: &KodeWilayah) -> Result<Dpd, GagalBuatDpd> {
+        if let Some(dpd) = self.dpd.temukan_untuk(kode_kabkota).await? {
+            return Ok(dpd);
+        }
+        match self.jalankan(kode_kabkota).await {
+            // Dibuat permintaan lain di antara pengecekan dan penyimpanan.
+            Err(GagalBuatDpd::SudahAda) => self
+                .dpd
+                .temukan_untuk(kode_kabkota)
+                .await?
+                .ok_or(GagalBuatDpd::SudahAda),
+            hasil => hasil,
+        }
     }
 }
 
@@ -131,6 +147,18 @@ mod tests {
         let hasil = BuatDpd::new(&wilayah, &dpd).jalankan(&kode("3599")).await;
 
         assert!(matches!(hasil, Err(GagalBuatDpd::WilayahTidakDitemukan)));
+    }
+
+    #[tokio::test]
+    async fn auth_02_memakai_dpd_yang_sudah_ada_atau_membuatnya() {
+        let (wilayah, dpd) = (wilayah_contoh().await, RepositoriDpdMemori::default());
+        let buat_dpd = BuatDpd::new(&wilayah, &dpd);
+
+        let pertama = buat_dpd.pastikan(&kode("3507")).await.unwrap();
+        let kedua = buat_dpd.pastikan(&kode("3507")).await.unwrap();
+
+        assert_eq!(pertama, kedua);
+        assert_eq!(dpd.jumlah(), 1);
     }
 
     #[test]

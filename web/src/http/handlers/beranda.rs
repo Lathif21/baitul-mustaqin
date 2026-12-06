@@ -10,6 +10,7 @@ pub async fn show(pengguna: Authenticated<Pengguna>) -> Page {
         "Beranda",
         props! {
             "namaTampilan" => &pengguna.nama_tampilan,
+            "isAdmin" => pengguna.is_admin(),
         },
     )
 }

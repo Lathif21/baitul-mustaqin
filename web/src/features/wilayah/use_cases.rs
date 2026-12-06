@@ -1,6 +1,6 @@
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 
-use super::domain::{KodeWilayah, KodeWilayahTidakValid, RepositoriWilayah, Wilayah};
+use super::domain::{Kabkota, KodeWilayah, KodeWilayahTidakValid, RepositoriWilayah, Wilayah};
 
 /// Satu baris data sumber: kode boleh bertitik, nama apa adanya.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +51,21 @@ impl<R: RepositoriWilayah> MuatWilayah<R> {
             .collect::<Result<Vec<_>, KodeWilayahTidakValid>>()?;
         self.repositori.simpan_semua(&wilayah).await?;
         Ok(wilayah.len())
+    }
+}
+
+/// Pilihan kab/kota untuk formulir, misalnya akun DPD (AUTH-02).
+pub struct DaftarKabkota<R> {
+    wilayah: R,
+}
+
+impl<R: RepositoriWilayah> DaftarKabkota<R> {
+    pub fn new(wilayah: R) -> Self {
+        Self { wilayah }
+    }
+
+    pub async fn jalankan(&self) -> Result<Vec<Kabkota>, GalatPenyimpanan> {
+        self.wilayah.daftar_kabkota().await
     }
 }
 

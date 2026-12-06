@@ -21,12 +21,12 @@ pub enum GagalSimpanDpd {
 
 /// Port penyimpanan DPD.
 pub trait RepositoriDpd {
-    fn ada_untuk(
+    fn temukan_untuk(
         &self,
         kode_kabkota: &KodeWilayah,
-    ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
+    ) -> impl Future<Output = Result<Option<Dpd>, GalatPenyimpanan>> + Send;
 
-    /// Menolak DPD kedua untuk kab/kota yang sama walau pengecekan `ada_untuk` terlewati.
+    /// Menolak DPD kedua untuk kab/kota yang sama walau pengecekan `temukan_untuk` terlewati.
     fn buat(
         &self,
         kode_kabkota: &KodeWilayah,

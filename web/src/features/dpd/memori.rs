@@ -19,13 +19,15 @@ impl RepositoriDpdMemori {
 }
 
 impl RepositoriDpd for &RepositoriDpdMemori {
-    async fn ada_untuk(&self, kode_kabkota: &KodeWilayah) -> Result<bool, GalatPenyimpanan> {
-        Ok(self
-            .dpd
-            .lock()
-            .unwrap()
+    async fn temukan_untuk(
+        &self,
+        kode_kabkota: &KodeWilayah,
+    ) -> Result<Option<Dpd>, GalatPenyimpanan> {
+        let semua = self.dpd.lock().unwrap();
+        Ok(semua
             .iter()
-            .any(|dpd| &dpd.kode_kabkota == kode_kabkota))
+            .find(|dpd| &dpd.kode_kabkota == kode_kabkota)
+            .cloned())
     }
 
     async fn buat(&self, kode_kabkota: &KodeWilayah, nama: &str) -> Result<Dpd, GagalSimpanDpd> {
