@@ -75,9 +75,16 @@ web/app/Features/<Fitur>/
   UseCases/           Satu class per use case
   Infrastructure/     Model Eloquent, repository, adapter
   Http/               Controller, Form Request, Resource
+web/app/Bersama/      Kode teknis lintas fitur (D-45)
+  Domain/             Port bersama, misalnya `Transaksi`
+  Infrastructure/     `ModelDasar` (UUIDv7, timestamptz), `TransaksiDatabase`, service provider
 web/resources/js/pages/<fitur>/      Halaman Inertia
 web/resources/js/features/<fitur>/   Komponen Vue khusus web
 ```
+
+Setiap model Eloquent fitur menurunkan `ModelDasar` dan menyetel `$table`. Repository: interface di
+`Domain` fitur, implementasi Eloquent di `Infrastructure`, dan binding di service provider fitur.
+Tes arsitektur (`web/tests/Unit/ArsitekturTest.php`) menjaga aturan lapisan dan model ini.
 
 | Fitur | Isi utama | Ada di | Requirement |
 | --- | --- | --- | --- |
@@ -169,6 +176,12 @@ permisif.
 | Lokal | Pengembangan | Data sintetis dari seeder; tidak pernah data santri asli |
 | Staging | Uji coba pengurus, latihan impor, uji aplikasi pos | Salinan data lama yang disamarkan atau hasil impor uji; build pos staging mengarah ke server staging |
 | Produksi | Pemakaian nyata | Hosting OP-07, backup database dan foto harian, disimpan minimal 30 hari |
+
+Database PostgreSQL lokal: role `baitul_mustaqin` (password hanya di `web/.env`), dengan database
+`baitul_mustaqin` (pengembangan), `baitul_mustaqin_test` (tes Pest, lewat `phpunit.xml`), dan
+`baitul_mustaqin_e2e` (Playwright, dimigrasi ulang tiap jalan). Koneksi selalu memakai zona waktu
+UTC (`config/database.php`), apa pun zona waktu server PostgreSQL. CI memakai kontainer
+`postgres:18` tanpa password.
 
 Konfigurasi web lewat `.env` Laravel. Alamat server untuk aplikasi pos ditetapkan saat build per
 lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, bukan di file biasa.

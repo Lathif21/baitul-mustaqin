@@ -25,7 +25,7 @@ AC-nya.
 - [x] Hook format/lint di `.claude/settings.json` untuk PHP, Vue/TypeScript, dan Rust (aturan
       kerja sudah ada di `.claude/rules/`).
 - [x] `.gitignore` untuk `.env`, build, dan data santri asli (`*.xls`, `*.xlsx` di luar fixtures).
-- [ ] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
+- [x] PostgreSQL, konvensi migrasi dan model (`03-data-model.md`), pola repository.
 - [ ] Seeder wilayah Kemendagri dan tabel DPD (WIL-01, WIL-03).
 - [ ] Login web, sesi, role, kunci akun (AUTH-01, OP-08).
 - [ ] Kelola akun Admin dan DPD (AUTH-02).

@@ -31,6 +31,8 @@ constructor injection (Laravel container) or function arguments (Rust).
   through its `Infrastructure`.
 - Shared value objects that several features need (`NomorSantri`, `KodeWilayah`) live in the feature
   that owns the concept; others import them from there.
+- Technical pieces every feature uses and that are not domain concepts (the `Transaksi` port,
+  `ModelDasar`) live in `web/app/Bersama/` (D-45). Nothing domain-specific goes there.
 
 ## Between apps
 
