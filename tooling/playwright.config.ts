@@ -5,6 +5,7 @@ const alamatWeb = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
     testDir: './e2e/web',
+    globalSetup: './e2e/web/siapkan-admin.ts',
     fullyParallel: true,
     forbidOnly: true,
     retries: 0,
