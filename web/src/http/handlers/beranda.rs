@@ -1,16 +1,7 @@
-use laravel::auth::Authenticated;
-use laravel::inertia::{self, Page, props};
+use laravel::inertia::{self, Page};
 
-use crate::features::akun::infrastructure::Pengguna;
-
-/// Halaman awal setelah login.
+/// Halaman awal setelah login; nama dan menu datang dari props bersama `pengguna`.
 #[laravel::auth::page(home)]
-pub async fn show(pengguna: Authenticated<Pengguna>) -> Page {
-    inertia::render(
-        "Beranda",
-        props! {
-            "namaTampilan" => &pengguna.nama_tampilan,
-            "isAdmin" => pengguna.is_admin(),
-        },
-    )
+pub async fn show() -> Page {
+    inertia::render("Beranda", ())
 }

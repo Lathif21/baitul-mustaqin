@@ -6,4 +6,5 @@ mod bantuan;
 mod dpd;
 mod kelola_akun;
 mod log;
+mod tampilan;
 mod wilayah;

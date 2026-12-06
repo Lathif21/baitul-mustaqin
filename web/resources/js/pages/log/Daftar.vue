@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
+import { IsianTanggal, formatTanggalWaktu } from '@baitul-mustaqin/ui';
 import { reactive } from 'vue';
-import { formatWaktuWib } from '../../lib/waktu';
+import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 interface BarisLog {
     waktu: string;
@@ -63,7 +64,7 @@ function objek(satu: BarisLog): string {
 
 <template>
     <Head title="Log aktivitas" />
-    <main class="mx-auto max-w-5xl space-y-4 p-8">
+    <LayoutUtama>
         <h1 class="text-2xl font-semibold">Log aktivitas</h1>
         <form class="flex flex-wrap items-end gap-3" @submit.prevent="buka(1)">
             <label class="flex flex-col text-sm"
@@ -84,14 +85,8 @@ function objek(satu: BarisLog): string {
                     </option>
                 </select>
             </label>
-            <label class="flex flex-col text-sm"
-                >Dari tanggal
-                <input v-model="isian.dari" type="date" class="rounded border px-2 py-1" />
-            </label>
-            <label class="flex flex-col text-sm"
-                >Sampai tanggal
-                <input v-model="isian.sampai" type="date" class="rounded border px-2 py-1" />
-            </label>
+            <IsianTanggal v-model="isian.dari" label="Dari tanggal" />
+            <IsianTanggal v-model="isian.sampai" label="Sampai tanggal" />
             <button type="submit" class="rounded bg-teal-700 px-4 py-2 text-white">Terapkan</button>
         </form>
         <table class="w-full text-left">
@@ -107,7 +102,7 @@ function objek(satu: BarisLog): string {
             </thead>
             <tbody>
                 <tr v-for="(satu, urutan) in baris" :key="urutan" class="border-b">
-                    <td class="py-2">{{ formatWaktuWib(satu.waktu) }}</td>
+                    <td class="py-2">{{ formatTanggalWaktu(satu.waktu) }}</td>
                     <td>{{ satu.pelaku ?? '–' }}</td>
                     <td>{{ labelAksi[satu.aksi] ?? satu.aksi }}</td>
                     <td>{{ objek(satu) }}</td>
@@ -139,6 +134,5 @@ function objek(satu: BarisLog): string {
                 Berikutnya
             </button>
         </nav>
-        <Link href="/" class="underline">Kembali ke beranda</Link>
-    </main>
+    </LayoutUtama>
 </template>

@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-
-type PropsBersama = {
-    status?: string | null;
-    galat?: string | null;
-};
+import type { PropsBersama } from '../lib/props-bersama';
 
 const halaman = usePage<PropsBersama>();
 const status = computed(() => halaman.props.status);

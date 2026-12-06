@@ -1,9 +1,28 @@
 <script setup lang="ts">
-defineProps<{ status: number }>();
+import { Head, Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+// Server mengirim `error.status`; pesan bawaan framework (bahasa Inggris) tidak ditampilkan.
+const props = defineProps<{ error: { status: number } }>();
+
+const pesan: Record<number, { judul: string; isi: string }> = {
+    403: { judul: 'Akses ditolak', isi: 'Akun Anda tidak berhak membuka halaman ini.' },
+    404: { judul: 'Halaman tidak ditemukan', isi: 'Alamat ini tidak ada atau sudah dipindah.' },
+    419: { judul: 'Sesi berakhir', isi: 'Muat ulang halaman, lalu coba lagi.' },
+    429: { judul: 'Terlalu banyak permintaan', isi: 'Tunggu sebentar, lalu coba lagi.' },
+    503: { judul: 'Sedang dalam perawatan', isi: 'Aplikasi akan kembali sebentar lagi.' },
+};
+
+const umum = { judul: 'Terjadi kesalahan', isi: 'Coba lagi nanti. Bila berulang, hubungi Admin.' };
+const tampil = computed(() => pesan[props.error.status] ?? umum);
 </script>
 
 <template>
-    <main class="mx-auto max-w-xl p-8">
-        <h1 class="text-2xl font-semibold">Terjadi kesalahan ({{ status }})</h1>
+    <Head :title="tampil.judul" />
+    <main class="mx-auto mt-24 max-w-xl space-y-2 p-8">
+        <p class="text-gray-600">Kode {{ error.status }}</p>
+        <h1 class="text-2xl font-semibold">{{ tampil.judul }}</h1>
+        <p>{{ tampil.isi }}</p>
+        <Link href="/" class="inline-block underline">Kembali ke beranda</Link>
     </main>
 </template>

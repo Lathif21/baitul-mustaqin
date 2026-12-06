@@ -27,7 +27,10 @@ pub struct FormulirAkun {
     username: String,
     #[validate(required.message("Nama tampilan wajib diisi."))]
     nama_tampilan: String,
-    #[validate(required.message("Pilih jenis akun."), one_of("admin", "dpd"))]
+    #[validate(
+        required.message("Pilih jenis akun."),
+        one_of("admin", "dpd").message("Pilih jenis akun.")
+    )]
     role: String,
     #[serde(default)]
     kode_kabkota: Option<String>,

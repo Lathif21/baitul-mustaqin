@@ -1,22 +1,17 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import LayoutUtama from '../layouts/LayoutUtama.vue';
+import type { PropsBersama } from '../lib/props-bersama';
 
-defineProps<{ namaTampilan: string; isAdmin: boolean }>();
-
-function keluar(): void {
-    router.post('/keluar');
-}
+const halaman = usePage<PropsBersama>();
+const namaTampilan = computed(() => halaman.props.pengguna?.namaTampilan);
 </script>
 
 <template>
     <Head title="Beranda" />
-    <main class="mx-auto max-w-xl p-8">
-        <h1 class="text-2xl font-semibold">Baitul Mustaqin</h1>
-        <p class="mt-2 text-gray-600">Selamat datang, {{ namaTampilan }}.</p>
-        <nav v-if="isAdmin" class="mt-4 flex gap-4">
-            <Link href="/akun" class="underline">Kelola akun</Link>
-            <Link href="/log" class="underline">Log aktivitas</Link>
-        </nav>
-        <button type="button" class="mt-6 rounded border px-4 py-2" @click="keluar">Keluar</button>
-    </main>
+    <LayoutUtama>
+        <h1 class="text-2xl font-semibold">Beranda</h1>
+        <p class="text-gray-600">Selamat datang, {{ namaTampilan }}.</p>
+    </LayoutUtama>
 </template>

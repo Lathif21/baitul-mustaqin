@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { USERNAME_ADMIN_E2E } from './siapkan-admin';
 
 export function passwordAdmin(): string {
@@ -19,4 +19,18 @@ export async function masuk(page: Page, username: string, password: string): Pro
 export async function masukSebagaiAdmin(page: Page): Promise<void> {
     await masuk(page, USERNAME_ADMIN_E2E, passwordAdmin());
     await page.waitForURL((alamat) => alamat.pathname === '/');
+}
+
+export const PASSWORD_DPD = 'password-dpd-sintetis';
+
+/** Dijalankan dari halaman Kelola akun oleh Admin yang sudah masuk. */
+export async function buatAkunDpd(page: Page, username: string): Promise<void> {
+    await page.getByRole('link', { name: 'Tambah akun' }).click();
+    await page.getByLabel('Username').fill(username);
+    await page.getByLabel('Nama tampilan').fill('DPD Uji E2E');
+    await page.getByLabel('Kab/kota DPD').selectOption({ label: 'Kabupaten Malang' });
+    await page.getByLabel('Password (minimal 10 karakter)').fill(PASSWORD_DPD);
+    await page.getByLabel('Ulangi password').fill(PASSWORD_DPD);
+    await page.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.getByRole('status')).toHaveText('Akun dibuat.');
 }

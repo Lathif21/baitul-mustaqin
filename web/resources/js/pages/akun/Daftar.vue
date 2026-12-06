@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import PesanKilat from '../../components/PesanKilat.vue';
+import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 interface BarisAkun {
     id: string;
@@ -23,14 +23,13 @@ function ubahStatus(akun: BarisAkun): void {
 
 <template>
     <Head title="Kelola akun" />
-    <main class="mx-auto max-w-4xl space-y-4 p-8">
+    <LayoutUtama>
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-semibold">Kelola akun</h1>
             <Link href="/akun/buat" class="rounded bg-teal-700 px-4 py-2 text-white"
                 >Tambah akun</Link
             >
         </div>
-        <PesanKilat />
         <table class="w-full text-left">
             <thead>
                 <tr class="border-b">
@@ -65,6 +64,5 @@ function ubahStatus(akun: BarisAkun): void {
                 </tr>
             </tbody>
         </table>
-        <Link href="/" class="underline">Kembali ke beranda</Link>
-    </main>
+    </LayoutUtama>
 </template>

@@ -1,17 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { masuk, masukSebagaiAdmin } from './bantuan';
-
-const PASSWORD_DPD = 'password-dpd-sintetis';
-
-async function buatAkunDpd(page: Page, username: string): Promise<void> {
-    await page.getByRole('link', { name: 'Tambah akun' }).click();
-    await page.getByLabel('Username').fill(username);
-    await page.getByLabel('Nama tampilan').fill('DPD Uji E2E');
-    await page.getByLabel('Kab/kota DPD').selectOption({ label: 'Kabupaten Malang' });
-    await page.getByLabel('Password (minimal 10 karakter)').fill(PASSWORD_DPD);
-    await page.getByLabel('Ulangi password').fill(PASSWORD_DPD);
-    await page.getByRole('button', { name: 'Simpan' }).click();
-}
+import { expect, test } from '@playwright/test';
+import { PASSWORD_DPD, buatAkunDpd, masuk, masukSebagaiAdmin } from './bantuan';
 
 test.describe('AUTH-02 kelola akun', () => {
     test('Admin membuat akun DPD lalu menonaktifkannya', async ({ page, browser }) => {
