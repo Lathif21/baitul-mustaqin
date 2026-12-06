@@ -6,5 +6,6 @@ mod bantuan;
 mod dpd;
 mod kelola_akun;
 mod log;
+mod santri;
 mod tampilan;
 mod wilayah;

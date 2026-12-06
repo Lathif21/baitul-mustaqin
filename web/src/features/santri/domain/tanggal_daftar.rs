@@ -1,0 +1,96 @@
+use std::time::SystemTime;
+
+use crate::bersama::KodeKesalahan;
+
+/// WIB tidak memakai musim panas: selisihnya tetap +07.00.
+const SELISIH_WIB_DETIK: u64 = 7 * 60 * 60;
+const DETIK_SEHARI: u64 = 24 * 60 * 60;
+
+/// Tanggal kalender pendaftaran santri: `YYMMDD` di nomor santri. Untuk pendaftaran baru, tanggal
+/// WIB saat santri disimpan (D-58); untuk data lama, tanggal masuk dari Excel.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct TanggalDaftar {
+    tahun: i32,
+    bulan: u8,
+    hari: u8,
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("tanggal tidak ada di kalender")]
+pub struct TanggalTidakValid;
+
+impl KodeKesalahan for TanggalTidakValid {
+    fn kode(&self) -> &'static str {
+        "tanggal_tidak_valid"
+    }
+}
+
+impl TanggalDaftar {
+    pub fn dari(tahun: i32, bulan: u8, hari: u8) -> Result<Self, TanggalTidakValid> {
+        let ada = (1..=12).contains(&bulan) && (1..=jumlah_hari(tahun, bulan)).contains(&hari);
+        if !ada {
+            return Err(TanggalTidakValid);
+        }
+        Ok(Self { tahun, bulan, hari })
+    }
+
+    /// Tanggal WIB pada saat itu. Waktu sebelum 1970 tidak terjadi untuk pendaftaran baru.
+    pub fn wib_pada(waktu: SystemTime) -> Self {
+        let detik = waktu
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map_or(0, |lama| lama.as_secs());
+        let hari = (detik + SELISIH_WIB_DETIK) / DETIK_SEHARI;
+        dari_hari_sejak_epoch(i64::try_from(hari).unwrap_or(i64::MAX))
+    }
+
+    pub fn tahun(self) -> i32 {
+        self.tahun
+    }
+
+    pub fn bulan(self) -> u8 {
+        self.bulan
+    }
+
+    pub fn hari(self) -> u8 {
+        self.hari
+    }
+}
+
+fn jumlah_hari(tahun: i32, bulan: u8) -> u8 {
+    match bulan {
+        2 if is_kabisat(tahun) => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+
+fn is_kabisat(tahun: i32) -> bool {
+    (tahun % 4 == 0 && tahun % 100 != 0) || tahun % 400 == 0
+}
+
+/// Algoritme kalender sipil Howard Hinnant (`civil_from_days`).
+fn dari_hari_sejak_epoch(hari: i64) -> TanggalDaftar {
+    let z = hari + 719_468;
+    let era = z.div_euclid(146_097);
+    let hari_era = z.rem_euclid(146_097);
+    let tahun_era = (hari_era - hari_era / 1460 + hari_era / 36_524 - hari_era / 146_096) / 365;
+    let hari_tahun = hari_era - (365 * tahun_era + tahun_era / 4 - tahun_era / 100);
+    let bulan_maret = (5 * hari_tahun + 2) / 153;
+    let tanggal = hari_tahun - (153 * bulan_maret + 2) / 5 + 1;
+    let bulan = if bulan_maret < 10 {
+        bulan_maret + 3
+    } else {
+        bulan_maret - 9
+    };
+    let tahun = tahun_era + era * 400 + i64::from(bulan <= 2);
+    TanggalDaftar {
+        tahun: i32::try_from(tahun).unwrap_or(i32::MAX),
+        bulan: u8::try_from(bulan).unwrap_or(1),
+        hari: u8::try_from(tanggal).unwrap_or(1),
+    }
+}
+
+#[cfg(test)]
+#[path = "tanggal_daftar_tests.rs"]
+mod tests;
