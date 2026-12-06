@@ -10,7 +10,7 @@ every item below with "aman" or a finding with `file:line` and the fix. Rules ar
 `.claude/rules/privasi.md`.
 
 1. **URLs and routes**: no nama, NIK, nomor santri, phone or email in a path or query string.
-2. **Logs and errors**: Laravel log calls, Rust log calls, `log_aktivitas` entries and exception
+2. **Logs and errors**: `tracing` calls in server and `pos`, `log_aktivitas` entries and exception
    messages carry IDs and codes only.
 3. **Job and action payloads**: queued jobs carry IDs; device actions carry only the fields the
    server needs.

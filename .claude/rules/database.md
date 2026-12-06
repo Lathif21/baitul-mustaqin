@@ -1,7 +1,7 @@
 ---
 paths:
   - "web/database/**"
-  - "web/app/**/Infrastructure/**"
+  - "web/src/**/infrastructure.rs"
   - "pos/src-tauri/migrations/**"
   - "pos/src-tauri/src/**/infrastructure/**"
 ---
@@ -18,8 +18,9 @@ to `03-data-model.md` land in the same change, after approval ("Ask first").
 - Never edit a migration that has run outside your machine; add a new one.
 - Production changes are forward-only: add, backfill, then switch, so a running `pos` app on the old
   shape keeps working until it updates.
-- Partial unique indexes, exclusion constraints and other features the Schema Builder lacks go in
-  `DB::statement` inside the migration.
+- Server migrations are Rust files in `web/database/migrations/`, compiled into the binary. Domain
+  tables are written as SQL (`tx.query(SQL).statement()`, or `.unprepared()` for several
+  statements) so they get `timestamptz`, CHECK, partial unique indexes and exclusion constraints.
 
 ## Integrity in the database
 
@@ -29,9 +30,9 @@ kedatangan. Application checks give friendly messages; constraints give the guar
 
 ## Queries
 
-- Parameters always (Eloquent, query builder bindings, prepared statements in Rust).
+- Parameters always (`db::query!` captures, query builder bindings, prepared statements).
 - Every column used to filter, join or sort in a list, report or sync cursor has an index.
-- Large reads stream (`lazy`, `chunkById`, cursors); reports never load all santri into memory.
+- Large reads stream (`each`, chunks, cursors); reports never load all santri into memory.
 
 ## Seeders and data
 

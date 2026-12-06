@@ -10,7 +10,7 @@ paths:
 Personal data here means: nama, NIK, tanggal and tempat lahir, alamat, no. HP, email, foto, and any
 identity number from old data. Requirements PRIV-01 to PRIV-06 apply to every change.
 
-- **Where it never goes:** URLs, query strings, Laravel and Rust logs, `log_aktivitas`, exception
+- **Where it never goes:** URLs, query strings, server and `pos` logs, `log_aktivitas`, exception
   messages, job payloads, analytics, commit messages, test fixtures. Use UUIDs to point at a santri.
 - **Least data:** a page, Resource, API response or export carries only the fields its user needs.
   The pos snapshot holds the ringkas fields listed in `03-data-model.md`, and photos only for santri

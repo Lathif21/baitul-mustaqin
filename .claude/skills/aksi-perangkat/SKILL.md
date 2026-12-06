@@ -19,7 +19,7 @@ on the server and `antrean_aksi`, `perlu_ditinjau` in SQLite.
    applies shared rules at `terjadi_at`), write the rows and the `aksi_perangkat` row in one
    transaction, and write `log_aktivitas` with `sumber = pos`. A repeated `id` returns the stored
    result without processing.
-   Done when Laravel feature tests post every example in the fixture and get the expected result,
+   Done when `#[laravel::test]` feature tests post every example in the fixture and get the expected result,
    and posting the accepted example twice creates no new rows.
 3. **Pos.** Write the local use case: one SQLite transaction updates local tables and appends to
    `antrean_aksi`. The sender keeps order; a network error stops the queue, a rejection moves the

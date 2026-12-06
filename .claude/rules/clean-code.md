@@ -1,6 +1,7 @@
 ---
 paths:
-  - "web/app/**/*.php"
+  - "web/src/**"
+  - "crates/**"
   - "web/resources/js/**"
   - "pos/src/**"
   - "pos/src-tauri/src/**"
@@ -35,12 +36,12 @@ paths:
 
 ## Errors
 
-- A broken business rule is a typed domain error (a PHP exception class or a Rust enum variant) with
-  a stable `kode` such as `jeda_belum_terpenuhi`. The `kode` is identical in PHP, Rust and the Vue
+- A broken business rule is a typed domain error (a Rust enum variant) with a stable `kode` such as
+  `jeda_belum_terpenuhi`. The `kode` is identical in server, `pos` and the Vue
   message keys.
 - Failure is never signalled by `null`, `false`, `-1` or an empty string.
 - Catch an error only where you can handle it; translate it to an Indonesian user message at the
-  edge (controller, Tauri command), and nowhere else.
+  edge (handler, Tauri command), and nowhere else.
 
 ## Comments and formatting
 
