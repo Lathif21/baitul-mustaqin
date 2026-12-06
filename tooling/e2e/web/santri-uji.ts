@@ -86,3 +86,33 @@ export function isianHttp(nik: string) {
         foto: { name: 'foto.png', mimeType: 'image/png', buffer: pngPolos(600, 800) },
     };
 }
+
+/** Mendaftarkan santri sintetis di Donomulyo lewat formulir; mengembalikan nomor santrinya. */
+export async function daftarkanSantri(page: Page, nik: string): Promise<string> {
+    await page.goto('/santri/baru');
+    await isiDataSantri(page, nik, DONOMULYO);
+    await pilihFotoFile(page, pngPolos(600, 800));
+    await simpanDanLihatNomor(page);
+    const pesan = await page.getByRole('status').textContent();
+    return /\d{13}/.exec(pesan ?? '')?.[0] ?? '';
+}
+
+/** Mengirim pencarian dan menunggu halaman hasilnya dimuat ulang. */
+export async function cari(page: Page, kata: string, tanggalLahir = ''): Promise<void> {
+    await page.getByLabel('Nomor santri, NIK, atau nama').fill(kata);
+    await page.getByLabel('Tanggal lahir (untuk nama)').fill(tanggalLahir);
+    const hasil = page.waitForResponse(
+        (jawaban) => jawaban.url().endsWith('/santri/cari') && jawaban.request().method() === 'GET',
+    );
+    await page.getByRole('button', { name: 'Cari' }).click();
+    await hasil;
+}
+
+/** Mencari dengan nomor, lalu membuka ringkasan dari satu-satunya hasil. */
+export async function bukaRingkasan(page: Page, nomor: string): Promise<void> {
+    await page.goto('/santri/cari');
+    await cari(page, nomor);
+    const tautan = page.getByRole('link', { name: 'Santri Sintetis E2E' });
+    await expect(tautan).toHaveCount(1);
+    await tautan.click();
+}

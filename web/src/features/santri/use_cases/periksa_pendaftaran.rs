@@ -1,6 +1,6 @@
 //! Pemeriksaan isian pendaftaran sebelum ada yang ditulis: semua kesalahan dikumpulkan.
 
-use crate::bersama::{GalatPenyimpanan, Tanggal};
+use crate::bersama::Tanggal;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::dpd::domain::RepositoriDpd;
 use crate::features::log::domain::{KonteksAksi, PencatatAktivitas};
@@ -10,19 +10,15 @@ use crate::features::santri::domain::{
     BidangSantri, DataSantriBaru, GalatBidang, PenyimpanFoto, Persetujuan, RepositoriSantri,
     RepositoriUrutanNomor, periksa_foto, periksa_isian,
 };
-use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah, Tingkat};
+use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
+use super::super::periksa_desa::{HasilPeriksa, kabkota_desa};
 use super::{DaftarkanSantri, GagalDaftarkanSantri, Pendaftar, Terperiksa};
 
-const DESA_TIDAK_ADA: GalatBidang = GalatBidang::kode(BidangSantri::Desa, "desa_tidak_ada");
-const DI_LUAR_WILAYAH: GalatBidang =
-    GalatBidang::kode(BidangSantri::Desa, "domisili_di_luar_wilayah");
 const NIK_DIPAKAI: GalatBidang = GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai");
 /// Pemilik NIK berada di wilayah pengguna; pesannya mengarahkan untuk mencari santri itu.
 const NIK_DIPAKAI_DI_WILAYAH: GalatBidang =
     GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai_di_wilayah");
-
-type HasilPeriksa<T> = Result<Result<T, Vec<GalatBidang>>, GalatPenyimpanan>;
 
 /// Kumpulan kesalahan isian; setiap pemeriksaan menambahkan kesalahannya ke sini.
 #[derive(Default)]
@@ -72,31 +68,12 @@ where
         data: &DataSantriBaru,
         cakupan: &CakupanWilayah,
     ) -> HasilPeriksa<(KodeWilayah, Nik)> {
-        let desa = self.periksa_desa(&data.domisili.kode_desa, cakupan).await?;
+        let desa = kabkota_desa(&self.port.wilayah, &data.domisili.kode_desa, cakupan).await?;
         let nik = self.periksa_nik(data, cakupan).await?;
         Ok(match (desa, nik) {
             (Ok(kabkota), Ok(nik)) => Ok((kabkota, nik)),
             (desa, nik) => Err(desa.err().into_iter().chain(nik.err()).flatten().collect()),
         })
-    }
-
-    /// Kab/kota domisili bila desa itu ada dan termasuk cakupan pengguna (AUTH-03).
-    async fn periksa_desa(
-        &self,
-        kode_desa: &KodeWilayah,
-        cakupan: &CakupanWilayah,
-    ) -> HasilPeriksa<KodeWilayah> {
-        let kabkota = kode_desa.induk().and_then(|kecamatan| kecamatan.induk());
-        let Some(kabkota) = kabkota.filter(|_| kode_desa.tingkat() == Tingkat::Desa) else {
-            return Ok(Err(vec![DESA_TIDAK_ADA]));
-        };
-        if self.port.wilayah.temukan(kode_desa).await?.is_none() {
-            return Ok(Err(vec![DESA_TIDAK_ADA]));
-        }
-        if !cakupan.is_mencakup(&kabkota) {
-            return Ok(Err(vec![DI_LUAR_WILAYAH]));
-        }
-        Ok(Ok(kabkota))
     }
 
     async fn periksa_nik(

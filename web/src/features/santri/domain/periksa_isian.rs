@@ -42,6 +42,17 @@ pub fn periksa_isian(
     }
 }
 
+/// RT dan RW domisili diperiksa, teks kosong menjadi `None` (SAN-01, SAN-04).
+pub fn rapikan_alamat(domisili: &IsianDomisili) -> Result<AlamatRapi, Vec<GalatBidang>> {
+    let mut p = Pemeriksa::default();
+    let alamat = p.alamat(domisili);
+    if p.galat.is_empty() {
+        Ok(alamat)
+    } else {
+        Err(p.galat)
+    }
+}
+
 #[derive(Default)]
 struct Pemeriksa {
     galat: Vec<GalatBidang>,

@@ -114,7 +114,7 @@ fn terpilih(pilihan: &PilihanDomisili) -> Terpilih {
     }
 }
 
-fn props_wilayah(daftar: &DaftarPilihan) -> Value {
+pub fn props_wilayah(daftar: &DaftarPilihan) -> Value {
     let pilihan = |wilayah: &[Wilayah]| -> Vec<Value> {
         let satu = |w: &Wilayah| json!({ "kode": w.kode.nilai(), "nama": w.nama });
         wilayah.iter().map(satu).collect()

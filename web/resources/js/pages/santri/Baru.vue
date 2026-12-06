@@ -3,10 +3,8 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { IsianTanggal } from '@baitul-mustaqin/ui';
 import IsianTeks from '../../components/IsianTeks.vue';
 import PilihFoto from '../../features/santri/PilihFoto.vue';
-import PilihWilayah, {
-    type DaftarWilayah,
-    type Terpilih,
-} from '../../features/santri/PilihWilayah.vue';
+import IsianDomisili from '../../features/santri/IsianDomisili.vue';
+import type { DaftarWilayah, Terpilih } from '../../features/santri/PilihWilayah.vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 // SAN-01: Admin dan DPD mendaftarkan santri. Setelah tersimpan, formulir kosong lagi untuk
@@ -82,22 +80,16 @@ function simpan(): void {
                 </div>
             </div>
             <IsianTeks id="nik" v-model="formulir.nik" label="NIK" :galat="formulir.errors.nik" />
-            <PilihWilayah
-                v-model="formulir.kode_desa"
+            <IsianDomisili
+                v-model:kode-desa="formulir.kode_desa"
+                v-model:alamat="formulir.alamat_detail"
+                v-model:rt="formulir.rt"
+                v-model:rw="formulir.rw"
                 :wilayah="wilayah"
                 :tetap="wilayahTetap"
-                :galat="formulir.errors.kode_desa"
+                :galat="formulir.errors"
                 @pilih="muatWilayah"
             />
-            <IsianTeks
-                id="alamat_detail"
-                v-model="formulir.alamat_detail"
-                label="Alamat (jalan, dusun, nomor rumah)"
-            />
-            <div class="grid grid-cols-2 gap-4">
-                <IsianTeks id="rt" v-model="formulir.rt" label="RT" :galat="formulir.errors.rt" />
-                <IsianTeks id="rw" v-model="formulir.rw" label="RW" :galat="formulir.errors.rw" />
-            </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <IsianTeks
                     id="no_hp"

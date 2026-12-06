@@ -1,5 +1,7 @@
-//! Domain santri: pendaftaran (SAN-01), nomor santri (SAN-02), dan foto (FOTO-02).
+//! Domain santri: pendaftaran (SAN-01), nomor santri (SAN-02), pencarian (SAN-03), domisili
+//! (SAN-04), dan foto (FOTO-02).
 
+mod domisili;
 mod foto;
 mod jenis_kelamin;
 mod kontak;
@@ -14,6 +16,9 @@ use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::wilayah::domain::KodeWilayah;
 
+pub use domisili::{
+    AlamatDomisili, DomisiliPindahan, DomisiliTerkini, TanggalPindahTidakSah, akhir_domisili_lama,
+};
 pub use foto::{
     FotoTidakSah, TINGGI_FOTO_MAKS, TINGGI_FOTO_MIN, UkuranGambar, periksa_foto, ukuran_gambar,
 };
@@ -22,13 +27,13 @@ pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};
 pub use pencarian::{
     BATAS_HASIL_CARI, DomisiliTampil, HasilCari, KataKunciSantri, KataKunciTidakSah,
-    PANJANG_NAMA_MIN, ProfilRingkas, RingkasanSantri,
+    PANJANG_NAMA_MIN, ProfilRingkas, RingkasanSantri, RiwayatDomisili,
 };
 pub use pendaftaran::{
     AlamatRapi, BidangSantri, DataSantriBaru, DomisiliBaru, GalatBidang, IsianDomisili, IsianSah,
     Kontak, Persetujuan, SantriBaru,
 };
-pub use periksa_isian::periksa_isian;
+pub use periksa_isian::{periksa_isian, rapikan_alamat};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -87,6 +92,29 @@ pub trait RepositoriSantri {
         id: &str,
         cakupan: &CakupanWilayah,
     ) -> impl Future<Output = Result<Option<String>, GalatPenyimpanan>> + Send;
+}
+
+/// Port domisili santri (SAN-04). `terkini` menerima cakupan wajib (D-55); adaptor database
+/// mengunci baris terkini sampai transaksi selesai, agar dua perubahan bersamaan tidak bertumpuk.
+pub trait RepositoriDomisili {
+    fn terkini(
+        &self,
+        santri_id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Option<DomisiliTerkini>, GalatPenyimpanan>> + Send;
+
+    /// Menutup domisili lama dan menambah domisili baru sebagai riwayat (D-12).
+    fn pindah(
+        &self,
+        pindahan: &DomisiliPindahan,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+
+    /// Mengubah domisili itu tanpa menambah riwayat; tanggal berlakunya tetap.
+    fn koreksi(
+        &self,
+        domisili_id: &str,
+        alamat: &AlamatDomisili,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
 }
 
 /// Port penyimpan file foto di disk privat (PRIV-04).

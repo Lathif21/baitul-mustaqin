@@ -1,5 +1,6 @@
 mod foto;
 mod pencarian_santri;
+mod repositori_domisili;
 mod repositori_santri;
 
 use laravel::db;
@@ -9,6 +10,7 @@ use crate::features::wilayah::domain::KodeWilayah;
 use crate::waktu::ke_date;
 
 pub use foto::PenyimpanFotoDisk;
+pub use repositori_domisili::RepositoriDomisiliDatabase;
 pub use repositori_santri::RepositoriSantriDatabase;
 
 use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};

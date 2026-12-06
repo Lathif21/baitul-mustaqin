@@ -41,3 +41,39 @@ mod san_02_tanggal_wib {
         assert!(Tanggal::dari(2028, 2, 29).is_ok());
     }
 }
+
+mod san_04_sehari_sebelumnya {
+    use super::*;
+
+    fn tanggal(tahun: i32, bulan: u8, hari: u8) -> Tanggal {
+        Tanggal::dari(tahun, bulan, hari).unwrap()
+    }
+
+    #[test]
+    fn mundur_satu_hari_di_bulan_yang_sama() {
+        assert_eq!(
+            tanggal(2026, 12, 6).sehari_sebelumnya(),
+            tanggal(2026, 12, 5)
+        );
+    }
+
+    #[test]
+    fn mundur_ke_hari_terakhir_bulan_sebelumnya() {
+        assert_eq!(
+            tanggal(2028, 3, 1).sehari_sebelumnya(),
+            tanggal(2028, 2, 29)
+        );
+        assert_eq!(
+            tanggal(2026, 5, 1).sehari_sebelumnya(),
+            tanggal(2026, 4, 30)
+        );
+    }
+
+    #[test]
+    fn mundur_ke_31_desember_tahun_sebelumnya() {
+        assert_eq!(
+            tanggal(2027, 1, 1).sehari_sebelumnya(),
+            tanggal(2026, 12, 31)
+        );
+    }
+}

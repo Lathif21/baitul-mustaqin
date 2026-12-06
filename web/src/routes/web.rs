@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, cari_santri, foto_santri, kelola_akun, log, reset_password,
-    ringkasan_santri, santri_baru,
+    akun, akun_baru, beranda, cari_santri, foto_santri, kelola_akun, koreksi_alamat, log,
+    pindah_domisili, reset_password, ringkasan_santri, santri_baru,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -33,6 +33,10 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri/cari", cari_santri::store);
     route.get("/santri/{santri}", ringkasan_santri::show);
     route.get("/santri/{santri}/foto", foto_santri::show);
+    route.get("/santri/{santri}/domisili/pindah", pindah_domisili::create);
+    route.post("/santri/{santri}/domisili/pindah", pindah_domisili::store);
+    route.get("/santri/{santri}/domisili/koreksi", koreksi_alamat::create);
+    route.post("/santri/{santri}/domisili/koreksi", koreksi_alamat::store);
 }
 
 /// Fitur pusat, khusus Admin (AUTH-04): kelola akun dan log sekarang; kamar, loker, kartu, impor,

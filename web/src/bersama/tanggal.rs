@@ -55,6 +55,26 @@ impl Tanggal {
     pub fn hari(self) -> u8 {
         self.hari
     }
+
+    /// Tanggal kemarin dari tanggal ini, misalnya akhir domisili lama saat pindah (SAN-04).
+    pub fn sehari_sebelumnya(self) -> Self {
+        match (self.bulan, self.hari) {
+            (1, 1) => Self {
+                tahun: self.tahun - 1,
+                bulan: 12,
+                hari: 31,
+            },
+            (bulan, 1) => Self {
+                bulan: bulan - 1,
+                hari: jumlah_hari(self.tahun, bulan - 1),
+                ..self
+            },
+            (_, hari) => Self {
+                hari: hari - 1,
+                ..self
+            },
+        }
+    }
 }
 
 fn jumlah_hari(tahun: i32, bulan: u8) -> u8 {

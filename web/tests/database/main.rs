@@ -11,4 +11,5 @@ mod nik;
 mod pendaftaran_santri;
 mod santri;
 mod tampilan;
+mod ubah_domisili;
 mod wilayah;

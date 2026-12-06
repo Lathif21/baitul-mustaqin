@@ -10,6 +10,7 @@ use crate::features::santri::domain::{
 use crate::waktu::{ke_date, ke_timestamp};
 
 use super::pencarian_santri;
+use super::repositori_domisili::{DomisiliDisisipkan, sisipkan};
 
 pub struct RepositoriSantriDatabase;
 
@@ -125,18 +126,13 @@ async fn sisipkan_santri(id: &str, santri: &SantriBaru) -> laravel::Result<()> {
 }
 
 async fn sisipkan_domisili(santri_id: &str, santri: &SantriBaru) -> laravel::Result<()> {
-    let id = laravel::str::uuid7().to_string();
-    let (domisili, alamat) = (&santri.domisili, &santri.data.alamat);
-    let (desa, kabkota) = (domisili.kode_desa.nilai(), domisili.kode_kabkota.nilai());
-    let sejak = ke_date(&domisili.berlaku_sejak)?;
-    let sekarang = laravel::now().timestamp();
-    db::query!(
-        "INSERT INTO domisili (id, santri_id, kode_desa, kode_kabkota, alamat_detail, rt, rw,
-                berlaku_sejak, created_at, updated_at)
-         VALUES ({id}::uuid, {santri_id}::uuid, {desa}, {kabkota}, {alamat.alamat_detail},
-                {alamat.rt}, {alamat.rw}, {sejak}, {sekarang}, {sekarang})"
-    )
-    .insert()
-    .await?;
-    Ok(())
+    let domisili = &santri.domisili;
+    sisipkan(&DomisiliDisisipkan {
+        santri_id,
+        kode_desa: &domisili.kode_desa,
+        kode_kabkota: &domisili.kode_kabkota,
+        alamat: &santri.data.alamat,
+        berlaku_sejak: &domisili.berlaku_sejak,
+    })
+    .await
 }

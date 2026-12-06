@@ -1,4 +1,5 @@
-//! Rakitan use case pendaftaran santri dan terjemahan kode kesalahannya ke pesan formulir.
+//! Rakitan use case pendaftaran santri dan terjemahan kode kesalahan isian santri ke pesan
+//! formulir, juga untuk pindah domisili dan koreksi alamat (SAN-04).
 
 use laravel::validation::InvalidInput;
 
@@ -60,7 +61,7 @@ const PESAN_NOMOR_HABIS: &str =
     "Nomor santri untuk kab/kota ini hari ini sudah habis (999). Daftarkan besok.";
 
 /// Pesan-pesan satu isian digabung, agar formulir menampilkan semuanya (misalnya NIK-01).
-fn isian_tidak_sah(galat: &[GalatBidang]) -> InvalidInput {
+pub fn isian_tidak_sah(galat: &[GalatBidang]) -> InvalidInput {
     let mut isian = InvalidInput::new();
     let mut bidang: Vec<BidangSantri> = galat.iter().map(|g| g.bidang).collect();
     bidang.dedup();
@@ -85,6 +86,10 @@ fn pesan(kode: &str) -> &'static str {
         "rt_tidak_valid" => "RT berupa 1–3 angka.",
         "rw_tidak_valid" => "RW berupa 1–3 angka.",
         "persetujuan_wajib" => "Persetujuan santri wajib dicatat.",
+        "tanggal_pindah_di_masa_depan" => "Tanggal pindah tidak boleh setelah hari ini.",
+        "tanggal_pindah_sebelum_domisili_lama" => {
+            "Tanggal pindah harus setelah domisili lama mulai berlaku."
+        }
         kode => pesan_foto_wilayah_nik(kode),
     }
 }

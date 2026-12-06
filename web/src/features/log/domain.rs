@@ -17,10 +17,12 @@ pub enum Aksi {
     AkunDiaktifkan,
     PasswordDireset,
     SantriDibuat,
+    DomisiliDipindah,
+    AlamatDikoreksi,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 7] = [
+    pub const SEMUA: [Self; 9] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
@@ -28,6 +30,8 @@ impl Aksi {
         Self::AkunDiaktifkan,
         Self::PasswordDireset,
         Self::SantriDibuat,
+        Self::DomisiliDipindah,
+        Self::AlamatDikoreksi,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -39,6 +43,8 @@ impl Aksi {
             Self::AkunDiaktifkan => "akun_diaktifkan",
             Self::PasswordDireset => "password_direset",
             Self::SantriDibuat => "santri_dibuat",
+            Self::DomisiliDipindah => "domisili_dipindah",
+            Self::AlamatDikoreksi => "alamat_dikoreksi",
         }
     }
 

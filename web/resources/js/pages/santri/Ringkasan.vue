@@ -2,18 +2,12 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { formatTanggal } from '@baitul-mustaqin/ui';
 import { computed } from 'vue';
+import RiwayatDomisili, { type BarisRiwayat } from '../../features/santri/RiwayatDomisili.vue';
+import { teksDomisili, type Domisili } from '../../features/santri/teks-domisili';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
-// SAN-03, D-61: ringkasan baca-saja santri; profil lengkap menyusul di SAN-05.
-type Domisili = {
-    desa: string | null;
-    kecamatan: string | null;
-    kabkota: string;
-    alamat: string | null;
-    rt: string | null;
-    rw: string | null;
-};
-
+// SAN-03, D-61: ringkasan santri dengan riwayat domisili serta tautan pindah domisili dan koreksi
+// alamat (SAN-04, D-62); profil lengkap menyusul di SAN-05.
 const props = defineProps<{
     santri: {
         id: string;
@@ -25,6 +19,7 @@ const props = defineProps<{
         statusNik: 'belum_diisi' | 'valid_lokal' | 'terverifikasi_dukcapil';
         adaFoto: boolean;
         domisili: Domisili | null;
+        riwayatDomisili: BarisRiwayat[];
     };
 }>();
 
@@ -41,12 +36,7 @@ const lahir = computed(() => {
     return [tempatLahir, tanggal].filter(Boolean).join(', ') || '-';
 });
 
-const alamat = computed(() => {
-    const d = props.santri.domisili;
-    if (d === null) return '-';
-    const rtRw = d.rt || d.rw ? `RT ${d.rt ?? '-'}/RW ${d.rw ?? '-'}` : null;
-    return [d.alamat, rtRw, d.desa, d.kecamatan, d.kabkota].filter(Boolean).join(', ');
-});
+const alamat = computed(() => (props.santri.domisili ? teksDomisili(props.santri.domisili) : '-'));
 </script>
 
 <template>
@@ -74,7 +64,19 @@ const alamat = computed(() => {
                     <dt class="font-medium">Domisili</dt>
                     <dd>{{ alamat }}</dd>
                 </dl>
+                <nav aria-label="Ubah domisili" class="mt-3 flex gap-4">
+                    <Link :href="`/santri/${santri.id}/domisili/pindah`" class="underline">
+                        Pindah domisili
+                    </Link>
+                    <Link :href="`/santri/${santri.id}/domisili/koreksi`" class="underline">
+                        Koreksi alamat
+                    </Link>
+                </nav>
             </div>
         </div>
+        <RiwayatDomisili
+            v-if="santri.riwayatDomisili.length > 0"
+            :riwayat="santri.riwayatDomisili"
+        />
     </LayoutUtama>
 </template>

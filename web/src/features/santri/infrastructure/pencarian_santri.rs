@@ -12,7 +12,10 @@ use crate::features::santri::domain::{
     BATAS_HASIL_CARI, DomisiliTampil, HasilCari, JenisKelamin, KataKunciSantri, ProfilRingkas,
     RingkasanSantri,
 };
+use crate::features::wilayah::domain::KodeWilayah;
 use crate::waktu::{ke_date, ke_tanggal};
+
+use super::repositori_domisili::riwayat_domisili;
 
 pub async fn cari(kata: &KataKunciSantri, cakupan: &CakupanWilayah) -> laravel::Result<HasilCari> {
     let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
@@ -119,16 +122,26 @@ fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanSantri> {
     })
 }
 
+/// Ringkasan beserta riwayat domisilinya (SAN-04), bila santri itu termasuk cakupan.
 pub async fn ringkasan(
     id: &str,
     cakupan: &CakupanWilayah,
 ) -> laravel::Result<Option<ProfilRingkas>> {
+    let Some(baris) = baris_ringkasan(id, cakupan).await? else {
+        return Ok(None);
+    };
+    let mut profil = baca_profil(&baris)?;
+    profil.riwayat_domisili = riwayat_domisili(id).await?;
+    Ok(Some(profil))
+}
+
+async fn baris_ringkasan(id: &str, cakupan: &CakupanWilayah) -> laravel::Result<Option<AnyRow>> {
     let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
-    let baris = db::query!(
+    db::query!(
         "SELECT s.id::text AS id, s.nomor_santri, s.nama, s.jenis_kelamin, s.tanggal_lahir,
                 s.tempat_lahir, s.status_nik, s.foto_path IS NOT NULL AS ada_foto,
                 k.nama AS nama_kabkota, kc.nama AS nama_kecamatan, ds.nama AS nama_desa,
-                d.alamat_detail, d.rt, d.rw
+                d.kode_desa, d.alamat_detail, d.rt, d.rw
          FROM santri s
          LEFT JOIN domisili d ON d.santri_id = s.id AND d.berlaku_sampai IS NULL
          LEFT JOIN wilayah k ON k.kode = d.kode_kabkota
@@ -138,8 +151,7 @@ pub async fn ringkasan(
            AND ({kabkota}::text IS NULL OR d.kode_kabkota = {kabkota})"
     )
     .select_one()
-    .await?;
-    baris.as_ref().map(baca_profil).transpose()
+    .await
 }
 
 fn baca_profil(baris: &AnyRow) -> laravel::Result<ProfilRingkas> {
@@ -151,15 +163,18 @@ fn baca_profil(baris: &AnyRow) -> laravel::Result<ProfilRingkas> {
             .ok_or_else(|| laravel::Error::msg("status NIK tidak dikenal"))?,
         is_ada_foto: baris.try_get("ada_foto")?,
         domisili: baca_domisili(baris)?,
+        riwayat_domisili: Vec::new(),
     })
 }
 
-fn baca_domisili(baris: &AnyRow) -> laravel::Result<Option<DomisiliTampil>> {
+pub(super) fn baca_domisili(baris: &AnyRow) -> laravel::Result<Option<DomisiliTampil>> {
     let nama_kabkota: Option<String> = baris.try_get("nama_kabkota")?;
     let Some(nama_kabkota) = nama_kabkota else {
         return Ok(None);
     };
+    let kode_desa: Option<String> = baris.try_get("kode_desa")?;
     Ok(Some(DomisiliTampil {
+        kode_desa: kode_desa.as_deref().map(KodeWilayah::dari).transpose()?,
         nama_desa: baris.try_get("nama_desa")?,
         nama_kecamatan: baris.try_get("nama_kecamatan")?,
         nama_kabkota,

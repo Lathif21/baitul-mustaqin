@@ -133,6 +133,7 @@ impl RepositoriSantri for &RepositoriSantriMemori {
             status_nik: StatusNik::ValidLokal,
             is_ada_foto: true,
             domisili: None,
+            riwayat_domisili: Vec::new(),
         }))
     }
 

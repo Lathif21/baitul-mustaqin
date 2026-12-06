@@ -20,6 +20,7 @@ pub enum BidangSantri {
     Rw,
     Foto,
     Persetujuan,
+    TanggalPindah,
 }
 
 impl BidangSantri {
@@ -36,6 +37,7 @@ impl BidangSantri {
             Self::Rw => "rw",
             Self::Foto => "foto",
             Self::Persetujuan => "persetujuan",
+            Self::TanggalPindah => "tanggal_pindah",
         }
     }
 }
