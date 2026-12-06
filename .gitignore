@@ -1,0 +1,4 @@
+# Lengkapnya menyusul di tugas .gitignore Langkah 1.
+/node_modules/
+/tooling/test-results/
+/tooling/playwright-report/

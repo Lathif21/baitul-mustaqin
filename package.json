@@ -1,0 +1,22 @@
+{
+    "name": "baitul-mustaqin",
+    "private": true,
+    "type": "module",
+    "workspaces": [
+        "web",
+        "packages/*",
+        "tooling"
+    ],
+    "scripts": {
+        "verify": "node tooling/scripts/jalankan.mjs verify",
+        "verify:statis": "node tooling/scripts/jalankan.mjs statis",
+        "test:unit": "node tooling/scripts/jalankan.mjs unit",
+        "format": "node tooling/scripts/jalankan.mjs format",
+        "test:e2e": "npm run build -w web && npm run e2e -w tooling",
+        "test:e2e:pasang": "npm exec -w tooling -- playwright install chromium",
+        "hooks:install": "git config core.hooksPath .githooks"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    }
+}

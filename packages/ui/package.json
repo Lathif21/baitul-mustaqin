@@ -1,0 +1,27 @@
+{
+    "name": "@baitul-mustaqin/ui",
+    "private": true,
+    "type": "module",
+    "main": "./src/index.ts",
+    "types": "./src/index.ts",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "scripts": {
+        "check": "vp check",
+        "check:fix": "vp check --fix",
+        "test": "vitest run --passWithNoTests",
+        "test:watch": "vitest",
+        "types:check": "vue-tsc --noEmit"
+    },
+    "devDependencies": {
+        "typescript": "^5.2.2",
+        "vite-plus": "1.8.0",
+        "vitest": "5.1.1",
+        "vue": "^3.5.13",
+        "vue-tsc": "^3.3.13"
+    },
+    "peerDependencies": {
+        "vue": "^3.5.13"
+    }
+}
