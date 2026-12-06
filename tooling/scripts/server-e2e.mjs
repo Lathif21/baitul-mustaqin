@@ -1,22 +1,19 @@
-// Menjalankan web untuk tes end-to-end dengan database SQLite terpisah yang dibuat ulang tiap kali.
-// Database PostgreSQL menggantikannya di tugas PostgreSQL Langkah 1.
+// Menjalankan web untuk tes end-to-end dengan database PostgreSQL sendiri (baitul_mustaqin_e2e),
+// dikosongkan dan dimigrasi ulang tiap kali. Host, user, dan password dibaca Laravel dari web/.env.
 import { spawn, spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const port = process.argv[2] ?? '8010';
 const folderWeb = resolve(import.meta.dirname, '..', '..', 'web');
-const databaseE2e = resolve(folderWeb, 'database', 'e2e.sqlite');
 
 const env = {
     ...process.env,
     APP_ENV: 'testing',
-    DB_CONNECTION: 'sqlite',
-    DB_DATABASE: databaseE2e,
+    DB_CONNECTION: 'pgsql',
+    DB_DATABASE: process.env.DB_DATABASE_E2E ?? 'baitul_mustaqin_e2e',
 };
 
-writeFileSync(databaseE2e, '');
-const migrasi = spawnSync('php', ['artisan', 'migrate', '--force'], {
+const migrasi = spawnSync('php', ['artisan', 'migrate:fresh', '--force'], {
     cwd: folderWeb,
     env,
     stdio: 'inherit',

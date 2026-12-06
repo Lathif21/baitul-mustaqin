@@ -13,6 +13,27 @@ jobs:
   verify:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Kontainer sekali pakai di CI: tanpa password agar tidak ada rahasia di repositori.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ''
+
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,6 +58,12 @@ jobs:
         run: |
           npm ci
           composer install --no-interaction --no-progress --working-dir=web
+
+      - name: Prepare databases
+        run: |
+          for db in baitul_mustaqin baitul_mustaqin_test baitul_mustaqin_e2e; do
+            psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE $db"
+          done
 
       - name: Prepare web environment
         working-directory: web
