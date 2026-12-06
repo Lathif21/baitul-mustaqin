@@ -1,4 +1,38 @@
-# Lengkapnya menyusul di tugas .gitignore Langkah 1.
+# Aturan khusus Laravel ada di web/.gitignore; berkas ini berlaku untuk seluruh repositori.
+
+# Dependensi dan hasil build
 /node_modules/
 /tooling/test-results/
 /tooling/playwright-report/
+/pos/dist/
+/pos/src-tauri/target/
+/pos/src-tauri/gen/
+
+# Rahasia: .env, kunci, dan sertifikat (CLAUDE.md, bagian Security)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Data santri asli tidak pernah masuk repositori (UU PDP, .claude/rules/privasi.md).
+# Spreadsheet dan ekspor hanya boleh ada di fixtures/, dan isinya wajib sintetis.
+*.xls
+*.xlsx
+*.csv
+!/fixtures/**/*.xls
+!/fixtures/**/*.xlsx
+!/fixtures/**/*.csv
+
+# Database lokal (SQLite web untuk tes, SQLite aplikasi pos)
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+*.db-journal
+
+# Sistem operasi
+.DS_Store
+Thumbs.db

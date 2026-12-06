@@ -1,0 +1,10 @@
+# Akhir baris LF di repositori agar Windows (pengembangan, komputer pos) dan CI (Linux) sama.
+* text=auto eol=lf
+
+# Berkas biner
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.xls binary
+*.xlsx binary
