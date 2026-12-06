@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Waktu disimpan dalam UTC (03-data-model.md), tidak bergantung zona waktu server.
+            'timezone' => 'UTC',
         ],
 
         'sqlsrv' => [
