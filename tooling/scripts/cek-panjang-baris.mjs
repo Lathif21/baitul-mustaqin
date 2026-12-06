@@ -1,23 +1,14 @@
-// Memeriksa batas 100 karakter per baris (CLAUDE.md) untuk PHP dan Rust. TypeScript dan Vue
-// dijaga oxfmt (printWidth 100); string kelas panjang di template Vue dan Blade menjadi bagian
-// review, karena formatter tidak bisa memecahnya.
+// Memeriksa batas 100 karakter per baris (CLAUDE.md) untuk Rust, termasuk string dan komentar
+// yang tidak dipecah rustfmt. TypeScript dan Vue dijaga oxfmt (printWidth 100); string kelas
+// panjang di template Vue menjadi bagian review, karena formatter tidak bisa memecahnya.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const BATAS_BARIS = 100;
 const pemecahKarakter = new Intl.Segmenter('id', { granularity: 'grapheme' });
-const EKSTENSI = /\.(php|rs)$/;
-const DIKECUALIKAN = [
-    /\.blade\.php$/,
-    /(^|\/)vendor\//,
-    /(^|\/)node_modules\//,
-    /^web\/resources\/js\/components\/ui\//,
-    /^web\/resources\/js\/(actions|routes|wayfinder)\//,
-    /^web\/bootstrap\/cache\//,
-    /^web\/storage\//,
-    /^web\/public\//,
-];
+const EKSTENSI = /\.rs$/;
+const DIKECUALIKAN = [/(^|\/)node_modules\//, /(^|\/)target\//];
 
 /**
  * Apakah berkas (path relatif root, dengan `/`) termasuk yang diperiksa panjang barisnya.

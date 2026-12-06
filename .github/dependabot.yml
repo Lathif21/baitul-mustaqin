@@ -16,8 +16,8 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 5
-  - package-ecosystem: "composer"
-    directory: "/web"
+  - package-ecosystem: "cargo"
+    directory: "/"
     schedule:
       interval: "weekly"
     cooldown:

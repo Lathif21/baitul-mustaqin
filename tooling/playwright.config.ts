@@ -18,8 +18,8 @@ export default defineConfig({
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
     webServer: {
         command: `node scripts/server-e2e.mjs ${PORT}`,
-        url: `${alamatWeb}/login`,
+        url: `${alamatWeb}/up`,
         reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
+        timeout: 600_000,
     },
 });

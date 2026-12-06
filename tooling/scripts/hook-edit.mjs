@@ -1,17 +1,15 @@
 // Hook PostToolUse Claude Code (.claude/settings.json): memformat dan me-lint satu berkas yang baru
 // diedit. Temuan dikirim balik lewat stderr dengan exit code 2 agar langsung diperbaiki.
-// PHPStan, vue-tsc, dan Clippy terlalu lambat per edit; ketiganya tetap di `npm run verify`.
+// vue-tsc dan Clippy terlalu lambat per edit; keduanya tetap di `npm run verify`.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { barisTerlaluPanjang, perluDiperiksa, uraikanTemuan } from './cek-panjang-baris.mjs';
+import { envDenganCargo } from './lingkungan.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
-const WEB = resolve(ROOT, 'web');
-const RUST = resolve(ROOT, 'pos', 'src-tauri');
 const EKSTENSI_JS = /\.(ts|vue|mjs|js)$/;
-const PHP_DENGAN_PHPMD = /^web\/(app|database|routes)\//;
-// Pesan vp saat berkas dikecualikan konfigurasi workspace (misalnya komponen shadcn): bukan temuan.
+// Pesan vp saat berkas dikecualikan konfigurasi workspace: bukan temuan.
 const TANPA_TARGET = ['Expected at least one target file', 'No files found to lint'];
 
 /** @typedef {{ berhasil: boolean, keluaran: string }} HasilPerintah */
@@ -22,7 +20,12 @@ const TANPA_TARGET = ['Expected at least one target file', 'No files found to li
  * @returns {HasilPerintah}
  */
 function jalankan(perintah, folder) {
-    const hasil = spawnSync(perintah, { cwd: folder, shell: true, encoding: 'utf8' });
+    const hasil = spawnSync(perintah, {
+        cwd: folder,
+        shell: true,
+        encoding: 'utf8',
+        env: envDenganCargo(),
+    });
     const keluaran = `${hasil.stdout ?? ''}${hasil.stderr ?? ''}`.trim();
     return { berhasil: hasil.status === 0, keluaran };
 }
@@ -73,35 +76,10 @@ function periksaJs(berkas) {
         .map((hasil) => hasil.keluaran);
 }
 
-/** @param {string} relatifRoot */
-function perintahPhp(relatifRoot) {
-    const target = kutip(relatifRoot.replace(/^web\//, ''));
-    const perintah = [`php vendor/bin/pint ${target}`];
-    if (PHP_DENGAN_PHPMD.test(relatifRoot)) {
-        const argumen = '--format text --ruleset phpmd.xml --no-progress';
-        perintah.push(`php vendor/bin/phpmd analyze ${target} ${argumen}`);
-    }
-    return perintah;
-}
-
-/** @param {string} relatifRoot path relatif root dengan `/` */
-function periksaPhp(relatifRoot) {
-    if (!relatifRoot.startsWith('web/') || relatifRoot.endsWith('.blade.php')) {
-        return [];
-    }
-    return perintahPhp(relatifRoot)
-        .map((perintah) => jalankan(perintah, WEB))
-        .filter((hasil) => !hasil.berhasil)
-        .map((hasil) => hasil.keluaran || 'Perintah PHP gagal. Apakah `php` ada di PATH?');
-}
-
-/** @param {string} berkas path absolut; cargo fmt membaca edition dari Cargo.toml crate */
+/** @param {string} berkas path absolut; cargo fmt membaca edition dari Cargo.toml workspace */
 function periksaRust(berkas) {
-    if (!existsSync(resolve(RUST, 'Cargo.toml')) || !adaDiDalam(RUST, berkas)) {
-        return [];
-    }
-    const hasil = jalankan(`cargo fmt -- ${kutip(berkas)}`, RUST);
-    return hasil.berhasil ? [] : [hasil.keluaran];
+    const hasil = jalankan(`cargo fmt -- ${kutip(berkas)}`, ROOT);
+    return hasil.berhasil ? [] : [hasil.keluaran || 'cargo fmt gagal. Apakah Rust terpasang?'];
 }
 
 /** @param {string} relatifRoot */
@@ -118,14 +96,11 @@ function periksaPanjangBaris(relatifRoot) {
 /** @param {string} berkas path absolut */
 function periksaBerkas(berkas) {
     const relatifRoot = pathRelatif(ROOT, berkas);
-    if (!adaDiDalam(ROOT, berkas) || /(^|\/)(vendor|node_modules)\//.test(relatifRoot)) {
+    if (!adaDiDalam(ROOT, berkas) || /(^|\/)(node_modules|target)\//.test(relatifRoot)) {
         return [];
     }
     if (EKSTENSI_JS.test(berkas)) {
         return periksaJs(berkas);
-    }
-    if (berkas.endsWith('.php')) {
-        return [...periksaPhp(relatifRoot), ...periksaPanjangBaris(relatifRoot)];
     }
     if (berkas.endsWith('.rs')) {
         return [...periksaRust(berkas), ...periksaPanjangBaris(relatifRoot)];
