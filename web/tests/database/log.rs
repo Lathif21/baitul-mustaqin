@@ -230,11 +230,15 @@ async fn log_04_admin_menyaring_log_per_rentang_tanggal_wib(
     app: Application,
 ) -> laravel::Result<()> {
     let admin = buat_admin("admin").await?;
-    sisipkan_log("400 days", "login_berhasil").await?;
+    // 1 November 2025 pukul 00.30 WIB masih 31 Oktober di UTC: rentang dibaca dalam WIB.
+    db::query!(
+        "INSERT INTO log_aktivitas (id, waktu, aksi, sumber, created_at)
+         VALUES (gen_random_uuid(), '2025-10-31T17:30:00Z', 'login_berhasil', 'web', now())"
+    )
+    .insert()
+    .await?;
 
-    let tahun_lalu = (laravel::now().date() - 400.days()).to_string();
-    let rentang = format!("dari={tahun_lalu}&sampai={tahun_lalu}");
-    halaman_log(&app, &admin, &rentang)
+    halaman_log(&app, &admin, "dari=2025-11-01&sampai=2025-11-01")
         .await
         .has_count("baris", 1)
         .equals("baris.0.aksi", "login_berhasil");
