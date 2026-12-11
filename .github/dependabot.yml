@@ -16,6 +16,13 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 5
+    ignore:
+      # @types/node follows the Node version CI runs (24); typescript majors need vue-tsc support.
+      # Both are upgraded on purpose, with a decision in the plan.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "cargo"
     directory: "/"
     schedule:
