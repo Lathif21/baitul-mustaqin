@@ -61,8 +61,8 @@ AC-nya.
 
 ## Langkah 3 · Impor data lama
 
-- [ ] Worker antrean dan halaman kemajuan impor (IMP-01).
-- [ ] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
+- [x] Worker antrean dan halaman kemajuan impor (IMP-01).
+- [x] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
 - [ ] Normalisasi tanggal dan jenis kelamin (IMP-02).
 - [ ] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
 - [ ] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).

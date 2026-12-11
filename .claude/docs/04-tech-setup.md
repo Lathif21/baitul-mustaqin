@@ -182,8 +182,9 @@ Setiap penambahan melalui "Ask first" di `CLAUDE.md`; pilih paket yang terawat d
 permisif. Crate dipakai dengan fitur seminimal mungkin (`default-features = false` bila bisa) dan
 didaftarkan di `[workspace.dependencies]` root (D-50).
 
-- Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` (terpasang);
-  menyusul pembaca `.xls` (BIFF) dan penulis `.xlsx` bertahap, pembuat QR code (SVG).
+- Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `calamine`
+  (pembaca `.xls`/`.xlsx`, D-64) (terpasang); menyusul penulis `.xlsx` bertahap, pembuat QR code
+  (SVG).
 - Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
   klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).

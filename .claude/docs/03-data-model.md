@@ -191,11 +191,14 @@ Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa dipros
 
 ## Impor
 
-**impor_batch**: `nama_file`, `oleh`, `status` enum `diproses`, `perlu_tinjau`, `selesai`, ringkasan
-jumlah baru/diperbarui/gagal/perlu cek.
+**impor_batch**: `nama_file`, `oleh`, `status` enum `diproses`, `perlu_tinjau`, `selesai`, `gagal`
+(file tidak terbaca; `alasan_gagal` wajib diisi), `file_path` null (file di disk privat, kosong setelah
+dibaca), `jumlah_baris` null dan `baris_dibaca` (kemajuan), ringkasan jumlah
+baru/diperbarui/gagal/perlu cek (D-64).
 
-**impor_baris**: `batch_id`, `nomor_baris`, `data_mentah` jsonb null (dihapus saat batch selesai,
-PRIV-05), `status` enum `baru`, `diperbarui`, `gagal`, `perlu_cek`, `pesan`, `santri_id` null.
+**impor_baris**: `batch_id`, `nomor_baris` (unik per batch), `data_mentah` jsonb null (dihapus saat
+batch selesai, PRIV-05), `status` enum `terbaca` (belum dinormalisasi), `baru`, `diperbarui`,
+`gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek`, `pesan`, `santri_id` null.
 
 **pencocokan_kabkota**: `teks_asli` text unik (huruf besar, spasi dirapikan), `kode_kabkota` FK
 wilayah null, `diputuskan_oleh` null. Satu keputusan berlaku untuk semua baris dengan teks sama
