@@ -56,6 +56,12 @@ impl Tanggal {
         self.hari
     }
 
+    /// Tanggal ke-`hari` sejak 1 Januari 1970 (negatif untuk sebelumnya), misalnya dari nomor
+    /// seri tanggal Excel saat impor (IMP-01).
+    pub fn dari_hari_sejak_epoch(hari: i64) -> Self {
+        dari_hari_sejak_epoch(hari)
+    }
+
     /// Tanggal kemarin dari tanggal ini, misalnya akhir domisili lama saat pindah (SAN-04).
     pub fn sehari_sebelumnya(self) -> Self {
         match (self.bulan, self.hari) {

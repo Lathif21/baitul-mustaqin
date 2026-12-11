@@ -2,8 +2,9 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, cari_santri, daftar_santri, foto_santri, kedatangan_sebelumnya,
-    kelola_akun, koreksi_alamat, log, pindah_domisili, profil_santri, reset_password, santri_baru,
+    akun, akun_baru, beranda, cari_santri, daftar_santri, foto_santri, impor,
+    kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pindah_domisili, profil_santri,
+    reset_password, santri_baru,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -40,9 +41,10 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri/{santri}/domisili/koreksi", koreksi_alamat::store);
 }
 
-/// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, dan kedatangan sebelumnya santri
-/// (SAN-06) sekarang; kamar, loker, kartu, impor, laporan pusat, dan perangkat ditambahkan di
-/// sini. Rute santri lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah (D-55).
+/// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, impor data lama, dan kedatangan
+/// sebelumnya santri (SAN-06) sekarang; kamar, loker, kartu, laporan pusat, dan perangkat masuk
+/// ke sini. Rute santri lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah
+/// (D-55).
 fn rute_pusat(route: &mut Router) {
     route.get("/akun", kelola_akun::index);
     route.get("/akun/buat", akun_baru::create);
@@ -52,6 +54,9 @@ fn rute_pusat(route: &mut Router) {
     route.post("/akun/{akun}/nonaktifkan", kelola_akun::nonaktifkan);
     route.post("/akun/{akun}/aktifkan", kelola_akun::aktifkan);
     route.get("/log", log::index);
+    route.get("/impor", impor::index);
+    route.post("/impor", impor::store);
+    route.get("/impor/{batch}", impor::show);
     let kedatangan = "/santri/{santri}/kedatangan-sebelumnya";
     route.get(kedatangan, kedatangan_sebelumnya::edit);
     route.post(kedatangan, kedatangan_sebelumnya::update);

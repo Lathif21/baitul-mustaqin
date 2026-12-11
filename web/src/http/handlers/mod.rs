@@ -5,6 +5,7 @@ pub mod cari_santri;
 pub mod daftar_santri;
 pub mod domisili_santri;
 pub mod foto_santri;
+pub mod impor;
 pub mod kedatangan_sebelumnya;
 pub mod kelola_akun;
 pub mod koreksi_alamat;

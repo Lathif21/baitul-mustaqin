@@ -25,6 +25,7 @@ function keluar(): void {
                 <template v-if="pengguna?.isAdmin">
                     <Link href="/akun" class="underline">Kelola akun</Link>
                     <Link href="/log" class="underline">Log aktivitas</Link>
+                    <Link href="/impor" class="underline">Impor data lama</Link>
                 </template>
             </nav>
             <div class="ml-auto flex items-center gap-4">

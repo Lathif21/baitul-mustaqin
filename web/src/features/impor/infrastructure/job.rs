@@ -1,0 +1,42 @@
+//! Job antrean pembaca file impor (IMP-01). Hanya membawa ID batch, tanpa data pribadi.
+
+use laravel::queue::{Queueable, job};
+
+use crate::bersama::{GalatPenyimpanan, Tanggal};
+use crate::features::impor::domain::AntreanImpor;
+use crate::features::impor::use_cases::BacaFileImpor;
+use crate::waktu::sekarang;
+
+use super::{PembacaLembarCalamine, PenyimpanFileImporDisk, RepositoriImporDatabase};
+
+#[derive(Queueable)]
+pub struct BacaFileImporJob {
+    pub batch_id: String,
+}
+
+#[job(name = "impor.baca_file")]
+impl BacaFileImporJob {
+    async fn handle(self) -> laravel::Result<()> {
+        let baca = BacaFileImpor::new(
+            PenyimpanFileImporDisk,
+            RepositoriImporDatabase,
+            PembacaLembarCalamine,
+        );
+        Ok(baca
+            .jalankan(&self.batch_id, Tanggal::wib_pada(sekarang()))
+            .await?)
+    }
+}
+
+pub struct AntreanImporDatabase;
+
+impl AntreanImpor for AntreanImporDatabase {
+    /// Di dalam transaksi, job baru masuk antrean setelah transaksi berhasil.
+    async fn kirim_baca(&self, batch_id: &str) -> Result<(), GalatPenyimpanan> {
+        let job = BacaFileImporJob {
+            batch_id: batch_id.to_owned(),
+        };
+        job.dispatch().await.map_err(GalatPenyimpanan::dari)?;
+        Ok(())
+    }
+}

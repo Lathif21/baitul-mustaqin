@@ -37,8 +37,7 @@ jalankanSampaiSelesai('cargo', ['build', '-p', 'web'], ROOT);
 env.APP_KEY = kunciAplikasiSekaliPakai();
 jalankanSampaiSelesai(BINARY, ['migrate:fresh', '--force'], WEB);
 jalankanSampaiSelesai(BINARY, ['db:seed', '--force'], WEB);
-spawn(BINARY, ['serve', '--host', '127.0.0.1', '--port', port], {
-    cwd: WEB,
-    env,
-    stdio: 'inherit',
-});
+// Worker antrean ikut jalan, agar impor data lama dibaca seperti di produksi (IMP-01).
+for (const argumen of [['serve', '--host', '127.0.0.1', '--port', port], ['queue:work']]) {
+    spawn(BINARY, argumen, { cwd: WEB, env, stdio: 'inherit' });
+}

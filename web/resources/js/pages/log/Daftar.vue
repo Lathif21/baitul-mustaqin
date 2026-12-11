@@ -41,6 +41,7 @@ const labelAksi: Record<string, string> = {
     domisili_dipindah: 'Domisili dipindah',
     alamat_dikoreksi: 'Alamat dikoreksi',
     kedatangan_sebelumnya_diubah: 'Kedatangan sebelumnya diubah',
+    impor_dimulai: 'Impor data lama dimulai',
 };
 
 const labelAlasan: Record<string, string> = {

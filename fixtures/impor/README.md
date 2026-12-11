@@ -1,0 +1,20 @@
+# Fixture impor data lama
+
+Lembar kerja karangan untuk tes impor (IMP-01). Semua nama dan nomor di sini dikarang; file Excel
+data santri yang asli tidak pernah masuk repo (PRIV).
+
+`data-lama-sintetis.xlsx` dibuat oleh `node tooling/scripts/buat-fixture-impor.mjs`; ubah isinya di
+skrip itu, lalu jalankan ulang. Seperti file asli (IMP-01), lembar ini tanpa baris judul; tata
+letaknya mengikuti asumsi D-64:
+
+| Baris | Isi | Hasil yang diharapkan |
+| --- | --- | --- |
+| 1 | Kolom urut, tanggal lahir dan tanggal masuk berupa sel tanggal | Terbaca |
+| 2 | Kolom ekor bergeser: jenis dan nomor identitas sebelum jumlah dan tanggal masuk | Terbaca |
+| 3 | Kosong | Dilewati |
+| 4 | Nama kosong | Gagal, `baris_tanpa_nama` |
+| 5 | Dua tanggal masuk | Gagal, `isian_ganda_tanggal_masuk` |
+
+Dipakai oleh tes adaptor `lembar.rs`, tes fitur `web/tests/database/impor.rs`, dan
+`tooling/e2e/web/impor.spec.ts`. Belum ada fixture `.xls`: pembacaannya ditangani calamine yang
+sama, dan dicek manual dengan file `.xls` contoh sebelum impor pertama.

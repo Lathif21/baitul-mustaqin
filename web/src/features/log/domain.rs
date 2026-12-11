@@ -20,10 +20,11 @@ pub enum Aksi {
     DomisiliDipindah,
     AlamatDikoreksi,
     KedatanganSebelumnyaDiubah,
+    ImporDimulai,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 10] = [
+    pub const SEMUA: [Self; 11] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
@@ -34,6 +35,7 @@ impl Aksi {
         Self::DomisiliDipindah,
         Self::AlamatDikoreksi,
         Self::KedatanganSebelumnyaDiubah,
+        Self::ImporDimulai,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -48,6 +50,7 @@ impl Aksi {
             Self::DomisiliDipindah => "domisili_dipindah",
             Self::AlamatDikoreksi => "alamat_dikoreksi",
             Self::KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
+            Self::ImporDimulai => "impor_dimulai",
         }
     }
 
@@ -118,6 +121,13 @@ impl Entitas {
     pub fn santri(id: &str) -> Self {
         Self {
             jenis: "santri",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn impor_batch(id: &str) -> Self {
+        Self {
+            jenis: "impor_batch",
             id: id.to_owned(),
         }
     }
