@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { IsianTanggal } from '@baitul-mustaqin/ui';
 import IsianTeks from '../../components/IsianTeks.vue';
 import PilihFoto from '../../features/santri/PilihFoto.vue';
@@ -8,8 +8,9 @@ import type { DaftarWilayah, Terpilih } from '../../features/santri/PilihWilayah
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 // SAN-01: Admin dan DPD mendaftarkan santri. Setelah tersimpan, formulir kosong lagi untuk
-// santri berikutnya dan pesan menyebut nomor santri.
-defineProps<{ wilayah: DaftarWilayah; wilayahTetap: boolean }>();
+// santri berikutnya dan pesan menyebut nomor santri. NIK yang sudah dipakai santri di wilayah
+// pengguna menaut ke profil pemiliknya (NIK-02).
+defineProps<{ wilayah: DaftarWilayah; wilayahTetap: boolean; pemilikNik: string | null }>();
 
 const formulir = useForm({
     nama: '',
@@ -79,7 +80,21 @@ function simpan(): void {
                     </p>
                 </div>
             </div>
-            <IsianTeks id="nik" v-model="formulir.nik" label="NIK" :galat="formulir.errors.nik" />
+            <div>
+                <IsianTeks
+                    id="nik"
+                    v-model="formulir.nik"
+                    label="NIK"
+                    :galat="formulir.errors.nik"
+                />
+                <Link
+                    v-if="pemilikNik && formulir.errors.nik"
+                    :href="`/santri/${pemilikNik}`"
+                    class="text-sm underline"
+                >
+                    Buka profil santri pemilik NIK ini
+                </Link>
+            </div>
             <IsianDomisili
                 v-model:kode-desa="formulir.kode_desa"
                 v-model:alamat="formulir.alamat_detail"

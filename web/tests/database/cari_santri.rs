@@ -126,9 +126,7 @@ async fn san_03_santri_yang_dihapus_lunak_tidak_ditemukan(app: Application) -> l
 }
 
 #[laravel::test]
-async fn san_03_ringkasan_hanya_untuk_pengguna_yang_berhak(
-    app: Application,
-) -> laravel::Result<()> {
+async fn san_05_profil_hanya_untuk_pengguna_yang_berhak(app: Application) -> laravel::Result<()> {
     let admin = admin_dengan_santri(&app).await?;
     let kota = buat_dpd("dpd.kota", "3573").await?;
     let url = format!("/santri/{}", id_santri().await?);
@@ -137,7 +135,7 @@ async fn san_03_ringkasan_hanya_untuk_pengguna_yang_berhak(
         .acting_as(&admin)
         .await
         .assert_inertia()
-        .component("santri/Ringkasan")
+        .component("santri/Profil")
         .equals("santri.nama", "Ahmad Sintetis")
         .equals("santri.domisili.desa", "Tulungrejo");
     app.get(&url).acting_as(&kota).await.assert_not_found();

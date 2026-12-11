@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, cari_santri, foto_santri, kelola_akun, koreksi_alamat, log,
-    pindah_domisili, reset_password, ringkasan_santri, santri_baru,
+    akun, akun_baru, beranda, cari_santri, daftar_santri, foto_santri, kedatangan_sebelumnya,
+    kelola_akun, koreksi_alamat, log, pindah_domisili, profil_santri, reset_password, santri_baru,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -27,11 +27,12 @@ pub fn routes(route: &mut Router) {
 
 /// Santri untuk Admin dan DPD; setiap handler membatasi data dengan cakupan wilayah (D-55).
 fn rute_santri(route: &mut Router) {
+    route.get("/santri", daftar_santri::index);
     route.get("/santri/baru", santri_baru::create);
     route.post("/santri", santri_baru::store);
     route.get("/santri/cari", cari_santri::index);
     route.post("/santri/cari", cari_santri::store);
-    route.get("/santri/{santri}", ringkasan_santri::show);
+    route.get("/santri/{santri}", profil_santri::show);
     route.get("/santri/{santri}/foto", foto_santri::show);
     route.get("/santri/{santri}/domisili/pindah", pindah_domisili::create);
     route.post("/santri/{santri}/domisili/pindah", pindah_domisili::store);
@@ -39,9 +40,9 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri/{santri}/domisili/koreksi", koreksi_alamat::store);
 }
 
-/// Fitur pusat, khusus Admin (AUTH-04): kelola akun dan log sekarang; kamar, loker, kartu, impor,
-/// laporan pusat, dan perangkat ditambahkan di sini. Rute santri tidak di sini: Admin dan DPD
-/// memakainya dengan cakupan wilayah (D-55).
+/// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, dan kedatangan sebelumnya santri
+/// (SAN-06) sekarang; kamar, loker, kartu, impor, laporan pusat, dan perangkat ditambahkan di
+/// sini. Rute santri lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah (D-55).
 fn rute_pusat(route: &mut Router) {
     route.get("/akun", kelola_akun::index);
     route.get("/akun/buat", akun_baru::create);
@@ -51,4 +52,7 @@ fn rute_pusat(route: &mut Router) {
     route.post("/akun/{akun}/nonaktifkan", kelola_akun::nonaktifkan);
     route.post("/akun/{akun}/aktifkan", kelola_akun::aktifkan);
     route.get("/log", log::index);
+    let kedatangan = "/santri/{santri}/kedatangan-sebelumnya";
+    route.get(kedatangan, kedatangan_sebelumnya::edit);
+    route.post(kedatangan, kedatangan_sebelumnya::update);
 }

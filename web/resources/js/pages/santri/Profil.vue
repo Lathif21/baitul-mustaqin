@@ -2,12 +2,13 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { formatTanggal } from '@baitul-mustaqin/ui';
 import { computed } from 'vue';
+import KedatanganSantri, { type Kedatangan } from '../../features/santri/KedatanganSantri.vue';
 import RiwayatDomisili, { type BarisRiwayat } from '../../features/santri/RiwayatDomisili.vue';
 import { teksDomisili, type Domisili } from '../../features/santri/teks-domisili';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
-// SAN-03, D-61: ringkasan santri dengan riwayat domisili serta tautan pindah domisili dan koreksi
-// alamat (SAN-04, D-62); profil lengkap menyusul di SAN-05.
+// SAN-05, D-63: profil santri dengan data D-14, kedatangan, dan riwayat domisili, serta tautan
+// pindah domisili dan koreksi alamat (SAN-04) dan pengisian kedatangan sebelumnya (SAN-06).
 const props = defineProps<{
     santri: {
         id: string;
@@ -18,9 +19,17 @@ const props = defineProps<{
         tanggalLahir: string | null;
         statusNik: 'belum_diisi' | 'valid_lokal' | 'terverifikasi_dukcapil';
         adaFoto: boolean;
+        dataDiri: {
+            nik: string | null;
+            noHp: string | null;
+            email: string | null;
+            pekerjaan: string | null;
+        };
+        kedatangan: Kedatangan;
         domisili: Domisili | null;
         riwayatDomisili: BarisRiwayat[];
     };
+    bolehUbahKedatangan: boolean;
 }>();
 
 const LABEL_JENIS_KELAMIN = { L: 'Laki-laki', P: 'Perempuan' } as const;
@@ -37,12 +46,13 @@ const lahir = computed(() => {
 });
 
 const alamat = computed(() => (props.santri.domisili ? teksDomisili(props.santri.domisili) : '-'));
+const data = computed(() => props.santri.dataDiri);
 </script>
 
 <template>
-    <Head title="Ringkasan santri" />
+    <Head title="Profil santri" />
     <LayoutUtama>
-        <Link href="/santri/cari" class="underline">Kembali ke pencarian</Link>
+        <Link href="/santri" class="underline">Kembali ke daftar santri</Link>
         <div class="flex flex-wrap gap-6">
             <img
                 v-if="santri.adaFoto"
@@ -55,12 +65,18 @@ const alamat = computed(() => (props.santri.domisili ? teksDomisili(props.santri
                 <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                     <dt class="font-medium">Nomor santri</dt>
                     <dd>{{ santri.nomor ?? '-' }}</dd>
+                    <dt class="font-medium">NIK</dt>
+                    <dd>{{ data.nik ?? '-' }} ({{ LABEL_STATUS_NIK[santri.statusNik] }})</dd>
                     <dt class="font-medium">Jenis kelamin</dt>
                     <dd>{{ LABEL_JENIS_KELAMIN[santri.jenisKelamin] }}</dd>
                     <dt class="font-medium">Tempat, tanggal lahir</dt>
                     <dd>{{ lahir }}</dd>
-                    <dt class="font-medium">Status NIK</dt>
-                    <dd>{{ LABEL_STATUS_NIK[santri.statusNik] }}</dd>
+                    <dt class="font-medium">Pekerjaan</dt>
+                    <dd>{{ data.pekerjaan ?? '-' }}</dd>
+                    <dt class="font-medium">No. HP</dt>
+                    <dd>{{ data.noHp ?? '-' }}</dd>
+                    <dt class="font-medium">Email</dt>
+                    <dd>{{ data.email ?? '-' }}</dd>
                     <dt class="font-medium">Domisili</dt>
                     <dd>{{ alamat }}</dd>
                 </dl>
@@ -74,6 +90,11 @@ const alamat = computed(() => (props.santri.domisili ? teksDomisili(props.santri
                 </nav>
             </div>
         </div>
+        <KedatanganSantri
+            :santri-id="santri.id"
+            :kedatangan="santri.kedatangan"
+            :boleh-ubah="bolehUbahKedatangan"
+        />
         <RiwayatDomisili
             v-if="santri.riwayatDomisili.length > 0"
             :riwayat="santri.riwayatDomisili"

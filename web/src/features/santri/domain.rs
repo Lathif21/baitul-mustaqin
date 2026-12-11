@@ -1,14 +1,16 @@
 //! Domain santri: pendaftaran (SAN-01), nomor santri (SAN-02), pencarian (SAN-03), domisili
-//! (SAN-04), dan foto (FOTO-02).
+//! (SAN-04), profil dan kedatangan sebelumnya (SAN-05, SAN-06), dan foto (FOTO-02).
 
 mod domisili;
 mod foto;
 mod jenis_kelamin;
+mod kedatangan_sebelumnya;
 mod kontak;
 mod nomor_santri;
 mod pencarian;
 mod pendaftaran;
 mod periksa_isian;
+mod profil;
 
 use std::future::Future;
 
@@ -23,17 +25,22 @@ pub use foto::{
     FotoTidakSah, TINGGI_FOTO_MAKS, TINGGI_FOTO_MIN, UkuranGambar, periksa_foto, ukuran_gambar,
 };
 pub use jenis_kelamin::JenisKelamin;
+pub use kedatangan_sebelumnya::{StatusKedatangan, batas_wajar, status_dari_sebelumnya};
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};
 pub use pencarian::{
     BATAS_HASIL_CARI, DomisiliTampil, HasilCari, KataKunciSantri, KataKunciTidakSah,
-    PANJANG_NAMA_MIN, ProfilRingkas, RingkasanSantri, RiwayatDomisili,
+    PANJANG_NAMA_MIN, RingkasanSantri, RiwayatDomisili,
 };
 pub use pendaftaran::{
     AlamatRapi, BidangSantri, DataSantriBaru, DomisiliBaru, GalatBidang, IsianDomisili, IsianSah,
     Kontak, Persetujuan, SantriBaru,
 };
 pub use periksa_isian::{periksa_isian, rapikan_alamat};
+pub use profil::{
+    BarisDaftar, DataDiriProfil, FilterDaftar, HalamanDaftar, KedatanganProfil, ProfilSantri,
+    UKURAN_HALAMAN_DAFTAR,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -79,12 +86,19 @@ pub trait RepositoriSantri {
         cakupan: &CakupanWilayah,
     ) -> impl Future<Output = Result<HasilCari, GalatPenyimpanan>> + Send;
 
-    /// Ringkasan santri itu bila ada dan termasuk cakupan (D-55).
-    fn ringkasan(
+    /// Profil santri itu bila ada dan termasuk cakupan (SAN-05, D-55).
+    fn profil(
         &self,
         id: &str,
         cakupan: &CakupanWilayah,
-    ) -> impl Future<Output = Result<Option<ProfilRingkas>, GalatPenyimpanan>> + Send;
+    ) -> impl Future<Output = Result<Option<ProfilSantri>, GalatPenyimpanan>> + Send;
+
+    /// Satu halaman santri dalam cakupan, urut nomor santri (SAN-06); tanpa yang dihapus lunak.
+    fn daftar(
+        &self,
+        filter: &FilterDaftar,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<HalamanDaftar, GalatPenyimpanan>> + Send;
 
     /// Path foto santri itu bila ada dan termasuk cakupan (PRIV-04).
     fn path_foto(
@@ -115,6 +129,16 @@ pub trait RepositoriDomisili {
         domisili_id: &str,
         alamat: &AlamatDomisili,
     ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+}
+
+/// Port jumlah kedatangan sebelumnya (SAN-06). Menyimpan juga menghapus `perlu_cek_kedatangan`,
+/// karena Admin sudah memeriksanya; mengembalikan `false` bila santri itu tidak ada.
+pub trait RepositoriKedatanganSebelumnya {
+    fn simpan(
+        &self,
+        santri_id: &str,
+        jumlah: Option<u32>,
+    ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
 }
 
 /// Port penyimpan file foto di disk privat (PRIV-04).

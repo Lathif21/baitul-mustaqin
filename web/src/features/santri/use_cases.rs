@@ -6,13 +6,17 @@ mod daftarkan_santri;
 mod lihat_foto_santri;
 mod periksa_desa;
 mod ubah_domisili;
+mod ubah_kedatangan_sebelumnya;
 
 pub use buat_nomor_santri::{BuatNomorSantri, GagalBuatNomor};
-pub use cari_santri::{CariSantri, LihatRingkasanSantri};
+pub use cari_santri::{CariSantri, DaftarSantri, LihatProfilSantri};
 pub use daftarkan_santri::{
     DaftarkanSantri, GagalDaftarkanSantri, HasilPendaftaran, Pendaftar, PortPendaftaran,
 };
 pub use lihat_foto_santri::LihatFotoSantri;
 pub use ubah_domisili::{
     GagalUbahDomisili, HasilPindah, IsianKoreksi, IsianPindah, Pelaku, UbahDomisili,
+};
+pub use ubah_kedatangan_sebelumnya::{
+    GagalUbahKedatangan, IsianKedatangan, UbahKedatanganSebelumnya,
 };

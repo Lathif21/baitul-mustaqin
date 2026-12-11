@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { masukSebagaiAdmin } from './bantuan';
-import { bukaRingkasan, daftarkanSantri, nikUji } from './santri-uji';
+import { bukaProfil, daftarkanSantri, nikUji } from './santri-uji';
 
-/** Admin mendaftarkan santri sintetis baru, lalu membuka ringkasannya. */
+/** Admin mendaftarkan santri sintetis baru, lalu membuka profilnya. */
 async function bukaSantriBaru(page: Page, urutNik: number): Promise<void> {
     await masukSebagaiAdmin(page);
-    await bukaRingkasan(page, await daftarkanSantri(page, nikUji(urutNik)));
+    await bukaProfil(page, await daftarkanSantri(page, nikUji(urutNik)));
 }
 
 /** Desa pertama dari kecamatan pertama di Kota Malang, di luar domisili pendaftaran. */

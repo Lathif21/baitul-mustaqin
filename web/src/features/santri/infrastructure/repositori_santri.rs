@@ -5,12 +5,13 @@ use laravel::time::civil::Date;
 use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::santri::domain::{
-    GagalSimpanSantri, HasilCari, KataKunciSantri, ProfilRingkas, RepositoriSantri, SantriBaru,
+    FilterDaftar, GagalSimpanSantri, HalamanDaftar, HasilCari, KataKunciSantri, ProfilSantri,
+    RepositoriSantri, SantriBaru,
 };
 use crate::waktu::{ke_date, ke_timestamp};
 
-use super::pencarian_santri;
 use super::repositori_domisili::{DomisiliDisisipkan, sisipkan};
+use super::{pencarian_santri, profil_santri};
 
 pub struct RepositoriSantriDatabase;
 
@@ -41,12 +42,22 @@ impl RepositoriSantri for RepositoriSantriDatabase {
             .map_err(GalatPenyimpanan::dari)
     }
 
-    async fn ringkasan(
+    async fn profil(
         &self,
         id: &str,
         cakupan: &CakupanWilayah,
-    ) -> Result<Option<ProfilRingkas>, GalatPenyimpanan> {
-        pencarian_santri::ringkasan(id, cakupan)
+    ) -> Result<Option<ProfilSantri>, GalatPenyimpanan> {
+        profil_santri::profil(id, cakupan)
+            .await
+            .map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn daftar(
+        &self,
+        filter: &FilterDaftar,
+        cakupan: &CakupanWilayah,
+    ) -> Result<HalamanDaftar, GalatPenyimpanan> {
+        profil_santri::daftar(filter, cakupan)
             .await
             .map_err(GalatPenyimpanan::dari)
     }

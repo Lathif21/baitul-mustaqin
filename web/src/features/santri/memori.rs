@@ -11,9 +11,10 @@ use crate::features::akun::domain::CakupanWilayah;
 use crate::features::nik::domain::StatusNik;
 
 use super::domain::{
-    BATAS_HASIL_CARI, GagalAmbilUrutan, GagalSimpanSantri, HasilCari, JenisKelamin,
-    KataKunciSantri, PenyimpanFoto, ProfilRingkas, RepositoriSantri, RepositoriUrutanNomor,
-    RingkasanSantri, SantriBaru, URUTAN_TERAKHIR,
+    BATAS_HASIL_CARI, BarisDaftar, DataDiriProfil, FilterDaftar, GagalAmbilUrutan,
+    GagalSimpanSantri, HalamanDaftar, HasilCari, JenisKelamin, KataKunciSantri, KedatanganProfil,
+    PenyimpanFoto, ProfilSantri, RepositoriSantri, RepositoriUrutanNomor, RingkasanSantri,
+    SantriBaru, UKURAN_HALAMAN_DAFTAR, URUTAN_TERAKHIR,
 };
 
 type Kunci = (Tanggal, String);
@@ -70,6 +71,7 @@ pub struct SantriTersimpan {
     pub nama: String,
     pub jenis_kelamin: JenisKelamin,
     pub tanggal_lahir: Tanggal,
+    pub sebelumnya: Option<u32>,
 }
 
 impl RepositoriSantriMemori {
@@ -119,22 +121,35 @@ impl RepositoriSantri for &RepositoriSantriMemori {
         })
     }
 
-    async fn ringkasan(
+    async fn profil(
         &self,
         id: &str,
         cakupan: &CakupanWilayah,
-    ) -> Result<Option<ProfilRingkas>, GalatPenyimpanan> {
+    ) -> Result<Option<ProfilSantri>, GalatPenyimpanan> {
         let semua = self.tersimpan.lock().unwrap();
         let santri = semua.iter().find(|s| s.id == id);
         let santri = santri.filter(|s| cakupan.is_mencakup(&s.kode_kabkota));
-        Ok(santri.map(|s| ProfilRingkas {
-            santri: s.ringkasan(),
-            tempat_lahir: None,
-            status_nik: StatusNik::ValidLokal,
-            is_ada_foto: true,
-            domisili: None,
-            riwayat_domisili: Vec::new(),
-        }))
+        Ok(santri.map(SantriTersimpan::profil))
+    }
+
+    async fn daftar(
+        &self,
+        filter: &FilterDaftar,
+        cakupan: &CakupanWilayah,
+    ) -> Result<HalamanDaftar, GalatPenyimpanan> {
+        let semua = self.tersimpan.lock().unwrap();
+        let cocok = semua.iter().filter(|s| {
+            cakupan.is_mencakup(&s.kode_kabkota)
+                && (!filter.is_belum_diisi_saja || s.sebelumnya.is_none())
+        });
+        let lewati = (filter.halaman.saturating_sub(1) * UKURAN_HALAMAN_DAFTAR) as usize;
+        let mut santri: Vec<_> = cocok.skip(lewati).map(SantriTersimpan::baris).collect();
+        let ada_berikutnya = santri.len() > UKURAN_HALAMAN_DAFTAR as usize;
+        santri.truncate(UKURAN_HALAMAN_DAFTAR as usize);
+        Ok(HalamanDaftar {
+            santri,
+            ada_berikutnya,
+        })
     }
 
     async fn path_foto(
@@ -163,6 +178,7 @@ impl SantriTersimpan {
             nama: santri.data.nama.clone(),
             jenis_kelamin: santri.jenis_kelamin,
             tanggal_lahir: santri.tanggal_lahir,
+            sebelumnya: santri.jumlah_kedatangan_sebelumnya,
         }
     }
 
@@ -177,6 +193,32 @@ impl SantriTersimpan {
                 let nama = nama.to_lowercase();
                 self.tanggal_lahir == *tanggal_lahir && self.nama.to_lowercase().contains(&nama)
             }
+        }
+    }
+
+    fn profil(&self) -> ProfilSantri {
+        ProfilSantri {
+            santri: self.ringkasan(),
+            tempat_lahir: None,
+            status_nik: StatusNik::ValidLokal,
+            is_ada_foto: true,
+            domisili: None,
+            riwayat_domisili: Vec::new(),
+            data_diri: DataDiriProfil {
+                nik: Some(self.nik.clone()),
+                ..DataDiriProfil::default()
+            },
+            kedatangan: KedatanganProfil {
+                sebelumnya: self.sebelumnya,
+                ..KedatanganProfil::default()
+            },
+        }
+    }
+
+    fn baris(&self) -> BarisDaftar {
+        BarisDaftar {
+            santri: self.ringkasan(),
+            sebelumnya: self.sebelumnya,
         }
     }
 

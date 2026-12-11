@@ -116,8 +116,8 @@ export async function cari(page: Page, kata: string, tanggalLahir = ''): Promise
     await hasil;
 }
 
-/** Mencari dengan nomor, lalu membuka ringkasan dari satu-satunya hasil. */
-export async function bukaRingkasan(page: Page, nomor: string): Promise<void> {
+/** Mencari dengan nomor, lalu membuka profil dari satu-satunya hasil. */
+export async function bukaProfil(page: Page, nomor: string): Promise<void> {
     await page.goto('/santri/cari');
     await cari(page, nomor);
     const tautan = page.getByRole('link', { name: 'Santri Sintetis E2E' });

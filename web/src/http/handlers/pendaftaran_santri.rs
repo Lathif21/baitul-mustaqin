@@ -1,6 +1,7 @@
 //! Rakitan use case pendaftaran santri dan terjemahan kode kesalahan isian santri ke pesan
 //! formulir, juga untuk pindah domisili dan koreksi alamat (SAN-04).
 
+use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 
 use crate::features::dpd::infrastructure::RepositoriDpdDatabase;
@@ -42,10 +43,19 @@ pub fn pesan_tersimpan(hasil: &HasilPendaftaran) -> String {
     format!("Santri tersimpan dengan nomor {}.", hasil.nomor.nilai())
 }
 
+/// Sesi flash berisi ID santri pemilik NIK yang terlihat oleh pengguna (NIK-02), agar formulir
+/// menaut ke profilnya. Hanya UUID, tanpa NIK (PRIV-01).
+pub const KUNCI_PEMILIK_NIK: &str = "pemilik_nik";
+
 /// Galat isian kembali ke formulir per isian; galat lain diteruskan apa adanya (500).
-pub fn galat_pendaftaran(galat: laravel::Error) -> laravel::Error {
+pub fn galat_pendaftaran(galat: laravel::Error, session: &Session) -> laravel::Error {
     match galat.downcast_ref::<GagalDaftarkanSantri>() {
-        Some(GagalDaftarkanSantri::Isian(bidang)) => isian_tidak_sah(bidang).into(),
+        Some(GagalDaftarkanSantri::Isian { galat, pemilik_nik }) => {
+            if let Some(pemilik) = pemilik_nik {
+                session.flash(KUNCI_PEMILIK_NIK, pemilik.clone());
+            }
+            isian_tidak_sah(galat).into()
+        }
         Some(GagalDaftarkanSantri::Nomor(_)) => {
             let mut isian = InvalidInput::new();
             isian.add(BidangSantri::Desa.nama_isian(), PESAN_NOMOR_HABIS);
@@ -107,7 +117,7 @@ fn pesan_foto_wilayah_nik(kode: &str) -> &'static str {
         "nik_tanggal_lahir_tidak_cocok" => "Tanggal lahir di NIK tidak sama dengan tanggal lahir.",
         "nik_jenis_kelamin_tidak_cocok" => "Jenis kelamin di NIK tidak sama dengan jenis kelamin.",
         "nik_sudah_dipakai_di_wilayah" => {
-            "NIK sudah dipakai santri lain di wilayah Anda. Cari santri itu dengan NIK-nya."
+            "NIK sudah dipakai santri lain di wilayah Anda. Buka profilnya lewat tautan di bawah."
         }
         "nik_sudah_dipakai" => "NIK sudah dipakai santri lain.",
         _ => "Isian tidak valid.",

@@ -15,7 +15,9 @@ use crate::features::wilayah::domain::{KodeWilayah, Wilayah};
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 use crate::features::wilayah::use_cases::{DaftarPilihan, PilihanWilayah, Terpilih};
 use crate::http::cakupan::cakupan_untuk;
-use crate::http::handlers::pendaftaran_santri::{daftarkan, galat_pendaftaran, pesan_tersimpan};
+use crate::http::handlers::pendaftaran_santri::{
+    KUNCI_PEMILIK_NIK, daftarkan, galat_pendaftaran, pesan_tersimpan,
+};
 use crate::http::konteks::konteks_oleh;
 use crate::waktu::ke_tanggal;
 
@@ -72,6 +74,7 @@ pub struct FormulirSantri {
 /// SAN-01: formulir santri baru. Pilihan domisili dimuat ulang per tingkat (partial reload).
 pub async fn create(
     pengguna: Authenticated<Pengguna>,
+    session: Session,
     Query(pilihan): Query<PilihanDomisili>,
 ) -> laravel::Result<Page> {
     let cakupan = cakupan_untuk(&pengguna).await?;
@@ -83,6 +86,7 @@ pub async fn create(
         props! {
             "wilayah" => props_wilayah(&daftar),
             "wilayahTetap" => cakupan.kode_kabkota().is_some(),
+            "pemilikNik" => session.get::<String>(KUNCI_PEMILIK_NIK),
         },
     ))
 }
@@ -91,6 +95,7 @@ pub async fn create(
 /// untuk santri berikutnya.
 pub async fn store(
     pengguna: Authenticated<Pengguna>,
+    session: Session,
     Valid(form): Valid<FormulirSantri>,
 ) -> laravel::Result<Redirect> {
     let data = data_santri(form).await?;
@@ -101,7 +106,7 @@ pub async fn store(
     };
     let daftarkan = daftarkan();
     let hasil = db::transaction(async |_| Ok(daftarkan.jalankan(&data, &pendaftar).await?)).await;
-    let hasil = hasil.map_err(galat_pendaftaran)?;
+    let hasil = hasil.map_err(|galat| galat_pendaftaran(galat, &session))?;
     Ok(Redirect::to("/santri/baru").with("status", pesan_tersimpan(&hasil)))
 }
 

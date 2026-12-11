@@ -40,7 +40,7 @@ function simpan(): void {
 <template>
     <Head title="Koreksi alamat" />
     <LayoutUtama>
-        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke ringkasan</Link>
+        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke profil</Link>
         <h1 class="text-2xl font-semibold">Koreksi alamat: {{ santri.nama }}</h1>
         <p class="text-sm text-gray-700">
             Untuk santri yang pindah rumah, pakai "Pindah domisili" agar alamat lama tersimpan di

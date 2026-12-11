@@ -1,5 +1,7 @@
 mod foto;
+mod kedatangan_sebelumnya;
 mod pencarian_santri;
+mod profil_santri;
 mod repositori_domisili;
 mod repositori_santri;
 
@@ -10,6 +12,7 @@ use crate::features::wilayah::domain::KodeWilayah;
 use crate::waktu::ke_date;
 
 pub use foto::PenyimpanFotoDisk;
+pub use kedatangan_sebelumnya::RepositoriKedatanganSebelumnyaDatabase;
 pub use repositori_domisili::RepositoriDomisiliDatabase;
 pub use repositori_santri::RepositoriSantriDatabase;
 

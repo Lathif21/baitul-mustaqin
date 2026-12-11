@@ -41,7 +41,7 @@ function simpan(): void {
 <template>
     <Head title="Pindah domisili" />
     <LayoutUtama>
-        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke ringkasan</Link>
+        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke profil</Link>
         <h1 class="text-2xl font-semibold">Pindah domisili: {{ santri.nama }}</h1>
         <form class="max-w-2xl space-y-4" novalidate @submit.prevent="simpan">
             <div>

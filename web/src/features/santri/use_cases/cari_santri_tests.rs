@@ -25,6 +25,7 @@ fn santri(id: &str, nama: &str, kabkota: &str) -> SantriTersimpan {
         nama: nama.to_owned(),
         jenis_kelamin: JenisKelamin::L,
         tanggal_lahir: lahir(),
+        sebelumnya: None,
     }
 }
 
@@ -69,12 +70,67 @@ mod san_03_cari_santri {
     }
 
     #[tokio::test]
-    async fn ringkasan_di_luar_cakupan_tidak_ada() {
+    async fn profil_di_luar_cakupan_tidak_ada() {
         let repositori = repositori();
-        let lihat = LihatRingkasanSantri::new(&repositori);
+        let lihat = LihatProfilSantri::new(&repositori);
         let dpd = CakupanWilayah::Kabkota(kode("3507"));
 
         assert!(lihat.jalankan("santri-0001", &dpd).await.unwrap().is_some());
         assert!(lihat.jalankan("santri-0002", &dpd).await.unwrap().is_none());
+    }
+}
+
+mod san_06_daftar_santri {
+    use super::*;
+
+    fn semua_halaman_pertama(is_belum_diisi_saja: bool) -> FilterDaftar {
+        FilterDaftar {
+            is_belum_diisi_saja,
+            halaman: 1,
+        }
+    }
+
+    async fn id_daftar(
+        repositori: &RepositoriSantriMemori,
+        filter: FilterDaftar,
+        cakupan: &CakupanWilayah,
+    ) -> Vec<String> {
+        let halaman = DaftarSantri::new(repositori)
+            .jalankan(&filter, cakupan)
+            .await
+            .unwrap();
+        halaman.santri.into_iter().map(|b| b.santri.id).collect()
+    }
+
+    #[tokio::test]
+    async fn dpd_hanya_melihat_santri_di_kabkotanya() {
+        let repositori = repositori();
+        let dpd = CakupanWilayah::Kabkota(kode("3507"));
+
+        let id = id_daftar(&repositori, semua_halaman_pertama(false), &dpd).await;
+
+        assert_eq!(id, ["santri-0001"]);
+    }
+
+    #[tokio::test]
+    async fn filter_belum_diisi_melewatkan_santri_yang_sudah_diisi() {
+        let repositori = repositori();
+        let mut sudah = santri("santri-0003", "Ahmad Sudah", "3507");
+        sudah.sebelumnya = Some(0);
+        repositori.tambahkan(sudah);
+
+        let semua = id_daftar(
+            &repositori,
+            semua_halaman_pertama(false),
+            &CakupanWilayah::Semua,
+        );
+        let belum = id_daftar(
+            &repositori,
+            semua_halaman_pertama(true),
+            &CakupanWilayah::Semua,
+        );
+
+        assert_eq!(semua.await.len(), 3);
+        assert_eq!(belum.await, ["santri-0001", "santri-0002"]);
     }
 }

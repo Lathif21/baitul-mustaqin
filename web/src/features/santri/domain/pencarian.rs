@@ -1,5 +1,5 @@
 use crate::bersama::{KodeKesalahan, Tanggal};
-use crate::features::nik::domain::{Nik, StatusNik};
+use crate::features::nik::domain::Nik;
 use crate::features::wilayah::domain::KodeWilayah;
 
 use super::{JenisKelamin, NomorSantri};
@@ -116,18 +116,6 @@ pub struct DomisiliTampil {
     pub rw: Option<String>,
 }
 
-/// Halaman ringkasan santri (SAN-03, D-61); profil lengkap menyusul di SAN-05.
-#[derive(Clone, PartialEq, Eq)]
-pub struct ProfilRingkas {
-    pub santri: RingkasanSantri,
-    pub tempat_lahir: Option<String>,
-    pub status_nik: StatusNik,
-    pub is_ada_foto: bool,
-    pub domisili: Option<DomisiliTampil>,
-    /// Domisili terbaru lebih dulu (SAN-04); profil di SAN-05 memakai yang sama.
-    pub riwayat_domisili: Vec<RiwayatDomisili>,
-}
-
 /// Satu domisili dalam riwayat beserta rentang berlakunya; `berlaku_sampai` kosong = terkini.
 #[derive(Clone, PartialEq, Eq)]
 pub struct RiwayatDomisili {
@@ -147,12 +135,7 @@ macro_rules! debug_tanpa_isi {
     )*};
 }
 
-debug_tanpa_isi!(
-    RingkasanSantri,
-    DomisiliTampil,
-    ProfilRingkas,
-    RiwayatDomisili
-);
+debug_tanpa_isi!(RingkasanSantri, DomisiliTampil, RiwayatDomisili);
 
 #[cfg(test)]
 #[path = "pencarian_tests.rs"]

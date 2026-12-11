@@ -117,7 +117,7 @@ impl Uji {
 
 fn kode_galat(hasil: Result<HasilPendaftaran, GagalDaftarkanSantri>) -> Vec<&'static str> {
     match hasil {
-        Err(GagalDaftarkanSantri::Isian(galat)) => galat.iter().map(|g| g.kode).collect(),
+        Err(GagalDaftarkanSantri::Isian { galat, .. }) => galat.iter().map(|g| g.kode).collect(),
         lain => panic!("bukan galat isian: {lain:?}"),
     }
 }
@@ -245,6 +245,28 @@ mod nik_02_nik_unik {
 
         assert_eq!(admin, ["nik_sudah_dipakai_di_wilayah"]);
         assert_eq!(dpd, ["nik_sudah_dipakai"]);
+    }
+
+    #[tokio::test]
+    async fn id_pemilik_hanya_untuk_pengguna_yang_berhak() {
+        let uji = Uji::baru(RepositoriSantriMemori::default()).await;
+        uji.pemilik.daftarkan("3507011203990001", pemilik("3573"));
+
+        let admin = pemilik_nik(uji.daftarkan(&data(), &CakupanWilayah::Semua).await);
+        let dpd = pemilik_nik(
+            uji.daftarkan(&data(), &CakupanWilayah::Kabkota(kode("3507")))
+                .await,
+        );
+
+        assert_eq!(admin.as_deref(), Some("santri-lama"));
+        assert_eq!(dpd, None);
+    }
+
+    fn pemilik_nik(hasil: Result<HasilPendaftaran, GagalDaftarkanSantri>) -> Option<String> {
+        match hasil {
+            Err(GagalDaftarkanSantri::Isian { pemilik_nik, .. }) => pemilik_nik,
+            lain => panic!("bukan galat isian: {lain:?}"),
+        }
     }
 }
 
