@@ -1,12 +1,19 @@
+use std::time::Duration;
+
 use laravel::db::{self, AnyRow};
 use laravel::inertia::AssertablePage;
 use laravel::testing::prelude::*;
 
+use app::bersama::Tanggal;
 use app::features::akun::infrastructure::Pengguna;
 use app::features::akun::use_cases::JenisAkun;
 use app::features::wilayah::domain::KodeWilayah;
+use app::waktu::{ke_date, sekarang};
 
 use crate::bantuan::{PASSWORD, buat_admin, buat_akun, siapkan_kabkota};
+
+/// Umur yang sama dengan baris `400 days` dari `sisipkan_log`.
+const EMPAT_RATUS_HARI: Duration = Duration::from_secs(400 * 24 * 60 * 60);
 
 /// Satu entri log sebagai teks agar mudah dibandingkan.
 #[derive(Debug, PartialEq, Eq)]
@@ -232,7 +239,8 @@ async fn log_04_admin_menyaring_log_per_rentang_tanggal_wib(
     let admin = buat_admin("admin").await?;
     sisipkan_log("400 days", "login_berhasil").await?;
 
-    let tahun_lalu = (laravel::now().date() - 400.days()).to_string();
+    // Filter membaca tanggal dalam WIB; tanggal UTC tertinggal sehari pukul 00.00-07.00 WIB.
+    let tahun_lalu = ke_date(&Tanggal::wib_pada(sekarang() - EMPAT_RATUS_HARI))?.to_string();
     let rentang = format!("dari={tahun_lalu}&sampai={tahun_lalu}");
     halaman_log(&app, &admin, &rentang)
         .await
