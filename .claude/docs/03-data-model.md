@@ -84,7 +84,7 @@ hash token di tabel ini.
 | tanggal_masuk_pertama | date null | |
 | dpd_pendaftar_id | uuid FK dpd null | DPD dari kode di nomor santri (kab/kota domisili), null bila belum ada (D-60) |
 | jumlah_kedatangan_sebelumnya | int null, ≥ 0 | Null = "belum diisi" |
-| perlu_cek_kedatangan | boolean | IMP-05 / OP-09 |
+| perlu_cek_kedatangan | boolean | IMP-05 / OP-09; dihapus saat Admin menyimpan jumlah kedatangan sebelumnya (D-63) |
 | persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02; CHECK keduanya terisi atau keduanya null |
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
 | deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |

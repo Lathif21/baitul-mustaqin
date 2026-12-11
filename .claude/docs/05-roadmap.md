@@ -1,6 +1,6 @@
 # 05 · Roadmap
 
-**Langkah saat ini: Langkah 2 · Data santri.**
+**Langkah saat ini: Langkah 3 · Impor data lama.**
 
 Kerjakan langkah secara berurutan; langkah berikutnya dimulai setelah semua tugas langkah sekarang
 dicentang dan `npm run verify` lolos. Setiap tugas menyebut requirement yang harus terpenuhi beserta
@@ -55,8 +55,9 @@ AC-nya.
       (AUTH-03, D-55, D-61).
 - [x] Pindah domisili dan koreksi alamat (SAN-04, D-62); riwayat domisili tampil di ringkasan santri
       sampai profil dibuat (SAN-05).
-- [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06), termasuk tautan
-      petunjuk NIK-02 ke profil santri pemilik NIK (D-60).
+- [x] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06, D-63), termasuk
+      tautan petunjuk NIK-02 ke profil santri pemilik NIK (D-60); kedatangan aktif dan riwayatnya di
+      profil diisi di Langkah 5.
 
 ## Langkah 3 · Impor data lama
 
@@ -80,7 +81,9 @@ AC-nya.
 
 - [ ] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
       urutan pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02,
-      TTP-01).
+      TTP-01). Status kedatangan pindah dari domain santri ke crate ini, dan profil santri mulai
+      menghitungnya dengan kedatangan di sistem serta menampilkan kedatangan aktif dan riwayatnya
+      (SAN-05, D-63).
 - [ ] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05).
 - [ ] Pendaftaran perangkat dan token sinkron (AUTH-05, OP-17).
 - [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk

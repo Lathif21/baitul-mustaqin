@@ -60,11 +60,12 @@ yang berlaku untuk keduanya.
   aplikasi pos pencarian bekerja offline dari salinan lokal.
 - **SAN-04** [web] Pindah domisili membuat riwayat baru dengan tanggal berlaku; koreksi alamat
   mengubah domisili aktif tanpa riwayat baru (D-62). AC: keduanya tercatat di log; riwayat tampil di
-  profil (sampai SAN-05: di ringkasan santri).
+  profil santri (D-63).
 - **SAN-05** [web] Profil santri menampilkan status kedatangan, kedatangan aktif (jika ada), riwayat
-  kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi".
+  kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi" (D-63; kedatangan
+  aktif dan riwayatnya terisi mulai Langkah 5).
 - **SAN-06** [web] Jumlah kedatangan sebelumnya bisa diisi atau dikoreksi Admin kapan saja. AC:
-  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi".
+  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi" (D-63).
 - **SAN-07** [web] Daftar calon duplikat (nama + tanggal lahir sama, atau NIK sama) untuk diputuskan
   Admin (OP-10).
 
