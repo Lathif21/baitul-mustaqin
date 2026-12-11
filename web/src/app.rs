@@ -23,6 +23,9 @@ pub fn configure() -> ApplicationBuilder {
             routing.web(routes::web::routes).health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Proxy HTTPS di mesin yang sama (Tailscale Serve di staging, reverse proxy di VPS)
+            // mengirim X-Forwarded-Proto; tanpa ini URL dan redirect memakai http://.
+            middleware.trust_proxies(["127.0.0.1", "::1"]);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));
             });

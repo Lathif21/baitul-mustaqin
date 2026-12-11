@@ -159,3 +159,31 @@ async fn auth_02_database_menolak_akun_dpd_tanpa_dpd(_app: Application) -> larav
     assert!(hasil.is_err_and(|galat| db::is_check_violation(&galat)));
     Ok(())
 }
+
+async fn lokasi_alihkan_tamu(app: &Application, ip: [u8; 4]) -> String {
+    let respons = app
+        .get("/")
+        .with_ip(ip)
+        .header("x-forwarded-proto", "https")
+        .await;
+    respons.assert_redirect();
+    respons.header("location").unwrap_or_default().to_owned()
+}
+
+#[laravel::test]
+async fn auth_01_proxy_lokal_menjaga_https_saat_mengalihkan_ke_masuk(
+    app: Application,
+) -> laravel::Result<()> {
+    let lokasi = lokasi_alihkan_tamu(&app, [127, 0, 0, 1]).await;
+
+    assert!(lokasi.starts_with("https://"), "lokasi: {lokasi}");
+    Ok(())
+}
+
+#[laravel::test]
+async fn auth_01_header_proxy_dari_luar_diabaikan(app: Application) -> laravel::Result<()> {
+    let lokasi = lokasi_alihkan_tamu(&app, [203, 0, 113, 7]).await;
+
+    assert!(lokasi.starts_with("http://"), "lokasi: {lokasi}");
+    Ok(())
+}
