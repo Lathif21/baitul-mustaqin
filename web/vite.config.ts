@@ -23,7 +23,7 @@ export default defineConfig({
         watch: { ignored: ['**/storage/**', '**/target/**', '**/src/**'] },
     },
     lint: {
-        ignorePatterns: ['public/**', 'storage/**', 'target/**'],
+        ignorePatterns: ['node_modules/**', 'public/**', 'storage/**', 'target/**'],
         rules: aturanLint,
         options: { denyWarnings: true, typeAware: true },
     },
