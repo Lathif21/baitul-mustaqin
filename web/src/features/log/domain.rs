@@ -6,72 +6,53 @@ use crate::bersama::GalatPenyimpanan;
 /// Entri log dihapus setelah berumur lebih dari 6 bulan kalender (LOG-03).
 pub const UMUR_LOG_BULAN: u32 = 6;
 
-/// Aksi yang dicatat (LOG-01). Kodenya stabil: disimpan di database dan menjadi kunci label di
-/// Vue. Aksi fitur lain ditambahkan oleh tugasnya masing-masing.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Aksi {
-    LoginBerhasil,
-    LoginGagal,
-    AkunDibuat,
-    AkunDinonaktifkan,
-    AkunDiaktifkan,
-    PasswordDireset,
-    SantriDibuat,
-    DomisiliDipindah,
-    AlamatDikoreksi,
-    KedatanganSebelumnyaDiubah,
-    ImporDimulai,
-    ImporDisimpan,
-    SantriDigabung,
-    CalonDuplikatDitolak,
-    IzinDiterbitkan,
-    IzinDibatalkan,
-    NikDilengkapi,
+/// Membentuk `Aksi`, `Aksi::SEMUA`, dan `Aksi::kode` dari satu daftar, agar setiap aksi baru
+/// cukup satu baris dan pencocokan kodenya tetap lengkap.
+macro_rules! daftar_aksi {
+    ($($varian:ident => $kode:literal,)+) => {
+        /// Aksi yang dicatat (LOG-01). Kodenya stabil: disimpan di database dan menjadi kunci
+        /// label di Vue. Aksi fitur lain ditambahkan oleh tugasnya masing-masing.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Aksi {
+            $($varian,)+
+        }
+
+        impl Aksi {
+            pub const SEMUA: [Self; [$($kode),+].len()] = [$(Self::$varian),+];
+
+            pub fn kode(self) -> &'static str {
+                match self {
+                    $(Self::$varian => $kode,)+
+                }
+            }
+        }
+    };
+}
+
+daftar_aksi! {
+    LoginBerhasil => "login_berhasil",
+    LoginGagal => "login_gagal",
+    AkunDibuat => "akun_dibuat",
+    AkunDinonaktifkan => "akun_dinonaktifkan",
+    AkunDiaktifkan => "akun_diaktifkan",
+    PasswordDireset => "password_direset",
+    SantriDibuat => "santri_dibuat",
+    DomisiliDipindah => "domisili_dipindah",
+    AlamatDikoreksi => "alamat_dikoreksi",
+    KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
+    ImporDimulai => "impor_dimulai",
+    ImporDisimpan => "impor_disimpan",
+    SantriDigabung => "santri_digabung",
+    CalonDuplikatDitolak => "calon_duplikat_ditolak",
+    IzinDiterbitkan => "izin_diterbitkan",
+    IzinDibatalkan => "izin_dibatalkan",
+    NikDilengkapi => "nik_dilengkapi",
+    PerangkatDidaftarkan => "perangkat_didaftarkan",
+    TokenPerangkatDicabut => "token_perangkat_dicabut",
+    TokenPerangkatDibuat => "token_perangkat_dibuat",
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 17] = [
-        Self::LoginBerhasil,
-        Self::LoginGagal,
-        Self::AkunDibuat,
-        Self::AkunDinonaktifkan,
-        Self::AkunDiaktifkan,
-        Self::PasswordDireset,
-        Self::SantriDibuat,
-        Self::DomisiliDipindah,
-        Self::AlamatDikoreksi,
-        Self::KedatanganSebelumnyaDiubah,
-        Self::ImporDimulai,
-        Self::ImporDisimpan,
-        Self::SantriDigabung,
-        Self::CalonDuplikatDitolak,
-        Self::IzinDiterbitkan,
-        Self::IzinDibatalkan,
-        Self::NikDilengkapi,
-    ];
-
-    pub fn kode(self) -> &'static str {
-        match self {
-            Self::LoginBerhasil => "login_berhasil",
-            Self::LoginGagal => "login_gagal",
-            Self::AkunDibuat => "akun_dibuat",
-            Self::AkunDinonaktifkan => "akun_dinonaktifkan",
-            Self::AkunDiaktifkan => "akun_diaktifkan",
-            Self::PasswordDireset => "password_direset",
-            Self::SantriDibuat => "santri_dibuat",
-            Self::DomisiliDipindah => "domisili_dipindah",
-            Self::AlamatDikoreksi => "alamat_dikoreksi",
-            Self::KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
-            Self::ImporDimulai => "impor_dimulai",
-            Self::ImporDisimpan => "impor_disimpan",
-            Self::SantriDigabung => "santri_digabung",
-            Self::CalonDuplikatDitolak => "calon_duplikat_ditolak",
-            Self::IzinDiterbitkan => "izin_diterbitkan",
-            Self::IzinDibatalkan => "izin_dibatalkan",
-            Self::NikDilengkapi => "nik_dilengkapi",
-        }
-    }
-
     pub fn dari_kode(kode: &str) -> Option<Self> {
         Self::SEMUA.into_iter().find(|aksi| aksi.kode() == kode)
     }
@@ -160,6 +141,13 @@ impl Entitas {
     pub fn calon_duplikat(id: &str) -> Self {
         Self {
             jenis: "calon_duplikat",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn perangkat(id: &str) -> Self {
+        Self {
+            jenis: "perangkat",
             id: id.to_owned(),
         }
     }

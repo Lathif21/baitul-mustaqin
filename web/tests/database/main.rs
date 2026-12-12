@@ -16,6 +16,7 @@ mod log;
 mod nik;
 mod pencocokan_kabkota;
 mod pendaftaran_santri;
+mod perangkat;
 mod profil_santri;
 mod santri;
 mod simpan_impor;

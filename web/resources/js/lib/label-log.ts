@@ -18,6 +18,9 @@ const LABEL_AKSI: Record<string, string> = {
     izin_dibatalkan: 'Izin dibatalkan',
     calon_duplikat_ditolak: 'Calon duplikat dinyatakan bukan duplikat',
     nik_dilengkapi: 'NIK santri dilengkapi',
+    perangkat_didaftarkan: 'Perangkat pos didaftarkan',
+    token_perangkat_dicabut: 'Token perangkat pos dicabut',
+    token_perangkat_dibuat: 'Token perangkat pos dibuat ulang',
 };
 
 export function labelAksi(kode: string): string {

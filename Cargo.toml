@@ -18,6 +18,8 @@ laravel-rust = { version = "=0.2.0", default-features = false, features = [
 calamine = { version = "0.40", default-features = false }
 # Tanggal dan waktu aturan bersama (D-75): WIB dengan offset tetap, tanpa basis data zona.
 jiff = { version = "1.1", default-features = false, features = ["std"] }
+# SHA-256 token perangkat pos (AUTH-05, D-76).
+sha2 = "0.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

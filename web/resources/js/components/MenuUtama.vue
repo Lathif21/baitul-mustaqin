@@ -8,6 +8,7 @@ import {
     KeyRound,
     ListChecks,
     Search,
+    Smartphone,
     UserPlus,
     Users,
     type LucideIcon,
@@ -37,6 +38,7 @@ const menuAdmin: ItemMenu[] = [
     { label: 'Kelola akun', href: '/akun', ikon: KeyRound },
     { label: 'Log aktivitas', href: '/log', ikon: ListChecks },
     { label: 'Impor data lama', href: '/impor', ikon: FileUp },
+    { label: 'Perangkat pos', href: '/perangkat', ikon: Smartphone },
 ];
 
 const hrefAktif = computed(() => {

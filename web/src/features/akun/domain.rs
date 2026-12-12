@@ -5,12 +5,16 @@ use crate::bersama::GalatPenyimpanan;
 
 mod cakupan;
 mod pengguna;
+mod perangkat;
 mod username;
 
 pub use cakupan::CakupanWilayah;
 pub use pengguna::{
     AkunBaru, GagalSimpanPengguna, GagalUbahAkun, PANJANG_MIN_PASSWORD, PasswordBaru,
     PasswordTerlaluPendek, RepositoriPengguna, RingkasanAkun, Role,
+};
+pub use perangkat::{
+    HashToken, PembuatToken, PerangkatPos, RepositoriPerangkat, RingkasanPerangkat, TokenPerangkat,
 };
 pub use username::{Username, UsernameTidakValid};
 

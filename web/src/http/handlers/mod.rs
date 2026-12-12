@@ -1,5 +1,6 @@
 pub mod akun;
 pub mod akun_baru;
+pub mod api_perangkat;
 pub mod beranda;
 pub mod calon_duplikat;
 pub mod cari_santri;
@@ -16,9 +17,11 @@ pub mod lengkapi_nik;
 pub mod log;
 pub mod pencocokan_kabkota;
 pub mod pendaftaran_santri;
+pub mod perangkat;
 pub mod pindah_domisili;
 pub mod profil_santri;
 pub mod putuskan_duplikat;
 pub mod reset_password;
 pub mod santri_baru;
 pub mod simpan_impor;
+pub mod token_perangkat;

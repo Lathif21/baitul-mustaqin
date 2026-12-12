@@ -4,8 +4,8 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri, foto_santri,
     impor, izin, kedatangan_sebelumnya, kelola_akun, koreksi_alamat, lengkapi_nik, log,
-    pencocokan_kabkota, pindah_domisili, profil_santri, putuskan_duplikat, reset_password,
-    santri_baru, simpan_impor,
+    pencocokan_kabkota, perangkat, pindah_domisili, profil_santri, putuskan_duplikat,
+    reset_password, santri_baru, simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -56,7 +56,7 @@ fn rute_izin(route: &mut Router) {
 }
 
 /// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, impor data lama, dan keputusan santri
-/// pusat sekarang; kamar, loker, kartu, laporan pusat, dan perangkat masuk ke sini. Rute santri
+/// pusat sekarang; perangkat pos; kamar, loker, kartu, dan laporan pusat masuk ke sini. Rute santri
 /// lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah (D-55).
 fn rute_pusat(route: &mut Router) {
     route.get("/akun", kelola_akun::index);
@@ -68,6 +68,7 @@ fn rute_pusat(route: &mut Router) {
     route.post("/akun/{akun}/aktifkan", kelola_akun::aktifkan);
     route.get("/log", log::index);
     rute_impor(route);
+    rute_perangkat(route);
     rute_santri_pusat(route);
 }
 
@@ -80,6 +81,19 @@ fn rute_impor(route: &mut Router) {
     route.post("/impor/kabkota/{pencocokan}", pencocokan_kabkota::update);
     route.get("/impor/{batch}", impor::show);
     route.post("/impor/{batch}/simpan", simpan_impor::store);
+}
+
+/// Perangkat pos dan token sinkronnya (AUTH-05, D-76).
+fn rute_perangkat(route: &mut Router) {
+    route.get("/perangkat", perangkat::index);
+    route.get("/perangkat/baru", perangkat::create);
+    route.post("/perangkat", perangkat::store);
+    route.get("/perangkat/{perangkat}", perangkat::show);
+    route.post("/perangkat/{perangkat}/cabut-token", token_perangkat::cabut);
+    route.post(
+        "/perangkat/{perangkat}/token-baru",
+        token_perangkat::buat_baru,
+    );
 }
 
 /// Kedatangan sebelumnya (SAN-06) dan keputusan calon duplikat (SAN-07), khusus Admin.

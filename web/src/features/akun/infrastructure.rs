@@ -12,8 +12,10 @@ use crate::bersama::GalatPenyimpanan;
 use super::domain::{AkunMasuk, PemeriksaKredensial, RepositoriKunci, Role, StatusKunci, Username};
 
 mod repositori_pengguna;
+mod repositori_perangkat;
 
 pub use repositori_pengguna::RepositoriPenggunaDatabase;
+pub use repositori_perangkat::{PembuatTokenAcak, RepositoriPerangkatDatabase};
 
 /// Akun web dan pos. Hash password dan remember token tidak pernah ikut ke halaman.
 #[model(table = "pengguna")]
