@@ -59,9 +59,21 @@ async function simpanKeDataSantri(page: Page, halamanBatch: string): Promise<voi
     await expect(statusBatch).toHaveText('Perlu ditinjau', { timeout: BATAS_BACA_MS });
 }
 
+/** File yang sama diunggah dan disimpan lagi: santri lama diperbarui, bukan ditambah (IMP-07). */
+async function imporUlang(page: Page): Promise<void> {
+    await page.goto('/');
+    await unggahLembar(page);
+    const status = page.getByRole('status');
+    await expect(status).toHaveText('Selesai membaca 11 baris', { timeout: BATAS_BACA_MS });
+    await simpanKeDataSantri(page, page.url());
+
+    await expect(page.getByText('Santri baru').locator('+ dd')).toHaveText('0');
+    await expect(page.getByText('Santri diperbarui').locator('+ dd')).toHaveText('6');
+}
+
 // Satu alur: keputusan kab/kota berlaku untuk semua batch, jadi tes paralel lain tidak boleh
 // memutuskan KAB MALNG lebih dulu.
-test.describe('IMP-03 s.d. IMP-06 pencocokan kab/kota lalu simpan ke data santri', () => {
+test.describe('IMP-03 s.d. IMP-07 pencocokan kab/kota lalu simpan ke data santri', () => {
     test('Admin memilih saran terdekat lalu menyimpan batch', async ({ page }) => {
         await masukSebagaiAdmin(page);
         await unggahLembar(page);
@@ -75,5 +87,8 @@ test.describe('IMP-03 s.d. IMP-06 pencocokan kab/kota lalu simpan ke data santri
         // Data wilayah e2e lengkap: NIK Ahmad dan Budi lolos, empat santri lain perlu dicek.
         await expect(page.getByText('Santri baru').locator('+ dd')).toHaveText('2');
         await expect(page.getByText('Santri perlu dicek').locator('+ dd')).toHaveText('4');
+        await expect(page.getByRole('link', { name: 'Lihat profil' })).toHaveCount(4);
+
+        await imporUlang(page);
     });
 });

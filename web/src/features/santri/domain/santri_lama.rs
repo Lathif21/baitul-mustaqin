@@ -53,3 +53,45 @@ impl std::fmt::Debug for IdentitasLama {
         f.write_str("IdentitasLama(..)")
     }
 }
+
+/// "Baris yang sama" pada impor ulang (IMP-07, D-71): nomor lama + nama + tanggal lahir, dengan
+/// penulisan dirapikan. Tanggal lahir yang tidak lengkap dicocokkan sebagai kosong.
+#[derive(Clone, PartialEq, Eq)]
+pub struct KunciSantriLama {
+    pub nomor_lama: Option<String>,
+    /// Huruf kecil, spasi ganda menjadi satu.
+    pub nama: String,
+    pub tanggal_lahir: Option<Tanggal>,
+}
+
+impl KunciSantriLama {
+    pub fn dari(nomor_lama: Option<&str>, nama: &str, tanggal_lahir: Option<Tanggal>) -> Self {
+        let nomor_lama = nomor_lama.map(str::trim).filter(|nomor| !nomor.is_empty());
+        let nama: Vec<_> = nama.split_whitespace().collect();
+        Self {
+            nomor_lama: nomor_lama.map(str::to_owned),
+            nama: nama.join(" ").to_lowercase(),
+            tanggal_lahir,
+        }
+    }
+}
+
+impl std::fmt::Debug for KunciSantriLama {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("KunciSantriLama(..)")
+    }
+}
+
+/// Santri hasil impor sebelumnya yang cocok dengan baris impor ulang.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SantriLamaAda {
+    pub id: String,
+    /// Kab/kota domisili terkini, untuk nomor santri yang baru bisa dibuat.
+    pub kode_kabkota: KodeWilayah,
+    pub is_bernomor: bool,
+    pub is_ber_nik: bool,
+}
+
+#[cfg(test)]
+#[path = "santri_lama_tests.rs"]
+mod tests;

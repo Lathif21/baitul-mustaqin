@@ -10,6 +10,7 @@ import { type BatchImpor, labelStatusBatch, pesanAlasanImpor } from '../../lib/i
 const props = defineProps<{
     batch: BatchImpor;
     barisGagal: { nomorBaris: number; alasan: string }[];
+    barisPerluCek: { nomorBaris: number; alasan: string[]; santriId: string }[];
 }>();
 
 const sedangBerjalan = computed(() => props.batch.sedangDibaca || props.batch.sedangDisimpan);
@@ -50,19 +51,24 @@ const kemajuan = computed(() => {
             <dd>{{ batch.terbaca }}</dd>
             <dt class="teks-redup">Baris gagal dibaca</dt>
             <dd>{{ batch.gagal }}</dd>
-            <dt class="teks-redup">Tanggal lahir perlu dilengkapi</dt>
-            <dd>{{ batch.tanggalLahirPerluDilengkapi }}</dd>
             <dt class="teks-redup">Santri baru</dt>
             <dd>{{ batch.baru }}</dd>
+            <dt class="teks-redup">Santri diperbarui</dt>
+            <dd>{{ batch.diperbarui }}</dd>
             <dt class="teks-redup">Santri perlu dicek</dt>
             <dd>{{ batch.perluCek }}</dd>
-            <dt class="teks-redup">Kab/kota belum cocok</dt>
-            <dd>
-                {{ batch.kabkotaBelumCocok }}
-                <Link v-if="batch.kabkotaBelumCocok > 0" href="/impor/kabkota" class="tautan">
-                    Cocokkan kab/kota
-                </Link>
-            </dd>
+            <!-- Dihitung dari data mentah, yang dihapus saat batch selesai disimpan (PRIV-05). -->
+            <template v-if="batch.status === 'diproses'">
+                <dt class="teks-redup">Tanggal lahir perlu dilengkapi</dt>
+                <dd>{{ batch.tanggalLahirPerluDilengkapi }}</dd>
+                <dt class="teks-redup">Kab/kota belum cocok</dt>
+                <dd>
+                    {{ batch.kabkotaBelumCocok }}
+                    <Link v-if="batch.kabkotaBelumCocok > 0" href="/impor/kabkota" class="tautan">
+                        Cocokkan kab/kota
+                    </Link>
+                </dd>
+            </template>
         </dl>
         <p v-if="kemajuan" role="status">{{ kemajuan }}</p>
         <p v-if="batch.sedangDisimpan" role="status">
@@ -84,6 +90,31 @@ const kemajuan = computed(() => {
         <p v-if="batch.alasanGagal" class="font-medium text-bahaya" role="alert">
             {{ pesanAlasanImpor(batch.alasanGagal) }}
         </p>
+        <section v-if="barisPerluCek.length > 0" class="space-y-2">
+            <h2 class="judul-bagian">Santri yang perlu dicek</h2>
+            <div class="bingkai-tabel">
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th>Baris</th>
+                            <th>Alasan</th>
+                            <th>Santri</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="satu in barisPerluCek" :key="satu.nomorBaris" class="border-b">
+                            <td>{{ satu.nomorBaris }}</td>
+                            <td>{{ satu.alasan.map(pesanAlasanImpor).join(' ') }}</td>
+                            <td>
+                                <Link :href="`/santri/${satu.santriId}`" class="tautan">
+                                    Lihat profil
+                                </Link>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
         <section v-if="barisGagal.length > 0" class="space-y-2">
             <h2 class="judul-bagian">Baris yang gagal dibaca</h2>
             <div class="bingkai-tabel">

@@ -6,7 +6,9 @@ use laravel::db::{self, AnyRow};
 use laravel::time::Timestamp;
 
 use crate::bersama::GalatPenyimpanan;
-use crate::features::impor::domain::{BarisGagal, HitunganBaris, LaporanImpor, RingkasanBatch};
+use crate::features::impor::domain::{
+    BarisGagal, BarisPerluCek, HitunganBaris, LaporanImpor, RingkasanBatch,
+};
 use crate::waktu::ke_waktu_sistem;
 
 use super::repositori_impor::{RepositoriImporDatabase, baca_status};
@@ -30,6 +32,16 @@ impl LaporanImpor for RepositoriImporDatabase {
 
     async fn baris_gagal(&self, id: &str, batas: u32) -> Result<Vec<BarisGagal>, GalatPenyimpanan> {
         baris_gagal(id, batas).await.map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn baris_perlu_cek(
+        &self,
+        id: &str,
+        batas: u32,
+    ) -> Result<Vec<BarisPerluCek>, GalatPenyimpanan> {
+        baris_perlu_cek(id, batas)
+            .await
+            .map_err(GalatPenyimpanan::dari)
     }
 }
 
@@ -65,14 +77,14 @@ async fn pilih_hitungan(id_batch: &str) -> laravel::Result<Vec<AnyRow>> {
                 count(*) FILTER (WHERE r.status = 'terbaca') AS terbaca,
                 count(*) FILTER (WHERE r.status = 'baru') AS baru,
                 count(*) FILTER (WHERE r.status = 'perlu_cek') AS perlu_cek,
+                count(*) FILTER (WHERE r.status = 'diperbarui') AS diperbarui,
                 count(*) FILTER (WHERE r.status = 'gagal') AS gagal,
                 count(*) FILTER (
                     WHERE (r.data_mentah->'normal'->>'tanggal_lahir_perlu_dilengkapi')::boolean
                 ) AS perlu_dilengkapi,
                 count(*) FILTER (WHERE p.id IS NOT NULL AND p.kode_kabkota IS NULL) AS belum_cocok
          FROM impor_baris r
-         LEFT JOIN pencocokan_kabkota p
-             ON p.teks_asli = r.data_mentah->'normal'->>'kabkota_kunci'
+         LEFT JOIN pencocokan_kabkota p ON p.teks_asli = r.data_mentah->'normal'->>'kabkota_kunci'
          WHERE r.batch_id::text IN (SELECT jsonb_array_elements_text({id_batch}::jsonb))
          GROUP BY r.batch_id"
     )
@@ -98,6 +110,7 @@ fn baca_hitungan(baris: &AnyRow) -> laravel::Result<(String, HitunganBaris)> {
         terbaca: angka("terbaca")?,
         baru: angka("baru")?,
         perlu_cek: angka("perlu_cek")?,
+        diperbarui: angka("diperbarui")?,
         gagal: angka("gagal")?,
         tanggal_lahir_perlu_dilengkapi: angka("perlu_dilengkapi")?,
         kabkota_belum_cocok: angka("belum_cocok")?,
@@ -145,4 +158,30 @@ async fn baris_gagal(id: &str, batas: u32) -> laravel::Result<Vec<BarisGagal>> {
             })
         })
         .collect()
+}
+
+async fn baris_perlu_cek(id: &str, batas: u32) -> laravel::Result<Vec<BarisPerluCek>> {
+    let batas = i64::from(batas);
+    let baris = db::query!(
+        "SELECT nomor_baris, pesan, santri_id::text AS santri_id FROM impor_baris
+         WHERE batch_id = {id}::uuid AND status = 'perlu_cek'
+         ORDER BY nomor_baris LIMIT {batas}"
+    )
+    .select()
+    .await?;
+    baris.iter().map(baca_perlu_cek).collect()
+}
+
+fn baca_perlu_cek(baris: &AnyRow) -> laravel::Result<BarisPerluCek> {
+    let nomor: i32 = baris.try_get("nomor_baris")?;
+    let pesan: Option<String> = baris.try_get("pesan")?;
+    Ok(BarisPerluCek {
+        nomor_baris: u32::try_from(nomor)?,
+        alasan: pesan
+            .iter()
+            .flat_map(|pesan| pesan.split(','))
+            .map(str::to_owned)
+            .collect(),
+        santri_id: baris.try_get("santri_id")?,
+    })
 }

@@ -109,11 +109,21 @@ pub struct HitunganBaris {
     pub baru: u32,
     /// Sudah dibuatkan santri dengan alasan perlu cek (D-70).
     pub perlu_cek: u32,
+    /// Sama dengan santri dari impor sebelumnya; isian kosongnya dilengkapi (IMP-07).
+    pub diperbarui: u32,
     pub gagal: u32,
     /// Baris terbaca yang tanggal lahirnya kosong, hanya tahun, atau tidak terbaca (IMP-02).
     pub tanggal_lahir_perlu_dilengkapi: u32,
     /// Baris yang teks kab/kotanya masih di antrean pencocokan manual (IMP-03).
     pub kabkota_belum_cocok: u32,
+}
+
+/// Baris yang dibuatkan santri tetapi perlu dicek Admin (D-70); alasan berupa kode.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BarisPerluCek {
+    pub nomor_baris: u32,
+    pub alasan: Vec<String>,
+    pub santri_id: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

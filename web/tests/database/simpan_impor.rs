@@ -27,7 +27,7 @@ async fn siapkan_wilayah() -> laravel::Result<()> {
     Ok(())
 }
 
-async fn simpan(app: &Application, oleh: &Pengguna, batch: &str) -> TestResponse {
+pub async fn simpan(app: &Application, oleh: &Pengguna, batch: &str) -> TestResponse {
     app.post(format!("/impor/{batch}/simpan"))
         .from(&format!("/impor/{batch}"))
         .acting_as(oleh)
@@ -36,7 +36,7 @@ async fn simpan(app: &Application, oleh: &Pengguna, batch: &str) -> TestResponse
 }
 
 /// Lembar terbaca dan KAB MALNG sudah diputuskan Admin, jadi antrean kab/kota kosong.
-async fn admin_siap_menyimpan(app: &Application) -> laravel::Result<(Pengguna, String)> {
+pub async fn admin_siap_menyimpan(app: &Application) -> laravel::Result<(Pengguna, String)> {
     siapkan_wilayah().await?;
     let admin = admin_mengunggah_lembar(app).await?;
     let id = id_untuk("KAB MALNG").await?;
@@ -73,7 +73,7 @@ async fn pesan_baris(nomor_baris: i32) -> laravel::Result<(String, Option<String
     Ok((baris.try_get("status")?, baris.try_get("pesan")?))
 }
 
-async fn jumlah_santri() -> laravel::Result<Option<i64>> {
+pub async fn jumlah_santri() -> laravel::Result<Option<i64>> {
     db::query!("SELECT count(*) FROM santri").scalar().await
 }
 

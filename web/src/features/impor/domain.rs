@@ -16,8 +16,8 @@ use crate::bersama::GalatPenyimpanan;
 
 pub use baris_lama::{AlasanGagal, BarisLama, IsianEkor, Sel, baca_baris};
 pub use batch::{
-    BarisGagal, BarisTerbaca, BatchBaru, BatchImpor, HasilBaris, HitunganBaris, LembarTidakTerbaca,
-    RingkasanBatch, StatusBatch,
+    BarisGagal, BarisPerluCek, BarisTerbaca, BatchBaru, BatchImpor, HasilBaris, HitunganBaris,
+    LembarTidakTerbaca, RingkasanBatch, StatusBatch,
 };
 pub use kabkota::{cocokkan_pasti, kunci_kabkota, saran_terdekat};
 pub use normalisasi::{
@@ -30,7 +30,7 @@ pub use santri_lama::{
     AlasanPerluCek, BarisSiap, KedatanganLama, alasan_perlu_cek, calon_nik, kedatangan_lama,
     urutkan_untuk_nomor,
 };
-pub use susun_santri::{BarisDisimpan, HasilSimpan, TandaLama, susun_santri};
+pub use susun_santri::{BarisDisimpan, HasilSimpan, TandaLama, kunci_baris, susun_santri};
 
 /// Pembaca lembar kerja pertama file `.xls` atau `.xlsx`, baris demi baris.
 pub trait PembacaLembar {
@@ -140,4 +140,11 @@ pub trait LaporanImpor {
         id: &str,
         batas: u32,
     ) -> impl Future<Output = Result<Vec<BarisGagal>, GalatPenyimpanan>> + Send;
+
+    /// Baris perlu cek urut nomor baris, paling banyak `batas` (IMP-07).
+    fn baris_perlu_cek(
+        &self,
+        id: &str,
+        batas: u32,
+    ) -> impl Future<Output = Result<Vec<BarisPerluCek>, GalatPenyimpanan>> + Send;
 }

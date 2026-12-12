@@ -5,11 +5,11 @@ use crate::bersama::{GalatPenyimpanan, KodeKesalahan, Tanggal};
 use crate::features::dpd::domain::RepositoriDpd;
 use crate::features::impor::domain::{
     AlasanGagal, BarisDisimpan, BarisNormal, BarisSiap, HasilSimpan, RepositoriSimpanImpor,
-    TandaLama, alasan_perlu_cek, calon_nik, kedatangan_lama, susun_santri,
+    TandaLama, alasan_perlu_cek, calon_nik, kedatangan_lama, kunci_baris, susun_santri,
 };
 use crate::features::nik::domain::Nik;
 use crate::features::santri::domain::{
-    GagalSimpanSantri, GagalSusunNomor, RepositoriSantriLama, RepositoriUrutanNomor,
+    GagalSimpanSantri, GagalSusunNomor, NomorSantri, RepositoriSantriLama, RepositoriUrutanNomor,
 };
 use crate::features::santri::use_cases::{BuatNomorSantri, GagalBuatNomor};
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
@@ -106,26 +106,41 @@ where
         Ok(self.port.impor.catat_baris(&disimpan).await?)
     }
 
+    /// Baris yang sama dengan santri dari impor sebelumnya melengkapi santri itu (IMP-07).
     async fn simpan(&self, baris: &BarisBerkabkota<'_>) -> Result<HasilSimpan, GagalSimpanImpor> {
-        let tanda = self.tandai(baris).await?;
+        let kunci = kunci_baris(baris.normal);
+        if let Some(ada) = self.port.santri.cari_sama(&kunci).await? {
+            return self.perbarui(baris, &ada).await;
+        }
+        let tanda = TandaLama {
+            nomor: self.nomor_untuk(baris).await?,
+            ..self.tandai(baris).await?
+        };
         let (santri_id, tanda) = self.simpan_santri(baris.normal, tanda).await?;
         let is_bernomor = tanda.nomor.is_some();
         let alasan = alasan_perlu_cek(is_bernomor, tanda.kedatangan, tanda.nik.is_some());
         Ok(HasilSimpan::tersimpan(santri_id, alasan))
     }
 
-    /// Nomor dari tanggal masuk dan kab/kota (IMP-04); DPD pendaftar dari kab/kota (D-60).
+    /// Nomor dari tanggal masuk dan kab/kota (IMP-04); kosong tanpa tanggal masuk.
+    async fn nomor_untuk(
+        &self,
+        baris: &BarisBerkabkota<'_>,
+    ) -> Result<Option<NomorSantri>, GagalSimpanImpor> {
+        let Some(masuk) = baris.normal.lama.tanggal_masuk else {
+            return Ok(None);
+        };
+        Ok(Some(self.port.nomor.jalankan(&masuk, baris.kabkota).await?))
+    }
+
+    /// Semua tanda selain nomor; DPD pendaftar dari kab/kota (D-60).
     async fn tandai(&self, baris: &BarisBerkabkota<'_>) -> Result<TandaLama, GagalSimpanImpor> {
         let (normal, kabkota) = (baris.normal, baris.kabkota);
-        let nomor = match normal.lama.tanggal_masuk {
-            Some(masuk) => Some(self.port.nomor.jalankan(&masuk, kabkota).await?),
-            None => None,
-        };
         let dpd = self.port.dpd.temukan_untuk(kabkota).await?;
         Ok(TandaLama {
             kode_kabkota: kabkota.clone(),
             nik: self.nik_sah(normal).await?,
-            nomor,
+            nomor: None,
             dpd_pendaftar_id: dpd.map(|dpd| dpd.id),
             kedatangan: kedatangan_lama(normal, baris.hari_ini),
             hari_ini: baris.hari_ini,
@@ -162,11 +177,15 @@ where
 }
 
 /// Baris yang kab/kotanya sudah cocok, dengan tanggal impor dijalankan.
-struct BarisBerkabkota<'a> {
-    normal: &'a BarisNormal,
-    kabkota: &'a KodeWilayah,
-    hari_ini: Tanggal,
+#[derive(Clone, Copy)]
+pub(super) struct BarisBerkabkota<'a> {
+    pub normal: &'a BarisNormal,
+    pub kabkota: &'a KodeWilayah,
+    pub hari_ini: Tanggal,
 }
+
+#[path = "perbarui_santri.rs"]
+mod perbarui;
 
 #[cfg(test)]
 #[path = "simpan_santri_tests.rs"]

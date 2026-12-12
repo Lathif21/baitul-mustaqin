@@ -49,7 +49,9 @@ pub use ringkasan_beranda::{
     RepositoriRingkasanBeranda, RingkasanBeranda, SantriBaruTerakhir, TahunGrafik, TingkatSebaran,
     tahun_grafik,
 };
-pub use santri_lama::{DomisiliLama, IdentitasLama, SantriLamaBaru};
+pub use santri_lama::{
+    DomisiliLama, IdentitasLama, KunciSantriLama, SantriLamaAda, SantriLamaBaru,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -77,6 +79,20 @@ pub trait RepositoriSantriLama {
         &self,
         santri: &SantriLamaBaru,
     ) -> impl Future<Output = Result<String, GagalSimpanSantri>> + Send;
+
+    /// Santri dari impor sebelumnya dengan kunci yang sama (IMP-07).
+    fn cari_sama(
+        &self,
+        kunci: &KunciSantriLama,
+    ) -> impl Future<Output = Result<Option<SantriLamaAda>, GalatPenyimpanan>> + Send;
+
+    /// Mengisi field santri yang masih kosong dengan data lama; isian yang sudah ada, termasuk
+    /// yang diubah di aplikasi, tidak ditimpa (D-71). Domisili tidak diubah.
+    fn lengkapi(
+        &self,
+        id: &str,
+        santri: &SantriLamaBaru,
+    ) -> impl Future<Output = Result<(), GagalSimpanSantri>> + Send;
 }
 
 #[derive(Debug, thiserror::Error)]

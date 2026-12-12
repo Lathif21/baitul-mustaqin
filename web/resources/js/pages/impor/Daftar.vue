@@ -45,6 +45,9 @@ function unggah(): void {
                         <th>File</th>
                         <th>Status</th>
                         <th>Terbaca</th>
+                        <th>Baru</th>
+                        <th>Diperbarui</th>
+                        <th>Perlu cek</th>
                         <th>Gagal</th>
                     </tr>
                 </thead>
@@ -58,10 +61,13 @@ function unggah(): void {
                         <td>{{ satu.namaFile }}</td>
                         <td>{{ labelStatusBatch[satu.status] }}</td>
                         <td>{{ satu.terbaca }}</td>
+                        <td>{{ satu.baru }}</td>
+                        <td>{{ satu.diperbarui }}</td>
+                        <td>{{ satu.perluCek }}</td>
                         <td>{{ satu.gagal }}</td>
                     </tr>
                     <tr v-if="batch.length === 0">
-                        <td colspan="5" class="teks-redup">Belum ada impor.</td>
+                        <td colspan="8" class="teks-redup">Belum ada impor.</td>
                     </tr>
                 </tbody>
             </table>

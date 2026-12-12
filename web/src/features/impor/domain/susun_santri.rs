@@ -2,7 +2,9 @@
 
 use crate::bersama::Tanggal;
 use crate::features::nik::domain::Nik;
-use crate::features::santri::domain::{DomisiliLama, IdentitasLama, NomorSantri, SantriLamaBaru};
+use crate::features::santri::domain::{
+    DomisiliLama, IdentitasLama, KunciSantriLama, NomorSantri, SantriLamaBaru,
+};
 use crate::features::wilayah::domain::KodeWilayah;
 
 use super::baris_lama::{AlasanGagal, BarisLama};
@@ -30,6 +32,10 @@ pub enum HasilSimpan {
     PerluCek {
         santri_id: String,
         alasan: Vec<AlasanPerluCek>,
+    },
+    /// Baris yang sama dengan santri dari impor sebelumnya; isian kosongnya dilengkapi (IMP-07).
+    Diperbarui {
+        santri_id: String,
     },
     Gagal(AlasanGagal),
 }
@@ -80,6 +86,14 @@ fn identitas_lama(lama: &BarisLama, nik: Option<&Nik>) -> Option<IdentitasLama> 
         jenis: lama.jenis_identitas.clone(),
         nomor: lama.nomor_identitas.clone()?,
     })
+}
+
+/// Kunci "baris yang sama" (IMP-07, D-71): tanggal lahir yang tidak lengkap dicocokkan sebagai
+/// kosong, seperti yang tersimpan di santri.
+pub fn kunci_baris(normal: &BarisNormal) -> KunciSantriLama {
+    let lama = &normal.lama;
+    let lahir = tanggal_lahir(normal.tanggal_lahir);
+    KunciSantriLama::dari(lama.nomor_lama.as_deref(), &lama.nama, lahir)
 }
 
 fn tanggal_lahir(lahir: TanggalLahirLama) -> Option<Tanggal> {

@@ -67,6 +67,7 @@ fn baca_siap(baris: &AnyRow) -> laravel::Result<BarisSiap> {
 async fn catat_baris(baris: &BarisDisimpan) -> laravel::Result<()> {
     let (status, pesan, santri_id) = match &baris.hasil {
         HasilSimpan::Baru { santri_id } => ("baru", None, Some(santri_id.as_str())),
+        HasilSimpan::Diperbarui { santri_id } => ("diperbarui", None, Some(santri_id.as_str())),
         HasilSimpan::PerluCek { santri_id, alasan } => {
             let kode: Vec<_> = alasan.iter().map(KodeKesalahan::kode).collect();
             ("perlu_cek", Some(kode.join(",")), Some(santri_id.as_str()))
@@ -85,13 +86,34 @@ async fn catat_baris(baris: &BarisDisimpan) -> laravel::Result<()> {
 }
 
 /// Batch dengan baris gagal atau perlu cek menunggu ditinjau Admin; lainnya selesai (D-70).
+/// Data mentah semua baris dihapus bersama ringkasan (PRIV-05, D-71).
 async fn selesai_simpan(batch_id: &str) -> laravel::Result<()> {
+    db::transaction(async |_| {
+        ringkas_batch(batch_id).await?;
+        hapus_data_mentah(batch_id).await
+    })
+    .await
+}
+
+async fn hapus_data_mentah(batch_id: &str) -> laravel::Result<()> {
+    db::query!(
+        "UPDATE impor_baris SET data_mentah = NULL, updated_at = now()
+         WHERE batch_id = {batch_id}::uuid AND data_mentah IS NOT NULL"
+    )
+    .update()
+    .await
+    .map(drop)
+}
+
+async fn ringkas_batch(batch_id: &str) -> laravel::Result<()> {
     db::query!(
         "UPDATE impor_batch b
-         SET jumlah_baru = c.baru, jumlah_gagal = c.gagal, jumlah_perlu_cek = c.perlu_cek,
+         SET jumlah_baru = c.baru, jumlah_diperbarui = c.diperbarui, jumlah_gagal = c.gagal,
+             jumlah_perlu_cek = c.perlu_cek,
              status = CASE WHEN c.gagal + c.perlu_cek > 0 THEN 'perlu_tinjau' ELSE 'selesai' END,
              updated_at = now()
          FROM (SELECT count(*) FILTER (WHERE status = 'baru') AS baru,
+                      count(*) FILTER (WHERE status = 'diperbarui') AS diperbarui,
                       count(*) FILTER (WHERE status = 'gagal') AS gagal,
                       count(*) FILTER (WHERE status = 'perlu_cek') AS perlu_cek
                FROM impor_baris WHERE batch_id = {batch_id}::uuid) c

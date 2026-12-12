@@ -6,6 +6,7 @@ mod repositori_domisili;
 mod repositori_santri;
 mod repositori_santri_lama;
 mod ringkasan_beranda;
+mod santri_lama_sama;
 
 use laravel::db;
 

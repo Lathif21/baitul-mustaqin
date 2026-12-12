@@ -78,7 +78,7 @@ async fn simpan(baris: BarisSiap) -> Hasil {
 fn alasan(hasil: &Hasil) -> Vec<&'static str> {
     match &hasil.catatan[0].hasil {
         HasilSimpan::PerluCek { alasan, .. } => alasan.iter().map(KodeKesalahan::kode).collect(),
-        HasilSimpan::Baru { .. } => Vec::new(),
+        HasilSimpan::Baru { .. } | HasilSimpan::Diperbarui { .. } => Vec::new(),
         HasilSimpan::Gagal(alasan) => vec![alasan.kode()],
     }
 }
@@ -172,5 +172,60 @@ mod imp_06_nik_dan_identitas_lama {
         assert!(hasil.santri[0].nik.is_none());
         assert!(hasil.santri[0].identitas_lama.is_some());
         assert_eq!(alasan(&hasil), ["nik_perlu_dilengkapi"]);
+    }
+}
+
+mod imp_07_impor_ulang {
+    use super::*;
+
+    /// Santri dari impor pertama: belum bernomor, tempat lahir "Malang", jumlah kedatangan 2.
+    async fn santri_impor_pertama() -> SantriLamaMemori {
+        let pertama = SantriLamaMemori::default();
+        let baris = BarisLama {
+            nomor_lama: Some("17".to_owned()),
+            tempat_lahir: Some("Malang".to_owned()),
+            tanggal_masuk: None,
+            jumlah_kedatangan: Some(2),
+            ..lama()
+        };
+        simpan_dengan(siap(baris, Some("3507")), &pertama).await;
+        pertama
+    }
+
+    fn baris_ulang() -> BarisSiap {
+        let baris = BarisLama {
+            nomor_lama: Some(" 17".to_owned()),
+            nama: "BUDI  karangan".to_owned(),
+            tempat_lahir: Some("Blitar".to_owned()),
+            ..lama()
+        };
+        siap(baris, Some("3507"))
+    }
+
+    #[tokio::test]
+    async fn baris_yang_sama_tidak_membuat_santri_ganda() {
+        let santri = santri_impor_pertama().await;
+
+        let hasil = simpan_dengan(baris_ulang(), &santri).await;
+
+        assert_eq!(hasil.santri.len(), 1);
+        let harapan = HasilSimpan::Diperbarui {
+            santri_id: "santri-1".to_owned(),
+        };
+        assert_eq!(hasil.catatan[0].hasil, harapan);
+    }
+
+    #[tokio::test]
+    async fn isian_kosong_dilengkapi_tanpa_menimpa_yang_sudah_ada() {
+        let santri = santri_impor_pertama().await;
+
+        let hasil = simpan_dengan(baris_ulang(), &santri).await;
+
+        let santri = &hasil.santri[0];
+        assert_eq!(santri.tempat_lahir.as_deref(), Some("Malang"));
+        assert_eq!(santri.jumlah_kedatangan_sebelumnya, Some(2));
+        assert_eq!(santri.tanggal_masuk_pertama, Some(tanggal(2020, 1, 5)));
+        let nomor = santri.nomor.as_ref().map(|nomor| nomor.nilai().to_owned());
+        assert_eq!(nomor.as_deref(), Some("2001053507001"));
     }
 }

@@ -1,14 +1,15 @@
 //! Bacaan halaman impor: daftar batch dan kemajuan satu batch (IMP-01).
 
 use crate::bersama::GalatPenyimpanan;
-use crate::features::impor::domain::{BarisGagal, LaporanImpor, RingkasanBatch};
+use crate::features::impor::domain::{BarisGagal, BarisPerluCek, LaporanImpor, RingkasanBatch};
 
-/// Baris gagal yang ditampilkan di halaman kemajuan.
+/// Baris gagal, dan baris perlu cek, yang ditampilkan di halaman kemajuan.
 pub const BATAS_BARIS_GAGAL: u32 = 200;
 
 pub struct KemajuanImpor {
     pub batch: RingkasanBatch,
     pub baris_gagal: Vec<BarisGagal>,
+    pub baris_perlu_cek: Vec<BarisPerluCek>,
 }
 
 pub struct DaftarBatchImpor<L> {
@@ -40,6 +41,11 @@ impl<L: LaporanImpor> LihatKemajuanImpor<L> {
             return Ok(None);
         };
         let baris_gagal = self.laporan.baris_gagal(id, BATAS_BARIS_GAGAL).await?;
-        Ok(Some(KemajuanImpor { batch, baris_gagal }))
+        let baris_perlu_cek = self.laporan.baris_perlu_cek(id, BATAS_BARIS_GAGAL).await?;
+        Ok(Some(KemajuanImpor {
+            batch,
+            baris_gagal,
+            baris_perlu_cek,
+        }))
     }
 }

@@ -51,6 +51,11 @@ async fn jumlah_baris(status: &str) -> laravel::Result<i64> {
 }
 
 /// Admin mengunggah lembar sintetis pada pagi uji, dengan disk `local` palsu.
+/// Mengunggah lembar sintetis lagi oleh Admin yang sama (IMP-07).
+pub async fn unggah_lembar(app: &Application, admin: &Pengguna) {
+    unggah(app, admin, lembar()).await;
+}
+
 pub async fn admin_mengunggah_lembar(app: &Application) -> laravel::Result<Pengguna> {
     pagi_ini(app)?;
     storage::fake("local")?;

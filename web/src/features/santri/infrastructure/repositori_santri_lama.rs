@@ -7,9 +7,12 @@ use laravel::time::civil::Date;
 use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::nik::domain::StatusNik;
 use crate::features::santri::domain::{
-    DomisiliLama, GagalSimpanSantri, RepositoriSantriLama, SantriLamaBaru,
+    DomisiliLama, GagalSimpanSantri, KunciSantriLama, RepositoriSantriLama, SantriLamaAda,
+    SantriLamaBaru,
 };
 use crate::waktu::ke_date;
+
+use super::santri_lama_sama;
 
 pub struct RepositoriSantriLamaDatabase;
 
@@ -29,22 +32,44 @@ impl RepositoriSantriLama for RepositoriSantriLamaDatabase {
             Err(galat) => Err(GalatPenyimpanan::dari(galat).into()),
         }
     }
+
+    async fn cari_sama(
+        &self,
+        kunci: &KunciSantriLama,
+    ) -> Result<Option<SantriLamaAda>, GalatPenyimpanan> {
+        santri_lama_sama::cari_sama(kunci)
+            .await
+            .map_err(GalatPenyimpanan::dari)
+    }
+
+    /// Dalam savepoint, agar NIK yang bentrok tidak membatalkan transaksi pemanggil.
+    async fn lengkapi(&self, id: &str, santri: &SantriLamaBaru) -> Result<(), GagalSimpanSantri> {
+        let hasil =
+            db::transaction(async |_| santri_lama_sama::isi_yang_kosong(id, santri).await).await;
+        match hasil {
+            Ok(()) => Ok(()),
+            Err(galat) if db::is_unique_violation(&galat) => {
+                Err(GagalSimpanSantri::NikSudahDipakai)
+            }
+            Err(galat) => Err(GalatPenyimpanan::dari(galat).into()),
+        }
+    }
 }
 
 /// Nilai kolom yang perlu diubah bentuknya, disiapkan sebelum query agar query tetap pendek.
-struct KolomLama<'a> {
-    nomor: Option<&'a str>,
-    jenis_kelamin: &'static str,
-    tanggal_lahir: Option<Date>,
-    nik: Option<&'a str>,
-    status_nik: &'static str,
-    jenis_identitas: Option<&'a str>,
-    nomor_identitas: Option<&'a str>,
-    masuk: Option<Date>,
-    jumlah: Option<i32>,
+pub(super) struct KolomLama<'a> {
+    pub nomor: Option<&'a str>,
+    pub jenis_kelamin: &'static str,
+    pub tanggal_lahir: Option<Date>,
+    pub nik: Option<&'a str>,
+    pub status_nik: &'static str,
+    pub jenis_identitas: Option<&'a str>,
+    pub nomor_identitas: Option<&'a str>,
+    pub masuk: Option<Date>,
+    pub jumlah: Option<i32>,
 }
 
-fn kolom_lama(santri: &SantriLamaBaru) -> laravel::Result<KolomLama<'_>> {
+pub(super) fn kolom_lama(santri: &SantriLamaBaru) -> laravel::Result<KolomLama<'_>> {
     let status_nik = match santri.nik {
         Some(_) => StatusNik::ValidLokal,
         None => StatusNik::BelumDiisi,

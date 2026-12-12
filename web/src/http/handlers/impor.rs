@@ -10,7 +10,7 @@ use laravel::str::Uuid;
 use serde_json::{Value, json};
 
 use crate::features::akun::infrastructure::Pengguna;
-use crate::features::impor::domain::{BarisGagal, RingkasanBatch};
+use crate::features::impor::domain::{BarisGagal, BarisPerluCek, RingkasanBatch};
 use crate::features::impor::infrastructure::{
     AntreanImporDatabase, PenyimpanFileImporDisk, RepositoriImporDatabase,
 };
@@ -70,11 +70,17 @@ pub async fn show(Params(id): Params<Uuid>) -> laravel::Result<Page> {
         .await?
         .ok_or_else(|| laravel::abort(404))?;
     let gagal: Vec<Value> = kemajuan.baris_gagal.iter().map(props_baris_gagal).collect();
+    let perlu_cek: Vec<Value> = kemajuan
+        .baris_perlu_cek
+        .iter()
+        .map(props_perlu_cek)
+        .collect();
     Ok(inertia::render(
         "impor/Kemajuan",
         props! {
             "batch" => props_batch(&kemajuan.batch)?,
             "barisGagal" => gagal,
+            "barisPerluCek" => perlu_cek,
         },
     ))
 }
@@ -93,6 +99,7 @@ fn props_batch(batch: &RingkasanBatch) -> laravel::Result<Value> {
         "terbaca": batch.hitungan.terbaca,
         "baru": batch.hitungan.baru,
         "perluCek": batch.hitungan.perlu_cek,
+        "diperbarui": batch.hitungan.diperbarui,
         "gagal": batch.hitungan.gagal,
         "tanggalLahirPerluDilengkapi": batch.hitungan.tanggal_lahir_perlu_dilengkapi,
         "kabkotaBelumCocok": batch.hitungan.kabkota_belum_cocok,
@@ -102,4 +109,13 @@ fn props_batch(batch: &RingkasanBatch) -> laravel::Result<Value> {
 
 fn props_baris_gagal(baris: &BarisGagal) -> Value {
     json!({ "nomorBaris": baris.nomor_baris, "alasan": baris.alasan })
+}
+
+/// ID santri untuk tautan ke profilnya; URL hanya berisi UUID (PRIV-03).
+fn props_perlu_cek(baris: &BarisPerluCek) -> Value {
+    json!({
+        "nomorBaris": baris.nomor_baris,
+        "alasan": baris.alasan,
+        "santriId": baris.santri_id,
+    })
 }
