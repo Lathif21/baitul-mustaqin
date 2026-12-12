@@ -28,6 +28,7 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Node / npm | 24.22.3 / 11.19.1 |
 | Vue / TypeScript | 3.5.47 / 5.9.3 |
 | Tailwind CSS | 4.3.5 |
+| Huruf / ikon (D-66) | `@fontsource-variable/plus-jakarta-sans` 5.3.1 / `lucide-vue-next` 1.0.0 |
 | Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
 | Vitest / Playwright | 5.1.1 / 1.65.2 |
 | PostgreSQL | 18.7 |
@@ -53,7 +54,7 @@ pos/                  Aplikasi pos
   src/                  Tampilan Vue
   src-tauri/            Inti Rust (anggota workspace Cargo)
 crates/aturan/        Crate aturan bersama server dan pos (dibuat di Langkah 5)
-packages/ui/          Komponen Vue dan format tanggal/waktu bersama web dan pos (UI-04, D-57)
+packages/ui/          Komponen Vue, format tanggal/waktu, dan tema bersama (UI-04, D-57, D-66)
 fixtures/aturan/      Kasus uji aturan bersama dalam JSON (OFF-05)
 fixtures/aksi/        Contoh aksi perangkat sebagai kontrak API pos
 tooling/              Workspace alat: batas kode bersama, skrip verify/format, tes Playwright web
