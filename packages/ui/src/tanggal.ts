@@ -46,6 +46,13 @@ function tanggalWib(waktu: string): string {
     return `${tanggal}-${wib.getUTCFullYear()}`;
 }
 
+/** Angka yang diketik dirapikan menjadi DD-MM-YYYY: tanda hubung disisipkan otomatis. */
+export function rapikanIsianTanggal(isian: string): string {
+    const angka = isian.replace(/\D/g, '').slice(0, 8);
+    const bagian = [angka.slice(0, 2), angka.slice(2, 4), angka.slice(4)];
+    return bagian.filter((potongan) => potongan !== '').join('-');
+}
+
 /** Isian DD-MM-YYYY menjadi YYYY-MM-DD; tanggal yang tidak ada di kalender ditolak. */
 export function bacaTanggal(isian: string): HasilBacaTanggal {
     const cocok = POLA_ISIAN.exec(isian.trim());

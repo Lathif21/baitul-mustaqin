@@ -8,6 +8,7 @@ export {
     formatTanggal,
     formatTanggalWaktu,
     formatWaktu,
+    rapikanIsianTanggal,
     type HasilBacaTanggal,
 } from './tanggal';
 export {

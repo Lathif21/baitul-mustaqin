@@ -5,6 +5,7 @@ import {
     formatTanggal,
     formatTanggalWaktu,
     formatWaktu,
+    rapikanIsianTanggal,
 } from './tanggal';
 
 describe('UI-02 format tanggal dan waktu WIB', () => {
@@ -47,5 +48,21 @@ describe('UI-02 membaca tanggal DD-MM-YYYY', () => {
     it('menerima 29 Februari hanya di tahun kabisat', () => {
         expect(bacaTanggal('29-02-2028')).toEqual({ sah: true, iso: '2028-02-29' });
         expect(bacaTanggal('29-02-2026')).toEqual({ sah: false });
+    });
+});
+
+describe('UI-02 merapikan isian tanggal saat diketik', () => {
+    it('menyisipkan tanda hubung saat angka tanggal diketik', () => {
+        expect(rapikanIsianTanggal('0')).toBe('0');
+        expect(rapikanIsianTanggal('06')).toBe('06');
+        expect(rapikanIsianTanggal('061')).toBe('06-1');
+        expect(rapikanIsianTanggal('0612')).toBe('06-12');
+        expect(rapikanIsianTanggal('06122026')).toBe('06-12-2026');
+    });
+
+    it('membuang karakter selain angka dan angka lebih dari delapan', () => {
+        expect(rapikanIsianTanggal('06/12/2026')).toBe('06-12-2026');
+        expect(rapikanIsianTanggal('06-12-20261')).toBe('06-12-2026');
+        expect(rapikanIsianTanggal('ab')).toBe('');
     });
 });
