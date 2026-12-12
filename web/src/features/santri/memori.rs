@@ -14,7 +14,7 @@ use super::domain::{
     BATAS_HASIL_CARI, BarisDaftar, DataDiriProfil, FilterDaftar, GagalAmbilUrutan,
     GagalSimpanSantri, HalamanDaftar, HasilCari, JenisKelamin, KataKunciSantri, KedatanganProfil,
     PenyimpanFoto, ProfilSantri, RepositoriSantri, RepositoriUrutanNomor, RingkasanSantri,
-    SantriBaru, UKURAN_HALAMAN_DAFTAR, URUTAN_TERAKHIR,
+    SantriBaru, SaringanDaftar, UKURAN_HALAMAN_DAFTAR, URUTAN_TERAKHIR,
 };
 
 type Kunci = (Tanggal, String);
@@ -138,10 +138,9 @@ impl RepositoriSantri for &RepositoriSantriMemori {
         cakupan: &CakupanWilayah,
     ) -> Result<HalamanDaftar, GalatPenyimpanan> {
         let semua = self.tersimpan.lock().unwrap();
-        let cocok = semua.iter().filter(|s| {
-            cakupan.is_mencakup(&s.kode_kabkota)
-                && (!filter.is_belum_diisi_saja || s.sebelumnya.is_none())
-        });
+        let cocok = semua
+            .iter()
+            .filter(|s| cakupan.is_mencakup(&s.kode_kabkota) && s.is_tersaring(filter.saringan));
         let lewati = (filter.halaman.saturating_sub(1) * UKURAN_HALAMAN_DAFTAR) as usize;
         let mut santri: Vec<_> = cocok.skip(lewati).map(SantriTersimpan::baris).collect();
         let ada_berikutnya = santri.len() > UKURAN_HALAMAN_DAFTAR as usize;
@@ -192,6 +191,18 @@ impl SantriTersimpan {
             } => {
                 let nama = nama.to_lowercase();
                 self.tanggal_lahir == *tanggal_lahir && self.nama.to_lowercase().contains(&nama)
+            }
+        }
+    }
+
+    /// Foto atau NIK kosong dianggap belum ada.
+    fn is_tersaring(&self, saringan: SaringanDaftar) -> bool {
+        let is_belum_diisi = self.sebelumnya.is_none();
+        match saringan {
+            SaringanDaftar::Semua => true,
+            SaringanDaftar::KedatanganBelumDiisi => is_belum_diisi,
+            SaringanDaftar::BelumLengkap => {
+                is_belum_diisi || self.foto_path.is_empty() || self.nik.is_empty()
             }
         }
     }

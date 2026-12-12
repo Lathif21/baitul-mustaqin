@@ -1,14 +1,31 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { formatHariTanggal } from '@baitul-mustaqin/ui';
-import { ClipboardList, FileUp, Search, UserPlus } from 'lucide-vue-next';
+import {
+    CalendarPlus,
+    ClipboardList,
+    FileUp,
+    Search,
+    TriangleAlert,
+    UserPlus,
+    Users,
+} from 'lucide-vue-next';
 import { computed } from 'vue';
 import IsianTeks from '../components/IsianTeks.vue';
 import PintasanBeranda from '../components/PintasanBeranda.vue';
+import AktivitasTerakhir from '../features/beranda/AktivitasTerakhir.vue';
+import GrafikPendaftaran from '../features/beranda/GrafikPendaftaran.vue';
+import KartuAngka from '../features/beranda/KartuAngka.vue';
+import SantriBaruTerakhir from '../features/beranda/SantriBaruTerakhir.vue';
+import SebaranWilayah from '../features/beranda/SebaranWilayah.vue';
+import { type Aktivitas, type RingkasanBeranda, formatAngka } from '../features/beranda/ringkasan';
 import LayoutUtama from '../layouts/LayoutUtama.vue';
 import type { PropsBersama } from '../lib/props-bersama';
 
-// Beranda tahap A: sapaan, cari cepat, dan pintasan. Ringkasan angka santri menyusul.
+// Beranda (D-66, D-68): sapaan, ringkasan santri dalam wilayah pengguna, cari cepat, dan pintasan.
+// Aktivitas terakhir hanya dikirim untuk Admin.
+defineProps<{ ringkasan: RingkasanBeranda; aktivitas: Aktivitas[] | null }>();
+
 const halaman = usePage<PropsBersama>();
 const pengguna = computed(() => halaman.props.pengguna);
 const hariIni = formatHariTanggal(new Date().toISOString());
@@ -19,6 +36,11 @@ const formulir = useForm({ kata: '', tanggal_lahir: '' });
 function cari(): void {
     formulir.post('/santri/cari');
 }
+
+// Tahun grafik ada di URL (bukan data pribadi); hanya ringkasan yang dimuat ulang.
+function pilihTahun(tahun: number): void {
+    router.get('/', { tahun }, { preserveScroll: true, preserveState: true, only: ['ringkasan'] });
+}
 </script>
 
 <template>
@@ -28,6 +50,35 @@ function cari(): void {
             <h1 class="judul-halaman">Assalamu'alaikum, {{ pengguna?.namaTampilan }}</h1>
             <p class="teks-redup">{{ hariIni }}</p>
         </header>
+
+        <p v-if="ringkasan.total === 0" class="kotak-info">
+            Belum ada santri di wilayah Anda. Santri yang didaftarkan atau diimpor akan dihitung di
+            sini.
+        </p>
+        <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <KartuAngka
+                judul="Total santri"
+                :nilai="ringkasan.total"
+                :keterangan="`Putra ${formatAngka(ringkasan.putra)} · Putri ${formatAngka(ringkasan.putri)}`"
+                :ikon="Users"
+            />
+            <KartuAngka
+                judul="Santri baru bulan ini"
+                :nilai="ringkasan.bulanIni"
+                :keterangan="`Bulan lalu ${formatAngka(ringkasan.bulanLalu)} santri baru`"
+                :ikon="CalendarPlus"
+            />
+            <KartuAngka
+                judul="Data belum lengkap"
+                :nilai="ringkasan.belumLengkap"
+                keterangan="Tanpa foto, tanpa NIK, atau kedatangan sebelumnya belum diisi."
+                :ikon="TriangleAlert"
+            >
+                <Link href="/santri?belum_lengkap=true" class="tautan inline-block">
+                    Lihat santri yang datanya belum lengkap
+                </Link>
+            </KartuAngka>
+        </div>
 
         <section class="kartu space-y-4" aria-labelledby="judul-cari-cepat">
             <h2 id="judul-cari-cepat" class="judul-bagian">Cari santri</h2>
@@ -53,6 +104,26 @@ function cari(): void {
                 Mencari dengan nama? Pakai nama dan tanggal lahir
             </Link>
         </section>
+
+        <div v-if="ringkasan.total > 0" class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+            <div class="xl:col-span-2">
+                <GrafikPendaftaran
+                    :tahun="ringkasan.grafik.tahun"
+                    :pilihan-tahun="ringkasan.grafik.pilihanTahun"
+                    :per-bulan="ringkasan.grafik.perBulan"
+                    @pilih-tahun="pilihTahun"
+                />
+            </div>
+            <SebaranWilayah
+                :tingkat="ringkasan.sebaran.tingkat"
+                :wilayah="ringkasan.sebaran.wilayah"
+            />
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <SantriBaruTerakhir v-if="ringkasan.total > 0" :santri="ringkasan.santriBaru" />
+            <AktivitasTerakhir v-if="aktivitas" :aktivitas="aktivitas" />
+        </div>
 
         <section class="space-y-4" aria-labelledby="judul-pintasan">
             <h2 id="judul-pintasan" class="judul-bagian">Pintasan</h2>

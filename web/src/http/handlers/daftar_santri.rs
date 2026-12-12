@@ -1,5 +1,6 @@
-//! SAN-06, D-63: daftar santri dalam cakupan pengguna (D-55), bisa disaring yang kedatangan
-//! sebelumnya belum diisi. Query string hanya berisi filter dan nomor halaman, bukan data pribadi.
+//! SAN-06, D-63, D-68: daftar santri dalam cakupan pengguna (D-55), bisa disaring yang kedatangan
+//! sebelumnya belum diisi atau yang datanya belum lengkap. Query string hanya berisi filter dan
+//! nomor halaman, bukan data pribadi.
 
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
@@ -7,7 +8,7 @@ use laravel::prelude::*;
 use serde_json::{Value, json};
 
 use crate::features::akun::infrastructure::Pengguna;
-use crate::features::santri::domain::{BarisDaftar, FilterDaftar, HalamanDaftar};
+use crate::features::santri::domain::{BarisDaftar, FilterDaftar, HalamanDaftar, SaringanDaftar};
 use crate::features::santri::infrastructure::RepositoriSantriDatabase;
 use crate::features::santri::use_cases::DaftarSantri;
 use crate::http::cakupan::cakupan_untuk;
@@ -16,6 +17,8 @@ use crate::http::cakupan::cakupan_untuk;
 pub struct FilterDaftarSantri {
     #[default]
     belum_diisi: bool,
+    #[default]
+    belum_lengkap: bool,
     #[default = 1]
     #[validate(min_value(1))]
     halaman: u32,
@@ -27,7 +30,7 @@ pub async fn index(
 ) -> laravel::Result<Page> {
     let cakupan = cakupan_untuk(&pengguna).await?;
     let filter = FilterDaftar {
-        is_belum_diisi_saja: filter.belum_diisi,
+        saringan: saringan(&filter),
         halaman: filter.halaman,
     };
     let halaman = DaftarSantri::new(RepositoriSantriDatabase)
@@ -39,12 +42,21 @@ pub async fn index(
     ))
 }
 
+/// "Belum lengkap" sudah memuat "belum diisi", jadi ia didahulukan bila keduanya diminta.
+fn saringan(filter: &FilterDaftarSantri) -> SaringanDaftar {
+    match (filter.belum_lengkap, filter.belum_diisi) {
+        (true, _) => SaringanDaftar::BelumLengkap,
+        (false, true) => SaringanDaftar::KedatanganBelumDiisi,
+        (false, false) => SaringanDaftar::Semua,
+    }
+}
+
 fn props_daftar(halaman: &HalamanDaftar, filter: &FilterDaftar) -> Value {
     json!({
         "santri": halaman.santri.iter().map(props_baris).collect::<Vec<_>>(),
         "halaman": filter.halaman,
         "adaBerikutnya": halaman.ada_berikutnya,
-        "belumDiisiSaja": filter.is_belum_diisi_saja,
+        "saringan": filter.saringan.kode(),
     })
 }
 

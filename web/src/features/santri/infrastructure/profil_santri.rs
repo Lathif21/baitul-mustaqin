@@ -7,7 +7,7 @@ use crate::features::akun::domain::CakupanWilayah;
 use crate::features::nik::domain::StatusNik;
 use crate::features::santri::domain::{
     BarisDaftar, DataDiriProfil, FilterDaftar, HalamanDaftar, KedatanganProfil, ProfilSantri,
-    UKURAN_HALAMAN_DAFTAR,
+    SaringanDaftar, UKURAN_HALAMAN_DAFTAR,
 };
 use crate::waktu::ke_tanggal;
 
@@ -107,9 +107,8 @@ async fn baris_daftar(
     cakupan: &CakupanWilayah,
 ) -> laravel::Result<Vec<AnyRow>> {
     let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
-    let belum_diisi_saja = filter.is_belum_diisi_saja;
-    let batas = i64::from(UKURAN_HALAMAN_DAFTAR) + 1;
-    let lewati = i64::from(filter.halaman.max(1) - 1) * i64::from(UKURAN_HALAMAN_DAFTAR);
+    let (belum_diisi_saja, belum_lengkap_saja) = penanda_saringan(filter.saringan);
+    let (batas, lewati) = potongan_halaman(filter.halaman);
     db::query!(
         "SELECT s.id::text AS id, s.nomor_santri, s.nama, s.jenis_kelamin, s.tanggal_lahir,
                 k.nama AS nama_kabkota, s.jumlah_kedatangan_sebelumnya
@@ -119,11 +118,27 @@ async fn baris_daftar(
          WHERE s.deleted_at IS NULL
            AND ({kabkota}::text IS NULL OR d.kode_kabkota = {kabkota})
            AND (NOT {belum_diisi_saja} OR s.jumlah_kedatangan_sebelumnya IS NULL)
-         ORDER BY s.nomor_santri NULLS LAST, s.id
-         LIMIT {batas} OFFSET {lewati}"
+           AND (NOT {belum_lengkap_saja} OR s.foto_path IS NULL OR s.nik IS NULL
+                OR s.jumlah_kedatangan_sebelumnya IS NULL)
+         ORDER BY s.nomor_santri NULLS LAST, s.id LIMIT {batas} OFFSET {lewati}"
     )
     .select()
     .await
+}
+
+/// LIMIT dan OFFSET halaman itu: satu baris lebih untuk tahu apakah ada halaman berikutnya.
+fn potongan_halaman(halaman: u32) -> (i64, i64) {
+    let ukuran = i64::from(UKURAN_HALAMAN_DAFTAR);
+    (ukuran + 1, i64::from(halaman.max(1) - 1) * ukuran)
+}
+
+/// Penanda query: (belum diisi saja, belum lengkap saja).
+fn penanda_saringan(saringan: SaringanDaftar) -> (bool, bool) {
+    match saringan {
+        SaringanDaftar::Semua => (false, false),
+        SaringanDaftar::KedatanganBelumDiisi => (true, false),
+        SaringanDaftar::BelumLengkap => (false, true),
+    }
 }
 
 fn baca_baris_daftar(baris: &AnyRow) -> laravel::Result<BarisDaftar> {

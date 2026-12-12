@@ -1,6 +1,6 @@
 use super::*;
 use crate::bersama::Tanggal;
-use crate::features::santri::domain::JenisKelamin;
+use crate::features::santri::domain::{JenisKelamin, SaringanDaftar};
 use crate::features::santri::memori::{RepositoriSantriMemori, SantriTersimpan};
 use crate::features::wilayah::domain::KodeWilayah;
 
@@ -83,9 +83,9 @@ mod san_03_cari_santri {
 mod san_06_daftar_santri {
     use super::*;
 
-    fn semua_halaman_pertama(is_belum_diisi_saja: bool) -> FilterDaftar {
+    fn halaman_pertama(saringan: SaringanDaftar) -> FilterDaftar {
         FilterDaftar {
-            is_belum_diisi_saja,
+            saringan,
             halaman: 1,
         }
     }
@@ -107,7 +107,7 @@ mod san_06_daftar_santri {
         let repositori = repositori();
         let dpd = CakupanWilayah::Kabkota(kode("3507"));
 
-        let id = id_daftar(&repositori, semua_halaman_pertama(false), &dpd).await;
+        let id = id_daftar(&repositori, halaman_pertama(SaringanDaftar::Semua), &dpd).await;
 
         assert_eq!(id, ["santri-0001"]);
     }
@@ -121,16 +121,33 @@ mod san_06_daftar_santri {
 
         let semua = id_daftar(
             &repositori,
-            semua_halaman_pertama(false),
+            halaman_pertama(SaringanDaftar::Semua),
             &CakupanWilayah::Semua,
         );
         let belum = id_daftar(
             &repositori,
-            semua_halaman_pertama(true),
+            halaman_pertama(SaringanDaftar::KedatanganBelumDiisi),
             &CakupanWilayah::Semua,
         );
 
         assert_eq!(semua.await.len(), 3);
         assert_eq!(belum.await, ["santri-0001", "santri-0002"]);
+    }
+
+    #[tokio::test]
+    async fn d_68_filter_belum_lengkap_memuat_santri_tanpa_foto_walau_kedatangan_diisi() {
+        let repositori = RepositoriSantriMemori::default();
+        let mut lengkap = santri("santri-0001", "Ahmad Lengkap", "3507");
+        lengkap.sebelumnya = Some(2);
+        let mut tanpa_foto = santri("santri-0002", "Ahmad Tanpa Foto", "3507");
+        tanpa_foto.sebelumnya = Some(2);
+        tanpa_foto.foto_path = String::new();
+        repositori.tambahkan(lengkap);
+        repositori.tambahkan(tanpa_foto);
+
+        let filter = halaman_pertama(SaringanDaftar::BelumLengkap);
+        let id = id_daftar(&repositori, filter, &CakupanWilayah::Semua).await;
+
+        assert_eq!(id, ["santri-0002"]);
     }
 }

@@ -179,7 +179,7 @@ async fn san_06_daftar_disaring_belum_diisi_dan_dibatasi_wilayah(
         .assert_inertia()
         .has_count("daftar.santri", 2)
         .equals("daftar.santri.0.nomor", "2612063507001")
-        .equals("daftar.belumDiisiSaja", true);
+        .equals("daftar.saringan", "belum_diisi");
     let dpd = app.get("/santri").acting_as(&malang).await;
     dpd.assert_inertia().has_count("daftar.santri", 1);
     Ok(())

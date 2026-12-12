@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
-// SAN-06, D-63: daftar santri dalam wilayah pengguna, 50 per halaman, dengan filter "kedatangan
-// sebelumnya belum diisi". Query string hanya berisi filter dan nomor halaman.
+// SAN-06, D-63, D-68: daftar santri dalam wilayah pengguna, 50 per halaman, dengan saringan
+// "kedatangan sebelumnya belum diisi" dan "data belum lengkap". Query string hanya berisi
+// saringan dan nomor halaman.
 type BarisDaftar = {
     id: string;
     nomor: string | null;
@@ -13,37 +13,48 @@ type BarisDaftar = {
     sebelumnya: number | null;
 };
 
-const props = defineProps<{
+type Saringan = 'semua' | 'belum_diisi' | 'belum_lengkap';
+
+defineProps<{
     daftar: {
         santri: BarisDaftar[];
         halaman: number;
         adaBerikutnya: boolean;
-        belumDiisiSaja: boolean;
+        saringan: Saringan;
     };
 }>();
 
-function alamatHalaman(halaman: number, belumDiisiSaja: boolean): string {
+const PILIHAN_SARINGAN: { saringan: Saringan; label: string }[] = [
+    { saringan: 'semua', label: 'Semua santri' },
+    { saringan: 'belum_diisi', label: 'Kedatangan belum diisi' },
+    { saringan: 'belum_lengkap', label: 'Data belum lengkap' },
+];
+
+function alamatHalaman(halaman: number, saringan: Saringan): string {
     const query = new URLSearchParams();
-    if (belumDiisiSaja) query.set('belum_diisi', 'true');
+    if (saringan !== 'semua') query.set(saringan, 'true');
     if (halaman > 1) query.set('halaman', String(halaman));
     const teks = query.toString();
     return teks ? `/santri?${teks}` : '/santri';
 }
-
-const alamatFilter = computed(() => alamatHalaman(1, !props.daftar.belumDiisiSaja));
 </script>
 
 <template>
     <Head title="Daftar santri" />
     <LayoutUtama>
         <h1 class="judul-halaman">Daftar santri</h1>
-        <Link :href="alamatFilter" class="tautan inline-block">
-            {{
-                daftar.belumDiisiSaja
-                    ? 'Tampilkan semua santri'
-                    : 'Tampilkan yang kedatangan sebelumnya belum diisi'
-            }}
-        </Link>
+        <nav aria-label="Saringan daftar" class="flex flex-wrap gap-2">
+            <Link
+                v-for="pilihan in PILIHAN_SARINGAN"
+                :key="pilihan.saringan"
+                :href="alamatHalaman(1, pilihan.saringan)"
+                :aria-current="pilihan.saringan === daftar.saringan ? 'true' : undefined"
+                class="tombol tombol-kecil"
+                :class="pilihan.saringan === daftar.saringan ? 'tombol-utama' : 'tombol-garis'"
+            >
+                {{ pilihan.label }}
+            </Link>
+        </nav>
         <p v-if="daftar.santri.length === 0">Tidak ada santri yang cocok di wilayah Anda.</p>
         <div v-else class="bingkai-tabel">
             <table class="tabel">
@@ -79,7 +90,7 @@ const alamatFilter = computed(() => alamatHalaman(1, !props.daftar.belumDiisiSaj
         <nav aria-label="Halaman" class="flex gap-4">
             <Link
                 v-if="daftar.halaman > 1"
-                :href="alamatHalaman(daftar.halaman - 1, daftar.belumDiisiSaja)"
+                :href="alamatHalaman(daftar.halaman - 1, daftar.saringan)"
                 class="tautan"
             >
                 Sebelumnya
@@ -87,7 +98,7 @@ const alamatFilter = computed(() => alamatHalaman(1, !props.daftar.belumDiisiSaj
             <span>Halaman {{ daftar.halaman }}</span>
             <Link
                 v-if="daftar.adaBerikutnya"
-                :href="alamatHalaman(daftar.halaman + 1, daftar.belumDiisiSaja)"
+                :href="alamatHalaman(daftar.halaman + 1, daftar.saringan)"
                 class="tautan"
             >
                 Berikutnya

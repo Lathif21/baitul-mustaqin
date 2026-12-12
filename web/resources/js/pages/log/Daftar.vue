@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import { IsianTanggal, formatTanggalWaktu } from '@baitul-mustaqin/ui';
 import { reactive } from 'vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
+import { labelAksi } from '../../lib/label-log';
 
 interface BarisLog {
     waktu: string;
@@ -29,20 +30,6 @@ const props = defineProps<{
     akun: { id: string; username: string }[];
     kodeAksi: string[];
 }>();
-
-const labelAksi: Record<string, string> = {
-    login_berhasil: 'Login berhasil',
-    login_gagal: 'Login gagal',
-    akun_dibuat: 'Akun dibuat',
-    akun_dinonaktifkan: 'Akun dinonaktifkan',
-    akun_diaktifkan: 'Akun diaktifkan',
-    password_direset: 'Password direset',
-    santri_dibuat: 'Santri didaftarkan',
-    domisili_dipindah: 'Domisili dipindah',
-    alamat_dikoreksi: 'Alamat dikoreksi',
-    kedatangan_sebelumnya_diubah: 'Kedatangan sebelumnya diubah',
-    impor_dimulai: 'Impor data lama dimulai',
-};
 
 const labelAlasan: Record<string, string> = {
     kredensial_salah: 'Username atau password salah',
@@ -86,7 +73,7 @@ function objek(satu: BarisLog): string {
                 <select v-model="isian.aksi" class="isian">
                     <option value="">Semua</option>
                     <option v-for="kode in kodeAksi" :key="kode" :value="kode">
-                        {{ labelAksi[kode] ?? kode }}
+                        {{ labelAksi(kode) }}
                     </option>
                 </select>
             </label>
@@ -110,7 +97,7 @@ function objek(satu: BarisLog): string {
                     <tr v-for="(satu, urutan) in baris" :key="urutan" class="border-b">
                         <td>{{ formatTanggalWaktu(satu.waktu) }}</td>
                         <td>{{ satu.pelaku ?? '–' }}</td>
-                        <td>{{ labelAksi[satu.aksi] ?? satu.aksi }}</td>
+                        <td>{{ labelAksi(satu.aksi) }}</td>
                         <td>{{ objek(satu) }}</td>
                         <td>
                             {{

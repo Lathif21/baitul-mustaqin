@@ -1,4 +1,5 @@
-//! Profil santri (SAN-05, D-63) dan daftar santri dengan filter "belum diisi" (SAN-06).
+//! Profil santri (SAN-05, D-63) dan daftar santri dengan saringan "belum diisi" (SAN-06) dan
+//! "belum lengkap" (D-68).
 
 use crate::bersama::Tanggal;
 use crate::features::nik::domain::StatusNik;
@@ -52,10 +53,30 @@ impl KedatanganProfil {
     }
 }
 
+/// Santri yang ditampilkan daftar santri.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SaringanDaftar {
+    Semua,
+    /// Jumlah kedatangan sebelumnya belum diisi (D-63).
+    KedatanganBelumDiisi,
+    /// Tanpa foto, tanpa NIK, atau kedatangan sebelumnya belum diisi (D-68).
+    BelumLengkap,
+}
+
+impl SaringanDaftar {
+    pub fn kode(self) -> &'static str {
+        match self {
+            Self::Semua => "semua",
+            Self::KedatanganBelumDiisi => "belum_diisi",
+            Self::BelumLengkap => "belum_lengkap",
+        }
+    }
+}
+
 /// Halaman daftar santri yang diminta; halaman dimulai dari 1.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FilterDaftar {
-    pub is_belum_diisi_saja: bool,
+    pub saringan: SaringanDaftar,
     pub halaman: u32,
 }
 

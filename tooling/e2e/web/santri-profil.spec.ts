@@ -13,8 +13,11 @@ import {
 /** Baris santri bernomor itu di daftar santri yang kedatangan sebelumnya belum diisi. */
 async function barisBelumDiisi(page: Page, nomor: string) {
     await page.getByRole('link', { name: 'Daftar santri', exact: true }).click();
-    await page.getByRole('link', { name: /belum diisi$/ }).click();
-    await expect(page.getByRole('link', { name: 'Tampilkan semua santri' })).toBeVisible();
+    await page.getByRole('link', { name: 'Kedatangan belum diisi' }).click();
+    await expect(page.getByRole('link', { name: 'Kedatangan belum diisi' })).toHaveAttribute(
+        'aria-current',
+        'true',
+    );
     return page.getByRole('row').filter({ hasText: nomor });
 }
 

@@ -4,6 +4,7 @@ mod buat_nomor_santri;
 mod cari_santri;
 mod daftarkan_santri;
 mod lihat_foto_santri;
+mod lihat_ringkasan_beranda;
 mod periksa_desa;
 mod ubah_domisili;
 mod ubah_kedatangan_sebelumnya;
@@ -14,6 +15,7 @@ pub use daftarkan_santri::{
     DaftarkanSantri, GagalDaftarkanSantri, HasilPendaftaran, Pendaftar, PortPendaftaran,
 };
 pub use lihat_foto_santri::LihatFotoSantri;
+pub use lihat_ringkasan_beranda::{LihatRingkasanBeranda, PermintaanBeranda};
 pub use ubah_domisili::{
     GagalUbahDomisili, HasilPindah, IsianKoreksi, IsianPindah, Pelaku, UbahDomisili,
 };

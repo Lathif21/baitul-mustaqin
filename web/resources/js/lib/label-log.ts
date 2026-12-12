@@ -1,0 +1,19 @@
+// Label kode aksi log aktivitas (LOG-04), dipakai halaman log dan beranda (D-68). Kode yang belum
+// punya label ditampilkan apa adanya.
+const LABEL_AKSI: Record<string, string> = {
+    login_berhasil: 'Login berhasil',
+    login_gagal: 'Login gagal',
+    akun_dibuat: 'Akun dibuat',
+    akun_dinonaktifkan: 'Akun dinonaktifkan',
+    akun_diaktifkan: 'Akun diaktifkan',
+    password_direset: 'Password direset',
+    santri_dibuat: 'Santri didaftarkan',
+    domisili_dipindah: 'Domisili dipindah',
+    alamat_dikoreksi: 'Alamat dikoreksi',
+    kedatangan_sebelumnya_diubah: 'Kedatangan sebelumnya diubah',
+    impor_dimulai: 'Impor data lama dimulai',
+};
+
+export function labelAksi(kode: string): string {
+    return LABEL_AKSI[kode] ?? kode;
+}

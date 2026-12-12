@@ -1,5 +1,6 @@
 //! Domain santri: pendaftaran (SAN-01), nomor santri (SAN-02), pencarian (SAN-03), domisili
-//! (SAN-04), profil dan kedatangan sebelumnya (SAN-05, SAN-06), dan foto (FOTO-02).
+//! (SAN-04), profil dan kedatangan sebelumnya (SAN-05, SAN-06), foto (FOTO-02), dan ringkasan
+//! beranda (D-68).
 
 mod domisili;
 mod foto;
@@ -11,6 +12,7 @@ mod pencarian;
 mod pendaftaran;
 mod periksa_isian;
 mod profil;
+mod ringkasan_beranda;
 
 use std::future::Future;
 
@@ -39,7 +41,12 @@ pub use pendaftaran::{
 pub use periksa_isian::{periksa_isian, rapikan_alamat};
 pub use profil::{
     BarisDaftar, DataDiriProfil, FilterDaftar, HalamanDaftar, KedatanganProfil, ProfilSantri,
-    UKURAN_HALAMAN_DAFTAR,
+    SaringanDaftar, UKURAN_HALAMAN_DAFTAR,
+};
+pub use ringkasan_beranda::{
+    AngkaSantri, BATAS_DAFTAR_BERANDA, BulanWib, JumlahWilayah, PendaftaranPerBulan,
+    RepositoriRingkasanBeranda, RingkasanBeranda, SantriBaruTerakhir, TahunGrafik, TingkatSebaran,
+    tahun_grafik,
 };
 
 #[derive(Debug, thiserror::Error)]
