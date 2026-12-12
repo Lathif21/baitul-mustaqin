@@ -5,6 +5,8 @@
 // WIB tidak memakai musim panas, jadi selisihnya tetap +07.00 di semua perangkat.
 const SELISIH_WIB_MS = 7 * 60 * 60 * 1000;
 
+const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
+
 const POLA_ISIAN = /^(\d{2})-(\d{2})-(\d{4})$/;
 
 export type HasilBacaTanggal = { sah: true; iso: string } | { sah: false };
@@ -30,9 +32,18 @@ export function formatWaktu(waktu: string): string {
 }
 
 export function formatTanggalWaktu(waktu: string): string {
+    return `${tanggalWib(waktu)} ${formatWaktu(waktu)}`;
+}
+
+/** Nama hari dan tanggal WIB, misalnya "Sabtu, 12-12-2026". */
+export function formatHariTanggal(waktu: string): string {
+    return `${NAMA_HARI[jamWib(waktu).getUTCDay()]}, ${tanggalWib(waktu)}`;
+}
+
+function tanggalWib(waktu: string): string {
     const wib = jamWib(waktu);
     const tanggal = `${duaDigit(wib.getUTCDate())}-${duaDigit(wib.getUTCMonth() + 1)}`;
-    return `${tanggal}-${wib.getUTCFullYear()} ${formatWaktu(waktu)}`;
+    return `${tanggal}-${wib.getUTCFullYear()}`;
 }
 
 /** Isian DD-MM-YYYY menjadi YYYY-MM-DD; tanggal yang tidak ada di kalender ditolak. */

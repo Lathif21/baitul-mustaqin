@@ -28,8 +28,8 @@ function simpan(): void {
 <template>
     <Head title="Kedatangan sebelumnya" />
     <LayoutUtama>
-        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke profil</Link>
-        <h1 class="text-2xl font-semibold">Kedatangan sebelumnya: {{ santri.nama }}</h1>
+        <Link :href="`/santri/${santri.id}`" class="tautan">Kembali ke profil</Link>
+        <h1 class="judul-halaman">Kedatangan sebelumnya: {{ santri.nama }}</h1>
         <p>Jumlah kedatangan sebelum memakai sistem ini. Kosongkan bila belum diketahui.</p>
         <p v-if="perluCek" role="status">
             Jumlah dari data lama ditandai perlu dicek. Menyimpan menghapus tanda ini.
@@ -41,13 +41,13 @@ function simpan(): void {
                 label="Jumlah kedatangan sebelumnya"
                 :galat="formulir.errors.jumlah"
             />
-            <p v-if="isMelebihiBatas" role="alert" class="text-amber-800">
+            <p v-if="isMelebihiBatas" role="alert" class="kotak-peringatan">
                 Melebihi batas wajar ({{ batasWajar }} kali sejak tanggal masuk pertama). Periksa
                 lagi sebelum menyimpan.
             </p>
             <button
                 type="submit"
-                class="self-start rounded bg-teal-700 px-4 py-2 text-white"
+                class="tombol tombol-utama self-start"
                 :disabled="formulir.processing"
             >
                 Simpan

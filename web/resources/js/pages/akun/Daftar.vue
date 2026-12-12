@@ -25,44 +25,50 @@ function ubahStatus(akun: BarisAkun): void {
     <Head title="Kelola akun" />
     <LayoutUtama>
         <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-semibold">Kelola akun</h1>
-            <Link href="/akun/buat" class="rounded bg-teal-700 px-4 py-2 text-white"
-                >Tambah akun</Link
-            >
+            <h1 class="judul-halaman">Kelola akun</h1>
+            <Link href="/akun/buat" class="tombol tombol-utama">Tambah akun</Link>
         </div>
-        <table class="w-full text-left">
-            <thead>
-                <tr class="border-b">
-                    <th class="py-2">Username</th>
-                    <th>Nama</th>
-                    <th>Jenis</th>
-                    <th>DPD</th>
-                    <th>Status</th>
-                    <th><span class="sr-only">Aksi</span></th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="satu in akun" :key="satu.id" class="border-b">
-                    <td class="py-2">{{ satu.username }}</td>
-                    <td>{{ satu.namaTampilan }}</td>
-                    <td>{{ namaRole[satu.role] }}</td>
-                    <td>{{ satu.namaDpd ?? '–' }}</td>
-                    <td>{{ satu.aktif ? 'Aktif' : 'Nonaktif' }}</td>
-                    <td class="space-x-3 text-right">
-                        <Link :href="`/akun/${satu.id}/password`" class="underline"
-                            >Reset password</Link
-                        >
-                        <button
-                            v-if="satu.id !== penggunaId"
-                            type="button"
-                            class="underline"
-                            @click="ubahStatus(satu)"
-                        >
-                            {{ satu.aktif ? 'Nonaktifkan' : 'Aktifkan' }}
-                        </button>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="bingkai-tabel">
+            <table class="tabel">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Nama</th>
+                        <th>Jenis</th>
+                        <th>DPD</th>
+                        <th>Status</th>
+                        <th><span class="sr-only">Aksi</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="satu in akun" :key="satu.id" class="border-b">
+                        <td>{{ satu.username }}</td>
+                        <td>{{ satu.namaTampilan }}</td>
+                        <td>{{ namaRole[satu.role] }}</td>
+                        <td>{{ satu.namaDpd ?? '–' }}</td>
+                        <td>
+                            <span
+                                class="label-status"
+                                :class="satu.aktif ? 'label-baik' : 'label-perhatian'"
+                                >{{ satu.aktif ? 'Aktif' : 'Nonaktif' }}</span
+                            >
+                        </td>
+                        <td class="space-x-3 text-right">
+                            <Link :href="`/akun/${satu.id}/password`" class="tautan"
+                                >Reset password</Link
+                            >
+                            <button
+                                v-if="satu.id !== penggunaId"
+                                type="button"
+                                class="tautan"
+                                @click="ubahStatus(satu)"
+                            >
+                                {{ satu.aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </LayoutUtama>
 </template>

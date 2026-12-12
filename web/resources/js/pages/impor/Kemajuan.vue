@@ -31,40 +31,42 @@ const kemajuan = computed(() => {
 <template>
     <Head title="Kemajuan impor" />
     <LayoutUtama>
-        <Link href="/impor" class="underline">Kembali ke impor data lama</Link>
-        <h1 class="text-2xl font-semibold">Kemajuan impor</h1>
+        <Link href="/impor" class="tautan">Kembali ke impor data lama</Link>
+        <h1 class="judul-halaman">Kemajuan impor</h1>
         <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
-            <dt class="text-gray-600">File</dt>
+            <dt class="teks-redup">File</dt>
             <dd>{{ batch.namaFile }}</dd>
-            <dt class="text-gray-600">Diunggah</dt>
+            <dt class="teks-redup">Diunggah</dt>
             <dd>{{ formatTanggalWaktu(batch.dibuat) }}</dd>
-            <dt class="text-gray-600">Status</dt>
+            <dt class="teks-redup">Status</dt>
             <dd>{{ labelStatusBatch[batch.status] }}</dd>
-            <dt class="text-gray-600">Baris terbaca</dt>
+            <dt class="teks-redup">Baris terbaca</dt>
             <dd>{{ batch.terbaca }}</dd>
-            <dt class="text-gray-600">Baris gagal dibaca</dt>
+            <dt class="teks-redup">Baris gagal dibaca</dt>
             <dd>{{ batch.gagal }}</dd>
         </dl>
         <p v-if="kemajuan" role="status">{{ kemajuan }}</p>
-        <p v-if="batch.alasanGagal" class="text-red-700" role="alert">
+        <p v-if="batch.alasanGagal" class="font-medium text-bahaya" role="alert">
             {{ pesanAlasanImpor(batch.alasanGagal) }}
         </p>
         <section v-if="barisGagal.length > 0" class="space-y-2">
-            <h2 class="text-lg font-semibold">Baris yang gagal dibaca</h2>
-            <table class="w-full text-left">
-                <thead>
-                    <tr class="border-b">
-                        <th class="py-2">Baris</th>
-                        <th>Alasan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="satu in barisGagal" :key="satu.nomorBaris" class="border-b">
-                        <td class="py-2">{{ satu.nomorBaris }}</td>
-                        <td>{{ pesanAlasanImpor(satu.alasan) }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <h2 class="judul-bagian">Baris yang gagal dibaca</h2>
+            <div class="bingkai-tabel">
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th>Baris</th>
+                            <th>Alasan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="satu in barisGagal" :key="satu.nomorBaris" class="border-b">
+                            <td>{{ satu.nomorBaris }}</td>
+                            <td>{{ pesanAlasanImpor(satu.alasan) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </LayoutUtama>
 </template>

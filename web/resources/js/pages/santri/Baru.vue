@@ -46,7 +46,7 @@ function simpan(): void {
 <template>
     <Head title="Daftarkan santri" />
     <LayoutUtama>
-        <h1 class="text-2xl font-semibold">Daftarkan santri</h1>
+        <h1 class="judul-halaman">Daftarkan santri</h1>
         <form class="max-w-2xl space-y-4" novalidate @submit.prevent="simpan">
             <IsianTeks
                 id="nama"
@@ -55,14 +55,14 @@ function simpan(): void {
                 :galat="formulir.errors.nama"
             />
             <fieldset>
-                <legend class="text-sm font-medium">Jenis kelamin</legend>
+                <legend class="label-isian">Jenis kelamin</legend>
                 <label class="mr-4">
                     <input v-model="formulir.jenis_kelamin" type="radio" value="L" /> Laki-laki
                 </label>
                 <label>
                     <input v-model="formulir.jenis_kelamin" type="radio" value="P" /> Perempuan
                 </label>
-                <p v-if="formulir.errors.jenis_kelamin" class="text-sm text-red-700">
+                <p v-if="formulir.errors.jenis_kelamin" class="pesan-galat">
                     {{ formulir.errors.jenis_kelamin }}
                 </p>
             </fieldset>
@@ -75,7 +75,7 @@ function simpan(): void {
                 />
                 <div>
                     <IsianTanggal v-model="formulir.tanggal_lahir" label="Tanggal lahir" />
-                    <p v-if="formulir.errors.tanggal_lahir" class="text-sm text-red-700">
+                    <p v-if="formulir.errors.tanggal_lahir" class="pesan-galat">
                         {{ formulir.errors.tanggal_lahir }}
                     </p>
                 </div>
@@ -90,7 +90,7 @@ function simpan(): void {
                 <Link
                     v-if="pemilikNik && formulir.errors.nik"
                     :href="`/santri/${pemilikNik}`"
-                    class="text-sm underline"
+                    class="tautan text-base"
                 >
                     Buka profil santri pemilik NIK ini
                 </Link>
@@ -136,15 +136,11 @@ function simpan(): void {
                     <input v-model="formulir.persetujuan" type="checkbox" class="mt-1" />
                     Santri menyetujui data pribadinya diolah untuk keperluan Baitul Mustaqin
                 </label>
-                <p v-if="formulir.errors.persetujuan" class="text-sm text-red-700">
+                <p v-if="formulir.errors.persetujuan" class="pesan-galat">
                     {{ formulir.errors.persetujuan }}
                 </p>
             </div>
-            <button
-                type="submit"
-                class="rounded bg-teal-700 px-4 py-2 text-white"
-                :disabled="formulir.processing"
-            >
+            <button type="submit" class="tombol tombol-utama" :disabled="formulir.processing">
                 Simpan
             </button>
         </form>

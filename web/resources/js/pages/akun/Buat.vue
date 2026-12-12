@@ -40,7 +40,7 @@ function simpan(): void {
     <Head title="Tambah akun" />
     <LayoutUtama>
         <div class="max-w-lg">
-            <h1 class="text-2xl font-semibold">Tambah akun</h1>
+            <h1 class="judul-halaman">Tambah akun</h1>
             <form class="mt-6 space-y-4" novalidate @submit.prevent="simpan">
                 <IsianTeks
                     id="username"
@@ -55,7 +55,7 @@ function simpan(): void {
                     :galat="formulir.errors.nama_tampilan"
                 />
                 <fieldset>
-                    <legend class="text-sm font-medium">Jenis akun</legend>
+                    <legend class="label-isian">Jenis akun</legend>
                     <label class="mr-4"
                         ><input v-model="formulir.role" type="radio" value="dpd" /> DPD</label
                     >
@@ -64,11 +64,11 @@ function simpan(): void {
                     >
                 </fieldset>
                 <div v-if="formulir.role === 'dpd'">
-                    <label for="kode_kabkota" class="block text-sm font-medium">Kab/kota DPD</label>
+                    <label for="kode_kabkota" class="label-isian">Kab/kota DPD</label>
                     <select
                         id="kode_kabkota"
                         v-model="formulir.kode_kabkota"
-                        class="mt-1 w-full rounded border px-3 py-2"
+                        class="isian mt-1 w-full"
                     >
                         <option value="" disabled>Pilih kab/kota</option>
                         <optgroup
@@ -81,7 +81,7 @@ function simpan(): void {
                             </option>
                         </optgroup>
                     </select>
-                    <p v-if="formulir.errors.kode_kabkota" class="mt-1 text-sm text-red-700">
+                    <p v-if="formulir.errors.kode_kabkota" class="pesan-galat">
                         {{ formulir.errors.kode_kabkota }}
                     </p>
                 </div>
@@ -103,12 +103,12 @@ function simpan(): void {
                 <div class="flex items-center gap-4">
                     <button
                         type="submit"
-                        class="rounded bg-teal-700 px-4 py-2 text-white"
+                        class="tombol tombol-utama"
                         :disabled="formulir.processing"
                     >
                         Simpan
                     </button>
-                    <Link href="/akun" class="underline">Batal</Link>
+                    <Link href="/akun" class="tautan">Batal</Link>
                 </div>
             </form>
         </div>

@@ -1,6 +1,8 @@
 @import 'tailwindcss';
+@import '@baitul-mustaqin/ui/tema.css';
 
 @source '../js';
+@source '../../../packages/ui/src';
 
 @source not '../../src';
 @source not '../../storage';

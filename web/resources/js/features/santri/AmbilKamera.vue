@@ -35,7 +35,7 @@ function jepret(): void {
 
 <template>
     <div class="space-y-3">
-        <p v-if="galat" role="alert" class="text-sm text-red-700">{{ galat }}</p>
+        <p v-if="galat" role="alert" class="pesan-galat">{{ galat }}</p>
         <video
             v-else
             ref="video"
@@ -50,13 +50,13 @@ function jepret(): void {
             <button
                 v-if="!galat"
                 type="button"
-                class="rounded bg-teal-700 px-3 py-1 text-white disabled:opacity-50"
+                class="tombol tombol-utama tombol-kecil"
                 :disabled="!isSiap"
                 @click="jepret"
             >
                 Jepret
             </button>
-            <button type="button" class="rounded border px-3 py-1" @click="emit('batal')">
+            <button type="button" class="tombol tombol-garis tombol-kecil" @click="emit('batal')">
                 Tutup kamera
             </button>
         </div>

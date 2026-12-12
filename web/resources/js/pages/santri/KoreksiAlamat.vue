@@ -40,9 +40,9 @@ function simpan(): void {
 <template>
     <Head title="Koreksi alamat" />
     <LayoutUtama>
-        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke profil</Link>
-        <h1 class="text-2xl font-semibold">Koreksi alamat: {{ santri.nama }}</h1>
-        <p class="text-sm text-gray-700">
+        <Link :href="`/santri/${santri.id}`" class="tautan">Kembali ke profil</Link>
+        <h1 class="judul-halaman">Koreksi alamat: {{ santri.nama }}</h1>
+        <p class="teks-redup">
             Untuk santri yang pindah rumah, pakai "Pindah domisili" agar alamat lama tersimpan di
             riwayat.
         </p>
@@ -57,11 +57,7 @@ function simpan(): void {
                 :galat="formulir.errors"
                 @pilih="muatWilayah"
             />
-            <button
-                type="submit"
-                class="rounded bg-teal-700 px-4 py-2 text-white"
-                :disabled="formulir.processing"
-            >
+            <button type="submit" class="tombol tombol-utama" :disabled="formulir.processing">
                 Simpan koreksi
             </button>
         </form>

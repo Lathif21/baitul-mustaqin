@@ -4,6 +4,7 @@
 export { default as IsianTanggal } from './IsianTanggal.vue';
 export {
     bacaTanggal,
+    formatHariTanggal,
     formatTanggal,
     formatTanggalWaktu,
     formatWaktu,

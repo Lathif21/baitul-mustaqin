@@ -15,18 +15,18 @@ defineProps<{ santriId: string; kedatangan: Kedatangan; bolehUbah: boolean }>();
 </script>
 
 <template>
-    <section>
-        <h2 class="text-lg font-semibold">Kedatangan</h2>
+    <section class="kartu">
+        <h2 class="judul-bagian">Kedatangan</h2>
         <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-            <dt class="font-medium">Status kedatangan</dt>
+            <dt class="teks-redup">Status kedatangan</dt>
             <dd>{{ kedatangan.status }}</dd>
-            <dt class="font-medium">Kedatangan sebelumnya</dt>
+            <dt class="teks-redup">Kedatangan sebelumnya</dt>
             <dd>
                 <span v-if="kedatangan.sebelumnya !== null">{{ kedatangan.sebelumnya }} kali</span>
                 <strong v-else>Belum diisi</strong>
                 <strong v-if="kedatangan.perluCek"> · Perlu dicek (melebihi batas wajar)</strong>
             </dd>
-            <dt class="font-medium">Tanggal masuk pertama</dt>
+            <dt class="teks-redup">Tanggal masuk pertama</dt>
             <dd>
                 {{
                     kedatangan.tanggalMasukPertama
@@ -38,7 +38,7 @@ defineProps<{ santriId: string; kedatangan: Kedatangan; bolehUbah: boolean }>();
         <Link
             v-if="bolehUbah"
             :href="`/santri/${santriId}/kedatangan-sebelumnya`"
-            class="mt-2 inline-block underline"
+            class="tautan mt-2 inline-block"
         >
             {{
                 kedatangan.sebelumnya === null

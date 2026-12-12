@@ -19,10 +19,12 @@ const tampil = computed(() => pesan[props.error.status] ?? umum);
 
 <template>
     <Head :title="tampil.judul" />
-    <main class="mx-auto mt-24 max-w-xl space-y-2 p-8">
-        <p class="text-gray-600">Kode {{ error.status }}</p>
-        <h1 class="text-2xl font-semibold">{{ tampil.judul }}</h1>
-        <p>{{ tampil.isi }}</p>
-        <Link href="/" class="inline-block underline">Kembali ke beranda</Link>
+    <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-12">
+        <div class="kartu space-y-3 p-8">
+            <p class="teks-redup">Kode {{ error.status }}</p>
+            <h1 class="judul-halaman">{{ tampil.judul }}</h1>
+            <p>{{ tampil.isi }}</p>
+            <Link href="/" class="tautan inline-block">Kembali ke beranda</Link>
+        </div>
     </main>
 </template>

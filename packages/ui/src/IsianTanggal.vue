@@ -31,7 +31,7 @@ function periksa(): void {
 </script>
 
 <template>
-    <div class="flex flex-col text-sm">
+    <div class="flex flex-col gap-1 font-semibold">
         <label :for="id">{{ props.label }}</label>
         <input
             :id="id"
@@ -41,11 +41,11 @@ function periksa(): void {
             placeholder="DD-MM-YYYY"
             :aria-invalid="isSalah"
             :aria-describedby="isSalah ? `${id}-galat` : undefined"
-            class="rounded border px-2 py-1"
+            class="isian"
             @input="perbarui"
             @blur="periksa"
         />
-        <span v-if="isSalah" :id="`${id}-galat`" class="text-red-700">
+        <span v-if="isSalah" :id="`${id}-galat`" class="font-medium text-bahaya">
             Tanggal harus DD-MM-YYYY, misalnya 06-12-2026.
         </span>
     </div>

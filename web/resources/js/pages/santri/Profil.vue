@@ -52,8 +52,8 @@ const data = computed(() => props.santri.dataDiri);
 <template>
     <Head title="Profil santri" />
     <LayoutUtama>
-        <Link href="/santri" class="underline">Kembali ke daftar santri</Link>
-        <div class="flex flex-wrap gap-6">
+        <Link href="/santri" class="tautan">Kembali ke daftar santri</Link>
+        <div class="kartu flex flex-wrap gap-6">
             <img
                 v-if="santri.adaFoto"
                 :src="`/santri/${santri.id}/foto`"
@@ -61,30 +61,36 @@ const data = computed(() => props.santri.dataDiri);
                 class="h-40 w-30 rounded border object-cover"
             />
             <div>
-                <h1 class="text-2xl font-semibold">{{ santri.nama }}</h1>
+                <h1 class="judul-halaman">{{ santri.nama }}</h1>
                 <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                    <dt class="font-medium">Nomor santri</dt>
+                    <dt class="teks-redup">Nomor santri</dt>
                     <dd>{{ santri.nomor ?? '-' }}</dd>
-                    <dt class="font-medium">NIK</dt>
+                    <dt class="teks-redup">NIK</dt>
                     <dd>{{ data.nik ?? '-' }} ({{ LABEL_STATUS_NIK[santri.statusNik] }})</dd>
-                    <dt class="font-medium">Jenis kelamin</dt>
+                    <dt class="teks-redup">Jenis kelamin</dt>
                     <dd>{{ LABEL_JENIS_KELAMIN[santri.jenisKelamin] }}</dd>
-                    <dt class="font-medium">Tempat, tanggal lahir</dt>
+                    <dt class="teks-redup">Tempat, tanggal lahir</dt>
                     <dd>{{ lahir }}</dd>
-                    <dt class="font-medium">Pekerjaan</dt>
+                    <dt class="teks-redup">Pekerjaan</dt>
                     <dd>{{ data.pekerjaan ?? '-' }}</dd>
-                    <dt class="font-medium">No. HP</dt>
+                    <dt class="teks-redup">No. HP</dt>
                     <dd>{{ data.noHp ?? '-' }}</dd>
-                    <dt class="font-medium">Email</dt>
+                    <dt class="teks-redup">Email</dt>
                     <dd>{{ data.email ?? '-' }}</dd>
-                    <dt class="font-medium">Domisili</dt>
+                    <dt class="teks-redup">Domisili</dt>
                     <dd>{{ alamat }}</dd>
                 </dl>
                 <nav aria-label="Ubah domisili" class="mt-3 flex gap-4">
-                    <Link :href="`/santri/${santri.id}/domisili/pindah`" class="underline">
+                    <Link
+                        :href="`/santri/${santri.id}/domisili/pindah`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
                         Pindah domisili
                     </Link>
-                    <Link :href="`/santri/${santri.id}/domisili/koreksi`" class="underline">
+                    <Link
+                        :href="`/santri/${santri.id}/domisili/koreksi`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
                         Koreksi alamat
                     </Link>
                 </nav>

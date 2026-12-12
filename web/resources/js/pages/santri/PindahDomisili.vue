@@ -41,12 +41,12 @@ function simpan(): void {
 <template>
     <Head title="Pindah domisili" />
     <LayoutUtama>
-        <Link :href="`/santri/${santri.id}`" class="underline">Kembali ke profil</Link>
-        <h1 class="text-2xl font-semibold">Pindah domisili: {{ santri.nama }}</h1>
+        <Link :href="`/santri/${santri.id}`" class="tautan">Kembali ke profil</Link>
+        <h1 class="judul-halaman">Pindah domisili: {{ santri.nama }}</h1>
         <form class="max-w-2xl space-y-4" novalidate @submit.prevent="simpan">
             <div>
                 <IsianTanggal v-model="formulir.tanggal_pindah" label="Tanggal pindah" />
-                <p v-if="formulir.errors.tanggal_pindah" class="text-sm text-red-700">
+                <p v-if="formulir.errors.tanggal_pindah" class="pesan-galat">
                     {{ formulir.errors.tanggal_pindah }}
                 </p>
             </div>
@@ -60,15 +60,11 @@ function simpan(): void {
                 :galat="formulir.errors"
                 @pilih="muatWilayah"
             />
-            <p v-if="isKeluarWilayah" role="alert" class="rounded border border-amber-600 p-3">
+            <p v-if="isKeluarWilayah" role="alert" class="kotak-peringatan">
                 Kab/kota tujuan di luar wilayah Anda. Setelah disimpan, santri ini tidak lagi
                 terlihat oleh Anda.
             </p>
-            <button
-                type="submit"
-                class="rounded bg-teal-700 px-4 py-2 text-white"
-                :disabled="formulir.processing"
-            >
+            <button type="submit" class="tombol tombol-utama" :disabled="formulir.processing">
                 Simpan pindah domisili
             </button>
         </form>

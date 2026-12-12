@@ -13,24 +13,30 @@ defineProps<{ riwayat: BarisRiwayat[] }>();
 </script>
 
 <template>
-    <section>
-        <h2 class="text-lg font-semibold">Riwayat domisili</h2>
-        <table class="w-full text-left">
-            <thead>
-                <tr class="border-b">
-                    <th class="py-2">Berlaku</th>
-                    <th>Domisili</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="baris in riwayat" :key="baris.berlakuSejak" class="border-b">
-                    <td class="py-2 whitespace-nowrap">
-                        {{ formatTanggal(baris.berlakuSejak) }} –
-                        {{ baris.berlakuSampai ? formatTanggal(baris.berlakuSampai) : 'sekarang' }}
-                    </td>
-                    <td>{{ teksDomisili(baris.domisili) }}</td>
-                </tr>
-            </tbody>
-        </table>
+    <section class="space-y-3">
+        <h2 class="judul-bagian">Riwayat domisili</h2>
+        <div class="bingkai-tabel">
+            <table class="tabel">
+                <thead>
+                    <tr>
+                        <th>Berlaku</th>
+                        <th>Domisili</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="baris in riwayat" :key="baris.berlakuSejak">
+                        <td class="whitespace-nowrap">
+                            {{ formatTanggal(baris.berlakuSejak) }} –
+                            {{
+                                baris.berlakuSampai
+                                    ? formatTanggal(baris.berlakuSampai)
+                                    : 'sekarang'
+                            }}
+                        </td>
+                        <td>{{ teksDomisili(baris.domisili) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </template>

@@ -37,11 +37,11 @@ function pilih(tingkat: Tingkat, event: Event): void {
 
 <template>
     <fieldset class="grid gap-3 sm:grid-cols-2">
-        <legend class="text-sm font-medium">Domisili</legend>
-        <label class="flex flex-col text-sm">
+        <legend class="label-isian">Domisili</legend>
+        <label class="flex flex-col gap-1 font-semibold">
             Provinsi
             <select
-                class="mt-1 rounded border px-3 py-2"
+                class="isian mt-1"
                 :value="wilayah.terpilih.provinsi ?? ''"
                 :disabled="tetap"
                 @change="pilih('provinsi', $event)"
@@ -52,10 +52,10 @@ function pilih(tingkat: Tingkat, event: Event): void {
                 </option>
             </select>
         </label>
-        <label class="flex flex-col text-sm">
+        <label class="flex flex-col gap-1 font-semibold">
             Kab/kota
             <select
-                class="mt-1 rounded border px-3 py-2"
+                class="isian mt-1"
                 :value="wilayah.terpilih.kabkota ?? ''"
                 :disabled="tetap"
                 @change="pilih('kabkota', $event)"
@@ -66,10 +66,10 @@ function pilih(tingkat: Tingkat, event: Event): void {
                 </option>
             </select>
         </label>
-        <label class="flex flex-col text-sm">
+        <label class="flex flex-col gap-1 font-semibold">
             Kecamatan
             <select
-                class="mt-1 rounded border px-3 py-2"
+                class="isian mt-1"
                 :value="wilayah.terpilih.kecamatan ?? ''"
                 @change="pilih('kecamatan', $event)"
             >
@@ -79,15 +79,15 @@ function pilih(tingkat: Tingkat, event: Event): void {
                 </option>
             </select>
         </label>
-        <label class="flex flex-col text-sm">
+        <label class="flex flex-col gap-1 font-semibold">
             Desa/kelurahan
-            <select v-model="kodeDesa" class="mt-1 rounded border px-3 py-2">
+            <select v-model="kodeDesa" class="isian mt-1">
                 <option value="">Pilih desa/kelurahan</option>
                 <option v-for="satu in wilayah.desa" :key="satu.kode" :value="satu.kode">
                     {{ satu.nama }}
                 </option>
             </select>
         </label>
-        <p v-if="galat" class="text-sm text-red-700 sm:col-span-2">{{ galat }}</p>
+        <p v-if="galat" class="pesan-galat sm:col-span-2">{{ galat }}</p>
     </fieldset>
 </template>

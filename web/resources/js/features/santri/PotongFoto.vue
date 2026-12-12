@@ -90,7 +90,7 @@ function pakai(): void {
     <div class="space-y-3">
         <p class="text-sm">Geser foto agar wajah berada di dalam bingkai, lalu atur perbesaran.</p>
         <div
-            class="relative touch-none overflow-hidden rounded border-2 border-teal-700 bg-gray-100"
+            class="relative touch-none overflow-hidden rounded border-2 border-utama bg-gray-100"
             :style="{ width: `${BINGKAI.lebar}px`, height: `${BINGKAI.tinggi}px` }"
             data-testid="bingkai-foto"
             @pointerdown="mulaiSeret"
@@ -122,13 +122,13 @@ function pakai(): void {
             <!-- Aktif setelah gambar termuat: sebelum itu belum ada ukuran untuk di-crop. -->
             <button
                 type="button"
-                class="rounded bg-teal-700 px-3 py-1 text-white disabled:opacity-50"
+                class="tombol tombol-utama tombol-kecil"
                 :disabled="ruang === null || isMemproses"
                 @click="pakai"
             >
                 Pakai foto
             </button>
-            <button type="button" class="rounded border px-3 py-1" @click="emit('batal')">
+            <button type="button" class="tombol tombol-garis tombol-kecil" @click="emit('batal')">
                 Batal
             </button>
             <p v-if="isMemproses" aria-live="polite" class="text-sm">Memproses foto…</p>

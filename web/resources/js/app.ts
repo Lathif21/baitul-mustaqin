@@ -5,5 +5,5 @@ const namaAplikasi = 'Baitul Mustaqin';
 
 void createInertiaApp({
     title: (judul) => (judul ? `${judul} - ${namaAplikasi}` : namaAplikasi),
-    progress: { color: '#0f766e' },
+    progress: { color: '#166534' },
 });

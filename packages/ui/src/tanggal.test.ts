@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { bacaTanggal, formatTanggal, formatTanggalWaktu, formatWaktu } from './tanggal';
+import {
+    bacaTanggal,
+    formatHariTanggal,
+    formatTanggal,
+    formatTanggalWaktu,
+    formatWaktu,
+} from './tanggal';
 
 describe('UI-02 format tanggal dan waktu WIB', () => {
     it('menampilkan tanggal kalender sebagai DD-MM-YYYY tanpa geser zona', () => {
@@ -16,6 +22,14 @@ describe('UI-02 format tanggal dan waktu WIB', () => {
 
     it('menerima waktu dengan selisih zona selain UTC', () => {
         expect(formatTanggalWaktu('2026-12-06T09:00:00+02:00')).toBe('06-12-2026 14:00 WIB');
+    });
+
+    it('menampilkan nama hari WIB di depan tanggal', () => {
+        expect(formatHariTanggal('2026-12-12T03:00:00Z')).toBe('Sabtu, 12-12-2026');
+    });
+
+    it('memakai hari WIB bila waktu WIB sudah lewat tengah malam', () => {
+        expect(formatHariTanggal('2026-12-12T18:00:00Z')).toBe('Minggu, 13-12-2026');
     });
 });
 
