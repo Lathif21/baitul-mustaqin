@@ -15,5 +15,7 @@ pub mod memori_domisili;
 #[cfg(test)]
 pub mod memori_kedatangan;
 #[cfg(test)]
+pub mod memori_lengkapi_nik;
+#[cfg(test)]
 pub mod memori_santri_lama;
 pub mod use_cases;

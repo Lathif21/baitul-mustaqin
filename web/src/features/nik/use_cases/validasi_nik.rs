@@ -1,15 +1,17 @@
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::nik::domain::{
-    BagianTidakCocok, DataPembanding, Nik, NikBukanEnamBelasDigit, PemilikNik, RepositoriPemilikNik,
+    BagianTidakCocok, Nik, NikBukanEnamBelasDigit, PembandingSebagian, PemilikNik,
+    RepositoriPemilikNik,
 };
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
-/// NIK yang diketik beserta data santri pembandingnya. `santri_id` diisi saat mengubah santri,
-/// agar NIK santri itu sendiri tidak dianggap sudah dipakai.
+/// NIK yang diketik beserta data santri pembandingnya; bagian tanggal lahir yang tidak diketahui
+/// tidak dicek (NIK-03, D-74). `santri_id` diisi saat mengubah santri, agar NIK santri itu sendiri
+/// tidak dianggap sudah dipakai.
 pub struct IsianNik {
     pub nik: String,
-    pub pembanding: DataPembanding,
+    pub pembanding: PembandingSebagian,
     pub santri_id: Option<String>,
 }
 
@@ -67,13 +69,13 @@ impl<W: RepositoriWilayah, P: RepositoriPemilikNik> ValidasiNik<W, P> {
     async fn bagian_tidak_cocok(
         &self,
         nik: &Nik,
-        pembanding: &DataPembanding,
+        pembanding: &PembandingSebagian,
     ) -> Result<Vec<BagianTidakCocok>, GalatPenyimpanan> {
         let mut bagian = Vec::new();
         if !self.is_kecamatan_ada(nik.kode_kecamatan()).await? {
             bagian.push(BagianTidakCocok::Kecamatan);
         }
-        bagian.extend(nik.bagian_tidak_cocok(pembanding));
+        bagian.extend(nik.bagian_tidak_cocok_sebagian(pembanding));
         Ok(bagian)
     }
 

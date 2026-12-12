@@ -71,6 +71,15 @@ pub struct PembandingSebagian {
     pub jenis_kelamin: JenisKelamin,
 }
 
+impl From<DataPembanding> for PembandingSebagian {
+    fn from(data: DataPembanding) -> Self {
+        Self {
+            lahir: LahirDiketahui::Tanggal(data.tanggal_lahir),
+            jenis_kelamin: data.jenis_kelamin,
+        }
+    }
+}
+
 impl Nik {
     pub fn dari(nilai: &str) -> Result<Self, NikBukanEnamBelasDigit> {
         let nilai = nilai.trim();
@@ -96,10 +105,7 @@ impl Nik {
     /// data wilayah. Tanggal dibaca menurut penanda di NIK, agar satu kesalahan tidak terhitung
     /// dua kali.
     pub fn bagian_tidak_cocok(&self, data: &DataPembanding) -> Vec<BagianTidakCocok> {
-        self.bagian_tidak_cocok_sebagian(&PembandingSebagian {
-            lahir: LahirDiketahui::Tanggal(data.tanggal_lahir),
-            jenis_kelamin: data.jenis_kelamin,
-        })
+        self.bagian_tidak_cocok_sebagian(&PembandingSebagian::from(*data))
     }
 
     /// Seperti [`Nik::bagian_tidak_cocok`], tetapi bagian tanggal lahir yang tidak diketahui

@@ -26,10 +26,11 @@ pub enum Aksi {
     CalonDuplikatDitolak,
     IzinDiterbitkan,
     IzinDibatalkan,
+    NikDilengkapi,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 16] = [
+    pub const SEMUA: [Self; 17] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
@@ -46,6 +47,7 @@ impl Aksi {
         Self::CalonDuplikatDitolak,
         Self::IzinDiterbitkan,
         Self::IzinDibatalkan,
+        Self::NikDilengkapi,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -66,6 +68,7 @@ impl Aksi {
             Self::CalonDuplikatDitolak => "calon_duplikat_ditolak",
             Self::IzinDiterbitkan => "izin_diterbitkan",
             Self::IzinDibatalkan => "izin_dibatalkan",
+            Self::NikDilengkapi => "nik_dilengkapi",
         }
     }
 

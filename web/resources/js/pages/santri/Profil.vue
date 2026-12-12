@@ -70,7 +70,16 @@ const data = computed(() => props.santri.dataDiri);
                     <dt class="teks-redup">Nomor santri</dt>
                     <dd>{{ santri.nomor ?? '-' }}</dd>
                     <dt class="teks-redup">NIK</dt>
-                    <dd>{{ data.nik ?? '-' }} ({{ LABEL_STATUS_NIK[santri.statusNik] }})</dd>
+                    <dd>
+                        {{ data.nik ?? '-' }} ({{ LABEL_STATUS_NIK[santri.statusNik] }})
+                        <Link
+                            v-if="santri.statusNik === 'belum_diisi'"
+                            :href="`/santri/${santri.id}/nik`"
+                            class="tautan"
+                        >
+                            Lengkapi NIK
+                        </Link>
+                    </dd>
                     <dt class="teks-redup">Jenis kelamin</dt>
                     <dd>{{ LABEL_JENIS_KELAMIN[santri.jenisKelamin] }}</dd>
                     <dt class="teks-redup">Tempat, tanggal lahir</dt>

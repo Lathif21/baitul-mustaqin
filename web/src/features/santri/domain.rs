@@ -8,6 +8,7 @@ mod foto;
 mod jenis_kelamin;
 mod kedatangan_sebelumnya;
 mod kontak;
+mod lengkapi_nik;
 mod nomor_santri;
 mod pencarian;
 mod pendaftaran;
@@ -34,6 +35,7 @@ pub use foto::{
 pub use jenis_kelamin::JenisKelamin;
 pub use kedatangan_sebelumnya::{StatusKedatangan, batas_wajar, status_dari_sebelumnya};
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
+pub use lengkapi_nik::{NikDilengkapi, SantriUntukNik};
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};
 pub use pencarian::{
     BATAS_HASIL_CARI, DomisiliTampil, HasilCari, KataKunciSantri, KataKunciTidakSah,
@@ -177,6 +179,21 @@ pub trait RepositoriCalonDuplikat {
         gabungan: &Penggabungan,
         oleh: &str,
     ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
+}
+
+/// Port pelengkapan NIK (NIK-03, D-74). `untuk_nik` menerima cakupan wajib (D-55).
+pub trait RepositoriLengkapiNik {
+    fn untuk_nik(
+        &self,
+        santri_id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Option<SantriUntukNik>, GalatPenyimpanan>> + Send;
+
+    /// Menyimpan NIK hanya bila santri masih tanpa NIK; `false` bila sudah terisi lebih dulu.
+    fn simpan_nik(
+        &self,
+        nik: &NikDilengkapi,
+    ) -> impl Future<Output = Result<bool, GagalSimpanSantri>> + Send;
 }
 
 /// Port domisili santri (SAN-04). `terkini` menerima cakupan wajib (D-55); adaptor database

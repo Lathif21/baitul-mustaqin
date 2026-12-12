@@ -11,6 +11,7 @@ mod impor;
 mod impor_ulang;
 mod izin;
 mod kelola_akun;
+mod lengkapi_nik;
 mod log;
 mod nik;
 mod pencocokan_kabkota;

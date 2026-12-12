@@ -3,8 +3,9 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri, foto_santri,
-    impor, izin, kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pencocokan_kabkota,
-    pindah_domisili, profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor,
+    impor, izin, kedatangan_sebelumnya, kelola_akun, koreksi_alamat, lengkapi_nik, log,
+    pencocokan_kabkota, pindah_domisili, profil_santri, putuskan_duplikat, reset_password,
+    santri_baru, simpan_impor,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -38,6 +39,8 @@ fn rute_santri(route: &mut Router) {
     route.get("/santri/duplikat/{calon}", calon_duplikat::show);
     route.get("/santri/{santri}", profil_santri::show);
     route.get("/santri/{santri}/foto", foto_santri::show);
+    route.get("/santri/{santri}/nik", lengkapi_nik::edit);
+    route.post("/santri/{santri}/nik", lengkapi_nik::update);
     route.get("/santri/{santri}/domisili/pindah", pindah_domisili::create);
     route.post("/santri/{santri}/domisili/pindah", pindah_domisili::store);
     route.get("/santri/{santri}/domisili/koreksi", koreksi_alamat::create);

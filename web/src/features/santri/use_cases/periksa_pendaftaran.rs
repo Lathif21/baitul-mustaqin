@@ -12,13 +12,9 @@ use crate::features::santri::domain::{
 };
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
+use super::super::galat_nik::{galat_nik, pemilik_terlihat};
 use super::super::periksa_desa::kabkota_desa;
 use super::{DaftarkanSantri, GagalDaftarkanSantri, Pendaftar, Terperiksa};
-
-const NIK_DIPAKAI: GalatBidang = GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai");
-/// Pemilik NIK berada di wilayah pengguna; pesannya mengarahkan untuk mencari santri itu.
-const NIK_DIPAKAI_DI_WILAYAH: GalatBidang =
-    GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai_di_wilayah");
 
 /// Kumpulan kesalahan isian; setiap pemeriksaan menambahkan kesalahannya ke sini.
 #[derive(Default)]
@@ -106,7 +102,8 @@ where
             pembanding: DataPembanding {
                 tanggal_lahir: data.tanggal_lahir,
                 jenis_kelamin: data.jenis_kelamin,
-            },
+            }
+            .into(),
             santri_id: None,
         };
         match self.port.validasi_nik.jalankan(&isian, cakupan).await {
@@ -134,30 +131,5 @@ fn periksa_foto_santri(isi: &[u8]) -> Result<(), Vec<GalatBidang>> {
     match periksa_foto(isi) {
         Ok(_) => Ok(()),
         Err(galat) => Err(vec![GalatBidang::baru(BidangSantri::Foto, &galat)]),
-    }
-}
-
-fn galat_nik(galat: &GagalValidasiNik) -> Vec<GalatBidang> {
-    match galat {
-        GagalValidasiNik::BukanEnamBelasDigit(galat) => {
-            vec![GalatBidang::baru(BidangSantri::Nik, galat)]
-        }
-        GagalValidasiNik::TidakCocok(bagian) => bagian
-            .iter()
-            .map(|bagian| GalatBidang::baru(BidangSantri::Nik, bagian))
-            .collect(),
-        GagalValidasiNik::SudahDipakai { santri_id: Some(_) } => vec![NIK_DIPAKAI_DI_WILAYAH],
-        GagalValidasiNik::SudahDipakai { santri_id: None } => vec![NIK_DIPAKAI],
-        GagalValidasiNik::Penyimpanan(galat) => vec![GalatBidang::baru(BidangSantri::Nik, galat)],
-    }
-}
-
-/// Pemilik NIK yang terlihat oleh pengguna, untuk tautan ke profilnya (NIK-02).
-fn pemilik_terlihat(galat: GagalValidasiNik) -> Option<String> {
-    match galat {
-        GagalValidasiNik::SudahDipakai { santri_id } => santri_id,
-        GagalValidasiNik::BukanEnamBelasDigit(_)
-        | GagalValidasiNik::TidakCocok(_)
-        | GagalValidasiNik::Penyimpanan(_) => None,
     }
 }

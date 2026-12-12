@@ -71,9 +71,29 @@ async function imporUlang(page: Page): Promise<void> {
     await expect(page.getByText('Santri diperbarui').locator('+ dd')).toHaveText('6');
 }
 
+/** NIK sintetis putri Kec. Batu (357901); tanggal lahir Siti hanya tahun, jadi tidak dicek. */
+const NIK_SITI = '3579014101990001';
+
+/** Admin melengkapi NIK santri lama Siti (baris 6) dari profilnya (NIK-03, D-74). */
+async function lengkapiNikSantriLama(page: Page, halamanBatch: string): Promise<void> {
+    await page.goto(halamanBatch);
+    const baris = page
+        .getByRole('row')
+        .filter({ has: page.getByRole('cell', { name: '6', exact: true }) });
+    await baris.getByRole('link', { name: 'Lihat profil' }).click();
+    await page.getByRole('link', { name: 'Lengkapi NIK' }).click();
+    await page.getByLabel('NIK').fill(NIK_SITI);
+    await page.getByLabel(/menyetujui data pribadinya/).check();
+    await page.getByRole('button', { name: 'Simpan NIK' }).click();
+
+    await expect(page.getByRole('status')).toHaveText('NIK tersimpan.');
+    await expect(page.getByRole('heading', { name: 'Siti Rekaan' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Lengkapi NIK' })).toHaveCount(0);
+}
+
 // Satu alur: keputusan kab/kota berlaku untuk semua batch, jadi tes paralel lain tidak boleh
 // memutuskan KAB MALNG lebih dulu.
-test.describe('IMP-03 s.d. IMP-07 pencocokan kab/kota lalu simpan ke data santri', () => {
+test.describe('IMP-03 s.d. IMP-07 dan NIK-03 simpan ke data santri lalu lengkapi NIK', () => {
     test('Admin memilih saran terdekat lalu menyimpan batch', async ({ page }) => {
         await masukSebagaiAdmin(page);
         await unggahLembar(page);
@@ -90,5 +110,6 @@ test.describe('IMP-03 s.d. IMP-07 pencocokan kab/kota lalu simpan ke data santri
         await expect(page.getByRole('link', { name: 'Lihat profil' })).toHaveCount(4);
 
         await imporUlang(page);
+        await lengkapiNikSantriLama(page, halamanBatch);
     });
 });
