@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { IsianPilihan, type Pilihan } from '@baitul-mustaqin/ui';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 import { computed } from 'vue';
 import IsianTeks from '../../components/IsianTeks.vue';
@@ -21,12 +22,14 @@ const formulir = useForm({
     password_confirmation: '',
 });
 
-const perProvinsi = computed(() => {
-    const kelompok = new Map<string, Kabkota[]>();
+/** Kab/kota dikelompokkan per provinsi, dalam urutan provinsi dari server. */
+const pilihanKabkota = computed<Pilihan[]>(() => {
+    const kelompok = new Map<string, Pilihan[]>();
     for (const satu of props.kabkota) {
-        kelompok.set(satu.provinsi, [...(kelompok.get(satu.provinsi) ?? []), satu]);
+        const pilihan = { kode: satu.kode, nama: satu.nama, kelompok: satu.provinsi };
+        kelompok.set(satu.provinsi, [...(kelompok.get(satu.provinsi) ?? []), pilihan]);
     }
-    return [...kelompok.entries()];
+    return [...kelompok.values()].flat();
 });
 
 function simpan(): void {
@@ -64,23 +67,12 @@ function simpan(): void {
                     >
                 </fieldset>
                 <div v-if="formulir.role === 'dpd'">
-                    <label for="kode_kabkota" class="label-isian">Kab/kota DPD</label>
-                    <select
-                        id="kode_kabkota"
+                    <IsianPilihan
                         v-model="formulir.kode_kabkota"
-                        class="isian mt-1 w-full"
-                    >
-                        <option value="" disabled>Pilih kab/kota</option>
-                        <optgroup
-                            v-for="[provinsi, daftar] in perProvinsi"
-                            :key="provinsi"
-                            :label="provinsi"
-                        >
-                            <option v-for="satu in daftar" :key="satu.kode" :value="satu.kode">
-                                {{ satu.nama }}
-                            </option>
-                        </optgroup>
-                    </select>
+                        label="Kab/kota DPD"
+                        kosong="Pilih kab/kota"
+                        :pilihan="pilihanKabkota"
+                    />
                     <p v-if="formulir.errors.kode_kabkota" class="pesan-galat">
                         {{ formulir.errors.kode_kabkota }}
                     </p>

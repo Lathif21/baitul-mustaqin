@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { masukSebagaiAdmin } from './bantuan';
+import { masukSebagaiAdmin, pilihDariDaftar, pilihPertamaDariDaftar } from './bantuan';
 import { bukaProfil, daftarkanSantri, nikUji } from './santri-uji';
 
 /** Admin mendaftarkan santri sintetis baru, lalu membuka profilnya. */
@@ -10,10 +10,10 @@ async function bukaSantriBaru(page: Page, urutNik: number): Promise<void> {
 
 /** Desa pertama dari kecamatan pertama di Kota Malang, di luar domisili pendaftaran. */
 async function pilihDesaDiKotaMalang(page: Page): Promise<void> {
-    await page.getByLabel('Provinsi').selectOption({ label: 'Jawa Timur' });
-    await page.getByLabel('Kab/kota').selectOption({ label: 'Kota Malang' });
-    await page.getByLabel('Kecamatan').selectOption({ index: 1 });
-    await page.getByLabel('Desa/kelurahan').selectOption({ index: 1 });
+    await pilihDariDaftar(page, 'Provinsi', 'Jawa Timur');
+    await pilihDariDaftar(page, 'Kab/kota', 'Kota Malang');
+    await pilihPertamaDariDaftar(page, 'Kecamatan');
+    await pilihPertamaDariDaftar(page, 'Desa/kelurahan');
 }
 
 // Pindah yang berhasil memerlukan domisili yang berlaku sebelum hari ini; itu dicakup tes

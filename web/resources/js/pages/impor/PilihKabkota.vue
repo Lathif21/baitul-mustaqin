@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { IsianPilihan, type Pilihan } from '@baitul-mustaqin/ui';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 import type { KabkotaPilihan, PencocokanKabkota } from '../../lib/impor';
 
@@ -12,6 +14,12 @@ const props = defineProps<{
 }>();
 
 const formulir = useForm({ kode_kabkota: props.pencocokan.kabkota?.kode ?? '' });
+
+const pilihanKabkota = computed<Pilihan[]>(() =>
+    props.provinsi.flatMap((satu) =>
+        satu.kabkota.map(({ kode, nama }) => ({ kode, nama, kelompok: satu.nama })),
+    ),
+);
 
 function simpan(): void {
     formulir.post(`/impor/kabkota/${props.pencocokan.id}`);
@@ -53,21 +61,12 @@ function pakaiSaran(kode: string): void {
             </div>
         </section>
         <form class="space-y-2" @submit.prevent="simpan">
-            <label class="flex flex-col gap-1 font-semibold"
-                >Kab/kota lain
-                <select v-model="formulir.kode_kabkota" class="isian">
-                    <option value="" disabled>Pilih kab/kota</option>
-                    <optgroup v-for="satu in provinsi" :key="satu.nama" :label="satu.nama">
-                        <option
-                            v-for="kabkota in satu.kabkota"
-                            :key="kabkota.kode"
-                            :value="kabkota.kode"
-                        >
-                            {{ kabkota.nama }}
-                        </option>
-                    </optgroup>
-                </select>
-            </label>
+            <IsianPilihan
+                v-model="formulir.kode_kabkota"
+                label="Kab/kota lain"
+                kosong="Pilih kab/kota"
+                :pilihan="pilihanKabkota"
+            />
             <p v-if="formulir.errors.kode_kabkota" class="pesan-galat">
                 {{ formulir.errors.kode_kabkota }}
             </p>

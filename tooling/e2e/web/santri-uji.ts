@@ -1,6 +1,7 @@
 // Data santri sintetis untuk e2e: NIK buatan, gambar PNG polos, dan pengisian formulir.
 import { expect, type Page } from '@playwright/test';
 import { crc32, deflateSync } from 'node:zlib';
+import { pilihDariDaftar } from './bantuan';
 
 /** NIK sintetis laki-laki lahir 12-03-1999 di Donomulyo (350701); `urut` membedakan tiap tes. */
 export function nikUji(urut: number): string {
@@ -44,10 +45,10 @@ export async function isiDataSantri(page: Page, nik: string, domisili: Domisili)
     await page.getByLabel('Tempat lahir').fill('Malang');
     await page.getByLabel('Tanggal lahir').fill('12-03-1999');
     await page.getByLabel('NIK').fill(nik);
-    await page.getByLabel('Provinsi').selectOption({ label: 'Jawa Timur' });
-    await page.getByLabel('Kab/kota').selectOption({ label: domisili.kabkota });
-    await page.getByLabel('Kecamatan').selectOption({ label: domisili.kecamatan });
-    await page.getByLabel('Desa/kelurahan').selectOption({ label: domisili.desa });
+    await pilihDariDaftar(page, 'Provinsi', 'Jawa Timur');
+    await pilihDariDaftar(page, 'Kab/kota', domisili.kabkota);
+    await pilihDariDaftar(page, 'Kecamatan', domisili.kecamatan);
+    await pilihDariDaftar(page, 'Desa/kelurahan', domisili.desa);
     await page.getByLabel('No. HP').fill('0812-3456-7890');
     await page.getByLabel(/menyetujui data pribadinya/).check();
 }

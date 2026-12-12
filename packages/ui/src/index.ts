@@ -1,7 +1,9 @@
 // Komponen Vue dan format bersama untuk web dan aplikasi pos (UI-04).
 // Komponen di sini hanya menerima props dan memancarkan event;
 // tidak boleh mengimpor Inertia atau API Tauri.
+export { default as IsianPilihan } from './IsianPilihan.vue';
 export { default as IsianTanggal } from './IsianTanggal.vue';
+export type { Pilihan } from './pilihan';
 export {
     bacaTanggal,
     formatHariTanggal,

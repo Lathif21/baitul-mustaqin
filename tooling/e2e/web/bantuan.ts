@@ -28,9 +28,22 @@ export async function buatAkunDpd(page: Page, username: string): Promise<void> {
     await page.getByRole('link', { name: 'Tambah akun' }).click();
     await page.getByLabel('Username').fill(username);
     await page.getByLabel('Nama tampilan').fill('DPD Uji E2E');
-    await page.getByLabel('Kab/kota DPD').selectOption({ label: 'Kabupaten Malang' });
+    await pilihDariDaftar(page, 'Kab/kota DPD', 'Kabupaten Malang');
     await page.getByLabel('Password (minimal 10 karakter)').fill(PASSWORD_DPD);
     await page.getByLabel('Ulangi password').fill(PASSWORD_DPD);
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByRole('status')).toHaveText('Akun dibuat.');
+}
+
+/** Membuka dropdown berkotak cari (IsianPilihan), mencari `nama`, lalu memilihnya (WIL-02). */
+export async function pilihDariDaftar(page: Page, label: string, nama: string): Promise<void> {
+    await page.getByLabel(label, { exact: true }).click();
+    await page.getByRole('combobox', { name: `Cari ${label.toLowerCase()}` }).fill(nama);
+    await page.getByRole('option', { name: nama, exact: true }).click();
+}
+
+/** Memilih pilihan pertama dari dropdown berkotak cari. */
+export async function pilihPertamaDariDaftar(page: Page, label: string): Promise<void> {
+    await page.getByLabel(label, { exact: true }).click();
+    await page.getByRole('option').first().click();
 }
