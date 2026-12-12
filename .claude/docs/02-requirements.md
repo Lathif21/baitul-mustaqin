@@ -65,7 +65,8 @@ yang berlaku untuk keduanya.
   kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi" (D-63; kedatangan
   aktif dan riwayatnya terisi mulai Langkah 5).
 - **SAN-06** [web] Jumlah kedatangan sebelumnya bisa diisi atau dikoreksi Admin kapan saja. AC:
-  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi" (D-63).
+  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi" (D-63) dan
+  "belum lengkap" (D-68).
 - **SAN-07** [web] Daftar calon duplikat (nama + tanggal lahir sama, atau NIK sama) untuk diputuskan
   Admin (OP-10).
 
