@@ -148,8 +148,8 @@ Satu izin aktif per santri (D-73): *exclusion constraint* `(santri_id WITH =, ts
 | domisili_id | uuid FK domisili | Domisili saat scan masuk (D-13) |
 | waktu_masuk | timestamptz | Waktu kejadian di perangkat |
 | waktu_keluar | timestamptz null | Null = kedatangan aktif; CHECK > waktu_masuk |
-| dicatat_masuk_oleh, dicatat_keluar_oleh | uuid FK pengguna | |
-| perangkat_id | uuid FK perangkat | |
+| dicatat_masuk_oleh, dicatat_keluar_oleh | uuid FK pengguna | Yang keluar terisi tepat bila `waktu_keluar` terisi |
+| perangkat_id | uuid FK perangkat | Perangkat yang mencatat scan masuk |
 
 Satu kedatangan aktif per santri: indeks unik parsial `(santri_id) WHERE waktu_keluar IS NULL`.
 Tidak tumpang tindih: exclusion constraint pada `santri_id` dan `tstzrange(waktu_masuk,
@@ -165,10 +165,14 @@ digit untuk `L` dan `PI-` untuk `P`; `created_at`, `updated_at` (indeks). Migras
 `PA-001`…`PA-100` dan `PI-001`…`PI-100`; Admin menambah loker dengan nomor berikutnya. Tidak
 dihapus.
 
-**jenis_barang** — bisa dibuat aplikasi pos: `nama` text unik tanpa membedakan huruf besar/kecil
+**jenis_barang** — bisa dibuat aplikasi pos dengan ID buatan perangkat (D-78): `nama` text unik tanpa membedakan huruf besar/kecil
 (indeks unik `lower(btrim(nama))`), tidak kosong; `created_at`, `updated_at` (indeks). Tidak dihapus;
 Admin menambah dan mengganti nama di web (D-77). Jenis bernama sama dari pos digabung ke jenis yang sudah ada saat
 sinkron; aplikasi pos menerima pemetaan ID lamanya.
+
+**jenis_barang_alias** (D-78): `id` uuid PK (ID buatan perangkat yang digabung), `jenis_barang_id` FK
+jenis_barang, `created_at`, `updated_at` (indeks, cursor tarik pos). Aksi yang memakai ID lama
+dipetakan lewat tabel ini.
 
 **penitipan** — ID dibuat aplikasi pos.
 | Kolom | Tipe | Aturan |
@@ -178,9 +182,14 @@ sinkron; aplikasi pos menerima pemetaan ID lamanya.
 | kode_tanda_terima | text unik | Isi QR `TT-<kode>`, dibuat perangkat |
 | dititipkan_at | timestamptz | |
 | diambil_at | timestamptz null | Null = penitipan aktif |
-| cara_ambil | enum `tanda_terima`, `kartu_santri` null | |
+| cara_ambil | enum `tanda_terima`, `kartu_santri` null | CHECK terisi tepat bila `diambil_at` terisi |
 
-**barang_titipan**: `penitipan_id`, `jenis_barang_id`, `jumlah` int > 0, `keterangan` text null.
+Penitipan boleh tidak ada: santri yang tidak menitipkan barang tidak punya penitipan (D-78). Indeks
+parsial `(loker_id) WHERE diambil_at IS NULL` untuk status loker (TTP-05); `updated_at` (cursor).
+
+**barang_titipan**: `id` dibuat aplikasi pos, `penitipan_id`, `jenis_barang_id`, `jumlah` int > 0,
+`keterangan` text null. Perubahan barang ikut menggeser `updated_at` penitipannya, karena pos menarik
+barang bersama penitipan.
 
 **kejadian_penitipan**: `penitipan_id`, `jenis` enum `hilang`, `rusak`, `tidak_sesuai`,
 `keterangan` text, `dicatat_oleh` FK pengguna.
@@ -192,12 +201,14 @@ sinkron; aplikasi pos menerima pemetaan ID lamanya.
 | --- | --- | --- |
 | id | uuid PK | Dibuat perangkat; kunci idempotensi |
 | perangkat_id | uuid FK perangkat | |
-| pengguna_id | uuid FK pengguna | Admin yang login di aplikasi pos |
+| pengguna_id | uuid FK pengguna, null | Admin yang login di aplikasi pos; null bila ID kiriman tidak dikenal (aksi ditolak) |
 | jenis | text | Misalnya `scan_masuk`, `penitipan`, `scan_keluar`, `pengambilan` |
 | isi | jsonb | Data aksi |
 | terjadi_at | timestamptz | Waktu di perangkat |
 | status | enum `diterima`, `ditolak`, `ditinjau` | `ditinjau` = sudah ditangani Admin |
-| alasan_tolak | text null | |
+| alasan_tolak | text null | Kode penolakan; CHECK kosong tepat bila `diterima` |
+| hasil | jsonb null | Balasan untuk perangkat, misalnya `jenis_barang_id` final (D-78) |
+| created_at, updated_at | timestamptz | Indeks `(status, created_at)` untuk daftar "perlu ditinjau" |
 
 Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa diproses ulang.
 

@@ -84,11 +84,13 @@ AC-nya.
 - [x] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
       urutan pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02,
       TTP-01, D-75). Jeda izin dan status kedatangan di server memakai crate ini.
-- [x] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05, D-77). Status loker masih
-      "Kosong"; jumlah penitipan aktif tersambung di tugas API pos.
+- [x] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05, D-77). Status loker
+      menghitung penitipan aktif sejak tabel penitipan ada (D-78).
 - [x] Pendaftaran perangkat dan token sinkron (AUTH-05, D-76).
 - [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
-      penggabungan jenis barang (OFF-02, OFF-03, TTP-01).
+      penggabungan jenis barang (OFF-02, OFF-03, TTP-01). Bagian A selesai (D-78): tabel, tarik data,
+      kirim aksi, dan aksi `jenis_barang_baru`. Bagian B: aksi `scan_masuk` dengan penitipan dan
+      `scan_keluar` dengan pengambilan.
 - [ ] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
       kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75).
 - [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).

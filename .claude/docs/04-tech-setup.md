@@ -163,8 +163,11 @@ santri, validasi NIK, izin, impor, laporan.
   yang gagal karena jaringan, tetapi berlanjut melewati aksi yang ditolak aturan.
 - **Kontrak**: setiap jenis aksi perangkat punya contoh di `fixtures/aksi/<jenis>.json` yang diuji oleh
   tes server dan tes aplikasi pos.
-- **API**: `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi middleware token perangkat
-  (AUTH-05, D-76).
+- **API** (D-78): `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi middleware token
+  perangkat (AUTH-05, D-76). `GET /tarik/{tabel}?cursor=` (cursor `<mikrodetik>_<uuid>`, 1000 baris,
+  baris yang berubah kurang dari 5 detik lalu ditahan), `GET /santri/{id}`, `GET /santri/{id}/foto`,
+  `POST /aksi` (`{ "aksi": [...] }`, paling banyak 50; balasan `{ "hasil": [{ id, status, kode?,
+  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
 
