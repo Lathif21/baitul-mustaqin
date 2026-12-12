@@ -9,6 +9,7 @@ mod cari_santri;
 mod dpd;
 mod impor;
 mod impor_ulang;
+mod izin;
 mod kelola_akun;
 mod log;
 mod nik;

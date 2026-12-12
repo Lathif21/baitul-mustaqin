@@ -2,9 +2,9 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_santri, foto_santri, impor,
-    kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pencocokan_kabkota, pindah_domisili,
-    profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor,
+    akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri, foto_santri,
+    impor, izin, kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pencocokan_kabkota,
+    pindah_domisili, profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
             route.get("/", beranda::show);
             route.post("/keluar", akun::keluar);
             rute_santri(route);
+            rute_izin(route);
             route.middleware(hanya_admin).group(rute_pusat);
         });
 
@@ -41,6 +42,14 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri/{santri}/domisili/pindah", pindah_domisili::store);
     route.get("/santri/{santri}/domisili/koreksi", koreksi_alamat::create);
     route.post("/santri/{santri}/domisili/koreksi", koreksi_alamat::store);
+}
+
+/// Izin DPD (IZN-01 s.d. IZN-03) untuk Admin dan DPD; handler membatasi dengan cakupan (D-55).
+fn rute_izin(route: &mut Router) {
+    route.get("/izin", daftar_izin::index);
+    route.post("/izin/{izin}/batalkan", izin::batalkan);
+    route.get("/santri/{santri}/izin", izin::create);
+    route.post("/santri/{santri}/izin", izin::store);
 }
 
 /// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, impor data lama, dan keputusan santri

@@ -14,6 +14,8 @@ const LABEL_AKSI: Record<string, string> = {
     impor_dimulai: 'Impor data lama dimulai',
     impor_disimpan: 'Impor data lama disimpan ke data santri',
     santri_digabung: 'Santri duplikat digabung',
+    izin_diterbitkan: 'Izin diterbitkan',
+    izin_dibatalkan: 'Izin dibatalkan',
     calon_duplikat_ditolak: 'Calon duplikat dinyatakan bukan duplikat',
 };
 

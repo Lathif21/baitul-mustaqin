@@ -1,5 +1,6 @@
 //! SAN-05, D-63: profil santri dengan data D-14, status kedatangan, dan riwayat domisili. Di luar
-//! cakupan pengguna 404, sama seperti santri yang tidak ada (D-55).
+//! cakupan pengguna 404, sama seperti santri yang tidak ada (D-55). Bagian izin menampilkan izin
+//! aktif dan alasan izin baru tidak bisa terbit (IZN-01).
 
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
@@ -15,6 +16,7 @@ use crate::features::santri::domain::{
 use crate::http::cakupan::cakupan_untuk;
 use crate::http::handlers::cari_santri::iso;
 use crate::http::handlers::domisili_santri::profil_atau_404;
+use crate::http::handlers::izin::{penerbitan_atau_404, props_izin_santri};
 
 pub async fn show(
     pengguna: Authenticated<Pengguna>,
@@ -22,11 +24,13 @@ pub async fn show(
 ) -> laravel::Result<Page> {
     let cakupan = cakupan_untuk(&pengguna).await?;
     let profil = profil_atau_404(&id.to_string(), &cakupan).await?;
+    let izin = penerbitan_atau_404(&id.to_string(), &cakupan).await?;
     Ok(inertia::render(
         "santri/Profil",
         props! {
             "santri" => props_profil(&profil),
             "bolehUbahKedatangan" => pengguna.is_admin(),
+            "izin" => props_izin_santri(&izin)?,
         },
     ))
 }

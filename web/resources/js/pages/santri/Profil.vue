@@ -2,13 +2,16 @@
 import { Head, Link } from '@inertiajs/vue3';
 import { formatTanggal } from '@baitul-mustaqin/ui';
 import { computed } from 'vue';
+import type { IzinSantri as Izin } from '../../features/izin/izin';
+import IzinSantri from '../../features/izin/IzinSantri.vue';
 import KedatanganSantri, { type Kedatangan } from '../../features/santri/KedatanganSantri.vue';
 import RiwayatDomisili, { type BarisRiwayat } from '../../features/santri/RiwayatDomisili.vue';
 import { teksDomisili, type Domisili } from '../../features/santri/teks-domisili';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 // SAN-05, D-63: profil santri dengan data D-14, kedatangan, dan riwayat domisili, serta tautan
-// pindah domisili dan koreksi alamat (SAN-04) dan pengisian kedatangan sebelumnya (SAN-06).
+// pindah domisili dan koreksi alamat (SAN-04), pengisian kedatangan sebelumnya (SAN-06), dan izin
+// (IZN-01, IZN-02).
 const props = defineProps<{
     santri: {
         id: string;
@@ -30,6 +33,7 @@ const props = defineProps<{
         riwayatDomisili: BarisRiwayat[];
     };
     bolehUbahKedatangan: boolean;
+    izin: Izin;
 }>();
 
 const LABEL_JENIS_KELAMIN = { L: 'Laki-laki', P: 'Perempuan' } as const;
@@ -96,6 +100,7 @@ const data = computed(() => props.santri.dataDiri);
                 </nav>
             </div>
         </div>
+        <IzinSantri :santri-id="santri.id" :izin="izin" />
         <KedatanganSantri
             :santri-id="santri.id"
             :kedatangan="santri.kedatangan"
