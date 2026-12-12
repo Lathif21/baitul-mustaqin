@@ -90,7 +90,8 @@ hash token di tabel ini.
 | deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |
 
 Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `tanggal_lahir` untuk pencarian sebagian nama
-(D-61); `dpd_pendaftar_id`. CHECK: nomor 13 angka, nama
+(D-61); `dpd_pendaftar_id`; `btrim(nomor_lama)` parsial untuk santri aktif ber-nomor lama
+(impor ulang, D-71). CHECK: nomor 13 angka, nama
 tidak kosong, `jumlah_kedatangan_sebelumnya` ≥ 0.
 
 **urutan_nomor_santri** (D-58): PK (`tanggal` date, `kode_dpd` text FK `wilayah`, CHECK 4 digit),
@@ -199,8 +200,9 @@ data santri"; batch tidak disimpan dua kali, D-70).
 
 **impor_baris**: `batch_id`, `nomor_baris` (unik per batch), `data_mentah` jsonb null (isi file
 apa adanya ditambah bagian `normal`: jenis kelamin, tanggal lahir, tahun lahir, tanda tanggal lahir
-perlu dilengkapi, D-67; kunci kab/kota, D-69; dihapus saat batch selesai, PRIV-05), `status` enum
-`terbaca` (belum dibuatkan santri), `baru`, `diperbarui`,
+perlu dilengkapi, D-67; kunci kab/kota, D-69; dihapus untuk semua baris batch di akhir job
+simpan, PRIV-05, D-71), `status` enum `terbaca` (belum dibuatkan santri), `baru`, `diperbarui`
+(cocok dengan santri impor sebelumnya, D-71),
 `gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek` (`pesan` berisi kode alasan dipisah koma,
 D-70), `pesan`, `santri_id` null.
 

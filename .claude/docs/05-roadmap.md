@@ -66,7 +66,7 @@ AC-nya.
 - [x] Normalisasi tanggal dan jenis kelamin (IMP-02).
 - [x] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
 - [x] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
-- [ ] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
+- [x] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
 - [ ] Daftar calon duplikat dan penggabungan (SAN-07, OP-10).
 - [ ] Gladi impor file asli di staging; catat temuan sebagai `D-`/`OP-`.
 
