@@ -41,6 +41,19 @@ const BARIS = [
     ['6', 'Dewi Contoh', '', 'Malang', '01-01-2001', 'KAB. MALANG', 'NIK', '3507014101010003'],
     ['7', 'Eko Karangan', 'X', 'Malang', '02-02-2002', 'KAB. MALANG'],
     ['8', 'Fajar Rekaan', 'L', 'Malang', '03-03-2003', 'KAB MALNG'],
+    [
+        '9',
+        'Gilang Karangan',
+        'L',
+        'Malang',
+        '04-04-2004',
+        'KAB. MALANG',
+        '01012025',
+        99,
+        'KTP',
+        '3507010404050009',
+    ],
+    ['10', 'Hana Contoh', 'P', 'Malang', '05-05-2005', ''],
 ];
 
 /** @param {string} iso */

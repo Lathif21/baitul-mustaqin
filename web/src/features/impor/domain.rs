@@ -6,6 +6,8 @@ mod batch;
 mod kabkota;
 mod normalisasi;
 mod pencocokan;
+mod santri_lama;
+mod susun_santri;
 mod tanggal_lama;
 
 use std::future::Future;
@@ -24,6 +26,11 @@ pub use normalisasi::{
 pub use pencocokan::{
     GagalPencocokan, KabkotaTerpilih, KeputusanAdmin, Pencocokan, RepositoriPencocokan,
 };
+pub use santri_lama::{
+    AlasanPerluCek, BarisSiap, KedatanganLama, alasan_perlu_cek, calon_nik, kedatangan_lama,
+    urutkan_untuk_nomor,
+};
+pub use susun_santri::{BarisDisimpan, HasilSimpan, TandaLama, susun_santri};
 
 /// Pembaca lembar kerja pertama file `.xls` atau `.xlsx`, baris demi baris.
 pub trait PembacaLembar {
@@ -39,9 +46,40 @@ pub trait PenyimpanFileImpor {
     fn hapus(&self, path: &str) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
 }
 
-/// Antrean latar: job pembaca file hanya membawa ID batch (server.md).
+/// Antrean latar: job pembaca file dan job penyimpan santri hanya membawa ID batch (server.md).
 pub trait AntreanImpor {
     fn kirim_baca(
+        &self,
+        batch_id: &str,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+
+    fn kirim_simpan(
+        &self,
+        batch_id: &str,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+}
+
+/// Port penyimpanan baris terbaca menjadi santri (IMP-04 s.d. IMP-06, D-70).
+pub trait RepositoriSimpanImpor {
+    /// Menandai batch mulai disimpan; `false` bila sudah pernah ditandai.
+    fn mulai_simpan(
+        &self,
+        batch_id: &str,
+    ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
+
+    /// Baris berstatus `terbaca`, dengan kab/kota hasil pencocokan.
+    fn baris_siap(
+        &self,
+        batch_id: &str,
+    ) -> impl Future<Output = Result<Vec<BarisSiap>, GalatPenyimpanan>> + Send;
+
+    fn catat_baris(
+        &self,
+        baris: &BarisDisimpan,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+
+    /// Menghitung ringkasan batch dan menetapkan status akhirnya.
+    fn selesai_simpan(
         &self,
         batch_id: &str,
     ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;

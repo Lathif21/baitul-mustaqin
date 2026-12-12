@@ -75,7 +75,7 @@ mod tests {
     fn imp_01_file_xlsx_sintetis_terbaca_dengan_sel_tanggal() {
         let isi = include_bytes!("../../../../../fixtures/impor/data-lama-sintetis.xlsx");
         let lembar = PembacaLembarCalamine.baca(isi).unwrap();
-        assert_eq!(lembar.len(), 9);
+        assert_eq!(lembar.len(), 11);
         assert_eq!(lembar[0][1], Sel::Teks("Ahmad Karangan".to_owned()));
         let lahir = Tanggal::dari(1999, 3, 12).unwrap();
         assert_eq!(lembar[0][4], Sel::Tanggal(lahir));

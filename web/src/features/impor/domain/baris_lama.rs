@@ -64,6 +64,8 @@ pub enum AlasanGagal {
     IsianGanda(IsianEkor),
     /// Isian jenis kelamin tidak dikenal dan tidak ada NIK untuk membacanya (IMP-02).
     JenisKelaminTidakDikenal,
+    /// Kolom kab/kota kosong: santri tidak bisa dibuat tanpa domisili (D-70).
+    KabkotaKosong,
 }
 
 impl KodeKesalahan for AlasanGagal {
@@ -71,6 +73,7 @@ impl KodeKesalahan for AlasanGagal {
         match self {
             Self::TanpaNama => "baris_tanpa_nama",
             Self::JenisKelaminTidakDikenal => "jenis_kelamin_tidak_dikenal",
+            Self::KabkotaKosong => "kabkota_kosong",
             Self::IsianGanda(IsianEkor::TanggalMasuk) => "isian_ganda_tanggal_masuk",
             Self::IsianGanda(IsianEkor::JumlahKedatangan) => "isian_ganda_jumlah_kedatangan",
             Self::IsianGanda(IsianEkor::JenisIdentitas) => "isian_ganda_jenis_identitas",

@@ -1,6 +1,6 @@
 # Fixture impor data lama
 
-Lembar kerja karangan untuk tes impor (IMP-01). Semua nama dan nomor di sini dikarang; file Excel
+Lembar kerja karangan untuk tes impor (IMP-01 s.d. IMP-06). Semua nama dan nomor di sini dikarang; file Excel
 data santri yang asli tidak pernah masuk repo (PRIV).
 
 `data-lama-sintetis.xlsx` dibuat oleh `node tooling/scripts/buat-fixture-impor.mjs`; ubah isinya di
@@ -18,6 +18,8 @@ letaknya mengikuti asumsi D-64:
 | 7 | Jenis kelamin kosong, NIK putri (tanggal + 40) | Terbaca, `P` dari NIK (IMP-02) |
 | 8 | Jenis kelamin `X`, tanpa NIK | Gagal, `jenis_kelamin_tidak_dikenal` |
 | 9 | Kab/kota salah ketik `KAB MALNG` | Terbaca, kab/kota masuk antrean manual (IMP-03) |
+| 10 | NIK dengan tahun lahir lain, jumlah kedatangan 99 sejak 2025 | Terbaca; saat disimpan perlu cek: NIK perlu dilengkapi, kedatangan di atas batas (IMP-05, IMP-06) |
+| 11 | Kab/kota kosong | Terbaca; saat disimpan gagal, `kabkota_kosong` (D-70) |
 
 Dipakai oleh tes adaptor `lembar.rs`, tes fitur `web/tests/database/impor.rs`, dan
 `tooling/e2e/web/impor.spec.ts`. Belum ada fixture `.xls`: pembacaannya ditangani calamine yang

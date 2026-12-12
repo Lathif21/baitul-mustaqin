@@ -12,6 +12,7 @@ const LABEL_AKSI: Record<string, string> = {
     alamat_dikoreksi: 'Alamat dikoreksi',
     kedatangan_sebelumnya_diubah: 'Kedatangan sebelumnya diubah',
     impor_dimulai: 'Impor data lama dimulai',
+    impor_disimpan: 'Impor data lama disimpan ke data santri',
 };
 
 export function labelAksi(kode: string): string {

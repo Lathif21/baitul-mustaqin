@@ -37,7 +37,8 @@ impl LaporanImpor for RepositoriImporDatabase {
 async fn ringkasan(id: Option<&str>, batas: i64) -> laravel::Result<Vec<RingkasanBatch>> {
     let baris = db::query!(
         "SELECT id::text AS id, nama_file, status, created_at, jumlah_baris, baris_dibaca,
-                alasan_gagal, file_path IS NOT NULL AS sedang_dibaca
+                alasan_gagal, file_path IS NOT NULL AS sedang_dibaca,
+                (disimpan_at IS NOT NULL AND status = 'diproses') AS sedang_disimpan
          FROM impor_batch
          WHERE ({id}::text IS NULL OR id = {id}::uuid)
          ORDER BY created_at DESC, id DESC
@@ -54,10 +55,16 @@ async fn ringkasan(id: Option<&str>, batas: i64) -> laravel::Result<Vec<Ringkasa
 
 /// Hitungan baris per batch dalam satu query; batch tanpa baris tidak ada di peta.
 async fn hitungan_baris(batch: &[AnyRow]) -> laravel::Result<HashMap<String, HitunganBaris>> {
-    let id_batch = json_id_batch(batch)?;
-    let baris = db::query!(
+    let baris = pilih_hitungan(&json_id_batch(batch)?).await?;
+    baris.iter().map(baca_hitungan).collect()
+}
+
+async fn pilih_hitungan(id_batch: &str) -> laravel::Result<Vec<AnyRow>> {
+    db::query!(
         "SELECT r.batch_id::text AS batch_id,
                 count(*) FILTER (WHERE r.status = 'terbaca') AS terbaca,
+                count(*) FILTER (WHERE r.status = 'baru') AS baru,
+                count(*) FILTER (WHERE r.status = 'perlu_cek') AS perlu_cek,
                 count(*) FILTER (WHERE r.status = 'gagal') AS gagal,
                 count(*) FILTER (
                     WHERE (r.data_mentah->'normal'->>'tanggal_lahir_perlu_dilengkapi')::boolean
@@ -70,8 +77,7 @@ async fn hitungan_baris(batch: &[AnyRow]) -> laravel::Result<HashMap<String, Hit
          GROUP BY r.batch_id"
     )
     .select()
-    .await?;
-    baris.iter().map(baca_hitungan).collect()
+    .await
 }
 
 /// ID batch sebagai larik JSON, untuk satu parameter query.
@@ -90,6 +96,8 @@ fn baca_hitungan(baris: &AnyRow) -> laravel::Result<(String, HitunganBaris)> {
     };
     let hitungan = HitunganBaris {
         terbaca: angka("terbaca")?,
+        baru: angka("baru")?,
+        perlu_cek: angka("perlu_cek")?,
         gagal: angka("gagal")?,
         tanggal_lahir_perlu_dilengkapi: angka("perlu_dilengkapi")?,
         kabkota_belum_cocok: angka("belum_cocok")?,
@@ -111,6 +119,7 @@ fn baca_ringkasan(
         nama_file: baris.try_get("nama_file")?,
         status: baca_status(baris)?,
         sedang_dibaca: baris.try_get("sedang_dibaca")?,
+        sedang_disimpan: baris.try_get("sedang_disimpan")?,
         dibuat: ke_waktu_sistem(dibuat),
         jumlah_baris: jumlah_baris.map(u32::try_from).transpose()?,
         baris_dibaca: u32::try_from(dibaca)?,

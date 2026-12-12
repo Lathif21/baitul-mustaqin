@@ -99,6 +99,11 @@ fn jenis_kelamin_dari_teks(teks: &str) -> Option<JenisKelamin> {
 }
 
 fn jenis_kelamin_dari_nik(lama: &BarisLama) -> Option<JenisKelamin> {
+    nik_dari_identitas(lama)?.jenis_kelamin()
+}
+
+/// Nomor identitas berbentuk NIK, bila jenisnya NIK, KTP, atau kosong.
+pub(super) fn nik_dari_identitas(lama: &BarisLama) -> Option<Nik> {
     let is_jenis_nik = lama
         .jenis_identitas
         .as_deref()
@@ -106,9 +111,7 @@ fn jenis_kelamin_dari_nik(lama: &BarisLama) -> Option<JenisKelamin> {
     if !is_jenis_nik {
         return None;
     }
-    Nik::dari(lama.nomor_identitas.as_deref()?)
-        .ok()?
-        .jenis_kelamin()
+    Nik::dari(lama.nomor_identitas.as_deref()?).ok()
 }
 
 /// Isi tidak ditampilkan di Debug: berisi nama dan tanggal lahir (PRIV-01).

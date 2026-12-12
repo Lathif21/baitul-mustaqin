@@ -58,11 +58,20 @@ impl PenyimpanFileImpor for &FileImporMemori {
 #[derive(Default)]
 pub struct AntreanMemori {
     pub terkirim: Mutex<Vec<String>>,
+    pub terkirim_simpan: Mutex<Vec<String>>,
 }
 
 impl AntreanImpor for &AntreanMemori {
     async fn kirim_baca(&self, batch_id: &str) -> Result<(), GalatPenyimpanan> {
         self.terkirim.lock().unwrap().push(batch_id.to_owned());
+        Ok(())
+    }
+
+    async fn kirim_simpan(&self, batch_id: &str) -> Result<(), GalatPenyimpanan> {
+        self.terkirim_simpan
+            .lock()
+            .unwrap()
+            .push(batch_id.to_owned());
         Ok(())
     }
 }

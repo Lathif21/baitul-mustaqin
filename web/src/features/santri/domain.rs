@@ -13,6 +13,7 @@ mod pendaftaran;
 mod periksa_isian;
 mod profil;
 mod ringkasan_beranda;
+mod santri_lama;
 
 use std::future::Future;
 
@@ -48,6 +49,7 @@ pub use ringkasan_beranda::{
     RepositoriRingkasanBeranda, RingkasanBeranda, SantriBaruTerakhir, TahunGrafik, TingkatSebaran,
     tahun_grafik,
 };
+pub use santri_lama::{DomisiliLama, IdentitasLama, SantriLamaBaru};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -66,6 +68,15 @@ pub trait RepositoriUrutanNomor {
         tanggal: &Tanggal,
         kode_dpd: &KodeWilayah,
     ) -> impl Future<Output = Result<u16, GagalAmbilUrutan>> + Send;
+}
+
+/// Port penyimpanan santri data lama (IMP-04 s.d. IMP-06): santri dan domisili kab/kotanya dalam
+/// satu savepoint, agar NIK yang bentrok tidak membatalkan transaksi pemanggil.
+pub trait RepositoriSantriLama {
+    fn simpan_lama(
+        &self,
+        santri: &SantriLamaBaru,
+    ) -> impl Future<Output = Result<String, GagalSimpanSantri>> + Send;
 }
 
 #[derive(Debug, thiserror::Error)]

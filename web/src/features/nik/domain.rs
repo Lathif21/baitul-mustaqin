@@ -7,7 +7,10 @@ use std::future::Future;
 use crate::bersama::GalatPenyimpanan;
 use crate::features::wilayah::domain::KodeWilayah;
 
-pub use nik::{BagianTidakCocok, DataPembanding, Nik, NikBukanEnamBelasDigit, StatusNik};
+pub use nik::{
+    BagianTidakCocok, DataPembanding, LahirDiketahui, Nik, NikBukanEnamBelasDigit,
+    PembandingSebagian, StatusNik,
+};
 
 /// Santri yang sudah memakai sebuah NIK, dengan kab/kota domisili terkininya untuk cek cakupan.
 #[derive(Clone, Debug, PartialEq, Eq)]

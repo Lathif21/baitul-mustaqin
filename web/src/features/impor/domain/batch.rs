@@ -90,6 +90,8 @@ pub struct RingkasanBatch {
     pub status: StatusBatch,
     /// File masih menunggu atau sedang dibaca job antrean.
     pub sedang_dibaca: bool,
+    /// Admin sudah menekan "Simpan ke data santri" dan job penyimpan belum selesai (D-70).
+    pub sedang_disimpan: bool,
     pub dibuat: SystemTime,
     /// Kosong selama file belum mulai dibaca.
     pub jumlah_baris: Option<u32>,
@@ -101,7 +103,12 @@ pub struct RingkasanBatch {
 /// Hitungan baris tersimpan satu batch.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct HitunganBaris {
+    /// Belum dibuatkan santri.
     pub terbaca: u32,
+    /// Sudah dibuatkan santri tanpa catatan (IMP-04 s.d. IMP-06).
+    pub baru: u32,
+    /// Sudah dibuatkan santri dengan alasan perlu cek (D-70).
+    pub perlu_cek: u32,
     pub gagal: u32,
     /// Baris terbaca yang tanggal lahirnya kosong, hanya tahun, atau tidak terbaca (IMP-02).
     pub tanggal_lahir_perlu_dilengkapi: u32,

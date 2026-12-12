@@ -56,6 +56,21 @@ pub struct DataPembanding {
     pub jenis_kelamin: JenisKelamin,
 }
 
+/// Tanggal lahir yang diketahui dari data lama, yang bisa tidak lengkap (IMP-06).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LahirDiketahui {
+    Tanggal(Tanggal),
+    Tahun(i32),
+    TidakDiketahui,
+}
+
+/// Data pembanding data lama: hanya bagian tanggal lahir yang diketahui yang dicek (D-70).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PembandingSebagian {
+    pub lahir: LahirDiketahui,
+    pub jenis_kelamin: JenisKelamin,
+}
+
 impl Nik {
     pub fn dari(nilai: &str) -> Result<Self, NikBukanEnamBelasDigit> {
         let nilai = nilai.trim();
@@ -81,19 +96,35 @@ impl Nik {
     /// data wilayah. Tanggal dibaca menurut penanda di NIK, agar satu kesalahan tidak terhitung
     /// dua kali.
     pub fn bagian_tidak_cocok(&self, data: &DataPembanding) -> Vec<BagianTidakCocok> {
+        self.bagian_tidak_cocok_sebagian(&PembandingSebagian {
+            lahir: LahirDiketahui::Tanggal(data.tanggal_lahir),
+            jenis_kelamin: data.jenis_kelamin,
+        })
+    }
+
+    /// Seperti [`Nik::bagian_tidak_cocok`], tetapi bagian tanggal lahir yang tidak diketahui
+    /// dilewati (IMP-06).
+    pub fn bagian_tidak_cocok_sebagian(&self, data: &PembandingSebagian) -> Vec<BagianTidakCocok> {
         let (hari, jenis_kelamin) = self.hari_dan_jenis_kelamin();
-        let lahir = data.tanggal_lahir;
-        let yy = u8::try_from(lahir.tahun().rem_euclid(100)).unwrap_or(u8::MAX);
-        let tanggal_cocok =
-            (hari, self.angka(8), self.angka(10)) == (lahir.hari(), lahir.bulan(), yy);
         let mut bagian = Vec::new();
-        if !tanggal_cocok {
+        if !self.is_lahir_cocok(hari, data.lahir) {
             bagian.push(BagianTidakCocok::TanggalLahir);
         }
         if jenis_kelamin != data.jenis_kelamin {
             bagian.push(BagianTidakCocok::JenisKelamin);
         }
         bagian
+    }
+
+    fn is_lahir_cocok(&self, hari: u8, lahir: LahirDiketahui) -> bool {
+        let yy = |tahun: i32| u8::try_from(tahun.rem_euclid(100)).unwrap_or(u8::MAX);
+        match lahir {
+            LahirDiketahui::Tanggal(t) => {
+                (hari, self.angka(8), self.angka(10)) == (t.hari(), t.bulan(), yy(t.tahun()))
+            }
+            LahirDiketahui::Tahun(tahun) => self.angka(10) == yy(tahun),
+            LahirDiketahui::TidakDiketahui => true,
+        }
     }
 
     /// Jenis kelamin menurut penanda tanggal di NIK; `None` bila tanggalnya bukan 1–31 atau

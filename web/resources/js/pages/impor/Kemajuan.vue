@@ -1,23 +1,29 @@
 <script setup lang="ts">
-import { Head, Link, usePoll } from '@inertiajs/vue3';
+import { Head, Link, router, usePoll } from '@inertiajs/vue3';
 import { formatTanggalWaktu } from '@baitul-mustaqin/ui';
 import { computed, watch } from 'vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 import { type BatchImpor, labelStatusBatch, pesanAlasanImpor } from '../../lib/impor';
 
-// IMP-01: kemajuan membaca file. Halaman memuat ulang sendiri selama file masih dibaca.
+// IMP-01 s.d. IMP-06: kemajuan membaca file lalu menyimpannya ke data santri. Halaman memuat
+// ulang sendiri selama job antrean masih berjalan.
 const props = defineProps<{
     batch: BatchImpor;
     barisGagal: { nomorBaris: number; alasan: string }[];
 }>();
 
-const { stop } = usePoll(2000, {}, { autoStart: props.batch.sedangDibaca });
-watch(
-    () => props.batch.sedangDibaca,
-    (sedangDibaca) => {
-        if (!sedangDibaca) stop();
-    },
-);
+const sedangBerjalan = computed(() => props.batch.sedangDibaca || props.batch.sedangDisimpan);
+const { start, stop } = usePoll(2000, {}, { autoStart: sedangBerjalan.value });
+watch(sedangBerjalan, (berjalan) => (berjalan ? start() : stop()));
+
+const bisaDisimpan = computed(() => {
+    const { status, sedangDibaca, sedangDisimpan, terbaca } = props.batch;
+    return status === 'diproses' && !sedangDibaca && !sedangDisimpan && terbaca > 0;
+});
+
+function simpanKeDataSantri() {
+    router.post(`/impor/${props.batch.id}/simpan`, {}, { preserveScroll: true });
+}
 
 const kemajuan = computed(() => {
     const { jumlahBaris, barisDibaca, sedangDibaca } = props.batch;
@@ -46,6 +52,10 @@ const kemajuan = computed(() => {
             <dd>{{ batch.gagal }}</dd>
             <dt class="teks-redup">Tanggal lahir perlu dilengkapi</dt>
             <dd>{{ batch.tanggalLahirPerluDilengkapi }}</dd>
+            <dt class="teks-redup">Santri baru</dt>
+            <dd>{{ batch.baru }}</dd>
+            <dt class="teks-redup">Santri perlu dicek</dt>
+            <dd>{{ batch.perluCek }}</dd>
             <dt class="teks-redup">Kab/kota belum cocok</dt>
             <dd>
                 {{ batch.kabkotaBelumCocok }}
@@ -55,6 +65,22 @@ const kemajuan = computed(() => {
             </dd>
         </dl>
         <p v-if="kemajuan" role="status">{{ kemajuan }}</p>
+        <p v-if="batch.sedangDisimpan" role="status">
+            Menyimpan ke data santri, {{ batch.terbaca }} baris tersisa…
+        </p>
+        <div v-if="bisaDisimpan" class="space-y-1">
+            <button
+                type="button"
+                class="tombol tombol-utama"
+                :disabled="batch.kabkotaBelumCocok > 0"
+                @click="simpanKeDataSantri"
+            >
+                Simpan ke data santri
+            </button>
+            <p v-if="batch.kabkotaBelumCocok > 0" class="teks-redup">
+                Cocokkan dulu semua kab/kota sebelum menyimpan.
+            </p>
+        </div>
         <p v-if="batch.alasanGagal" class="font-medium text-bahaya" role="alert">
             {{ pesanAlasanImpor(batch.alasanGagal) }}
         </p>

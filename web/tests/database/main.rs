@@ -14,6 +14,7 @@ mod pencocokan_kabkota;
 mod pendaftaran_santri;
 mod profil_santri;
 mod santri;
+mod simpan_impor;
 mod tampilan;
 mod ubah_domisili;
 mod wilayah;

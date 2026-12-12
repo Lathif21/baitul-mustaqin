@@ -16,3 +16,4 @@ pub mod pindah_domisili;
 pub mod profil_santri;
 pub mod reset_password;
 pub mod santri_baru;
+pub mod simpan_impor;

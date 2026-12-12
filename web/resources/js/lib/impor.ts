@@ -5,10 +5,13 @@ export interface BatchImpor {
     namaFile: string;
     status: 'diproses' | 'perlu_tinjau' | 'selesai' | 'gagal';
     sedangDibaca: boolean;
+    sedangDisimpan: boolean;
     dibuat: string;
     jumlahBaris: number | null;
     barisDibaca: number;
     terbaca: number;
+    baru: number;
+    perluCek: number;
     gagal: number;
     tanggalLahirPerluDilengkapi: number;
     kabkotaBelumCocok: number;
@@ -44,6 +47,7 @@ const pesanAlasan: Record<string, string> = {
     isian_ganda_jenis_identitas: 'Ada lebih dari satu jenis identitas.',
     isian_ganda_nomor_identitas: 'Ada lebih dari satu nomor identitas.',
     jenis_kelamin_tidak_dikenal: 'Jenis kelamin tidak dikenal dan tidak bisa dibaca dari NIK.',
+    kabkota_kosong: 'Kolom kab/kota kosong.',
     file_tidak_terbaca: 'File tidak bisa dibaca sebagai lembar kerja Excel.',
     file_tanpa_lembar: 'File tidak berisi lembar kerja.',
 };

@@ -21,10 +21,11 @@ pub enum Aksi {
     AlamatDikoreksi,
     KedatanganSebelumnyaDiubah,
     ImporDimulai,
+    ImporDisimpan,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 11] = [
+    pub const SEMUA: [Self; 12] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
@@ -36,6 +37,7 @@ impl Aksi {
         Self::AlamatDikoreksi,
         Self::KedatanganSebelumnyaDiubah,
         Self::ImporDimulai,
+        Self::ImporDisimpan,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -51,6 +53,7 @@ impl Aksi {
             Self::AlamatDikoreksi => "alamat_dikoreksi",
             Self::KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
             Self::ImporDimulai => "impor_dimulai",
+            Self::ImporDisimpan => "impor_disimpan",
         }
     }
 

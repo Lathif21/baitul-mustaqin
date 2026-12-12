@@ -4,6 +4,7 @@ mod pencarian_santri;
 mod profil_santri;
 mod repositori_domisili;
 mod repositori_santri;
+mod repositori_santri_lama;
 mod ringkasan_beranda;
 
 use laravel::db;
@@ -16,6 +17,7 @@ pub use foto::PenyimpanFotoDisk;
 pub use kedatangan_sebelumnya::RepositoriKedatanganSebelumnyaDatabase;
 pub use repositori_domisili::RepositoriDomisiliDatabase;
 pub use repositori_santri::RepositoriSantriDatabase;
+pub use repositori_santri_lama::RepositoriSantriLamaDatabase;
 pub use ringkasan_beranda::RepositoriRingkasanBerandaDatabase;
 
 use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};

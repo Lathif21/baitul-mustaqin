@@ -10,6 +10,7 @@ use crate::features::impor::use_cases::{BacaFileImpor, CocokkanKabkota};
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 use crate::waktu::sekarang;
 
+use super::job_simpan::SimpanSantriImporJob;
 use super::{
     PembacaLembarCalamine, PenyimpanFileImporDisk, RepositoriImporDatabase,
     RepositoriPencocokanDatabase,
@@ -42,6 +43,14 @@ impl AntreanImpor for AntreanImporDatabase {
     /// Di dalam transaksi, job baru masuk antrean setelah transaksi berhasil.
     async fn kirim_baca(&self, batch_id: &str) -> Result<(), GalatPenyimpanan> {
         let job = BacaFileImporJob {
+            batch_id: batch_id.to_owned(),
+        };
+        job.dispatch().await.map_err(GalatPenyimpanan::dari)?;
+        Ok(())
+    }
+
+    async fn kirim_simpan(&self, batch_id: &str) -> Result<(), GalatPenyimpanan> {
+        let job = SimpanSantriImporJob {
             batch_id: batch_id.to_owned(),
         };
         job.dispatch().await.map_err(GalatPenyimpanan::dari)?;

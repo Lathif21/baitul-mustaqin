@@ -29,7 +29,7 @@ async fn kode_untuk(teks: &str) -> laravel::Result<Option<String>> {
     Ok(kode.flatten())
 }
 
-async fn id_untuk(teks: &str) -> laravel::Result<String> {
+pub async fn id_untuk(teks: &str) -> laravel::Result<String> {
     let id: Option<String> =
         db::query!("SELECT id::text FROM pencocokan_kabkota WHERE teks_asli = {teks}")
             .scalar()

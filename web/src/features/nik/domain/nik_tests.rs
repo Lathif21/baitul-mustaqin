@@ -136,3 +136,52 @@ mod imp_02_jenis_kelamin_dari_nik {
         assert_eq!(dari("3507017203990001"), None);
     }
 }
+
+mod imp_06_nik_lama_dengan_tanggal_lahir_tidak_lengkap {
+    use super::*;
+
+    fn cek(nik: &str, lahir: LahirDiketahui, jenis_kelamin: JenisKelamin) -> Vec<BagianTidakCocok> {
+        let data = PembandingSebagian {
+            lahir,
+            jenis_kelamin,
+        };
+        Nik::dari(nik).unwrap().bagian_tidak_cocok_sebagian(&data)
+    }
+
+    #[test]
+    fn tanggal_lengkap_dicek_seperti_nik_01() {
+        let lahir = LahirDiketahui::Tanggal(tanggal(1999, 3, 13));
+
+        let bagian = cek("3507011203990001", lahir, JenisKelamin::L);
+
+        assert_eq!(bagian, vec![BagianTidakCocok::TanggalLahir]);
+    }
+
+    #[test]
+    fn hanya_tahun_yang_dicek_bila_tanggal_lahir_hanya_tahun() {
+        let cocok = cek(
+            "3507011203990001",
+            LahirDiketahui::Tahun(1999),
+            JenisKelamin::L,
+        );
+        let beda = cek(
+            "3507011203990001",
+            LahirDiketahui::Tahun(1998),
+            JenisKelamin::L,
+        );
+
+        assert!(cocok.is_empty());
+        assert_eq!(beda, vec![BagianTidakCocok::TanggalLahir]);
+    }
+
+    #[test]
+    fn tanggal_lahir_tak_terbaca_tidak_dicek_tetapi_jenis_kelamin_tetap() {
+        let bagian = cek(
+            "3507015203990001",
+            LahirDiketahui::TidakDiketahui,
+            JenisKelamin::L,
+        );
+
+        assert_eq!(bagian, vec![BagianTidakCocok::JenisKelamin]);
+    }
+}

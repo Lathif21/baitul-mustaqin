@@ -12,7 +12,7 @@ use app::features::wilayah::domain::KodeWilayah;
 
 use crate::bantuan::{buat_admin, buat_akun, siapkan_kabkota};
 
-/// Lembar karangan tanpa baris judul: 5 baris terbaca, 1 baris kosong, 3 baris gagal
+/// Lembar karangan tanpa baris judul: 7 baris terbaca, 1 baris kosong, 3 baris gagal
 /// (lihat fixtures/impor/README.md).
 const LEMBAR: &[u8] = include_bytes!("../../../fixtures/impor/data-lama-sintetis.xlsx");
 
@@ -71,7 +71,7 @@ async fn imp_01_admin_mengunggah_lalu_baris_terbaca_dan_gagal_dengan_alasan(
     let id = id_batch().await?;
     respons.assert_redirect_to(format!("/impor/{id}"));
 
-    assert_eq!(jumlah_baris("terbaca").await?, 5);
+    assert_eq!(jumlah_baris("terbaca").await?, 7);
     let pesan: Option<String> = db::query!(
         "SELECT string_agg(pesan, ',' ORDER BY nomor_baris) FROM impor_baris
          WHERE status = 'gagal'"
@@ -116,8 +116,8 @@ async fn imp_01_halaman_kemajuan_menampilkan_hitungan_dan_alasan(
         .component("impor/Kemajuan")
         .equals("batch.namaFile", "data-lama.xlsx")
         .equals("batch.sedangDibaca", false)
-        .equals("batch.jumlahBaris", 9)
-        .equals("batch.terbaca", 5)
+        .equals("batch.jumlahBaris", 11)
+        .equals("batch.terbaca", 7)
         .equals("batch.gagal", 3)
         .equals("batch.tanggalLahirPerluDilengkapi", 1)
         .equals("barisGagal.0.nomorBaris", 4)

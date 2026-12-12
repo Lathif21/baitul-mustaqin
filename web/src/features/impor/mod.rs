@@ -6,4 +6,6 @@ pub mod infrastructure;
 pub mod memori;
 #[cfg(test)]
 pub mod memori_pencocokan;
+#[cfg(test)]
+pub mod memori_simpan;
 pub mod use_cases;
