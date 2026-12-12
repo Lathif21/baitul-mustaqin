@@ -87,12 +87,12 @@ hash token di tabel ini.
 | perlu_cek_kedatangan | boolean | IMP-05 / OP-09; dihapus saat Admin menyimpan jumlah kedatangan sebelumnya (D-63) |
 | persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02; CHECK keduanya terisi atau keduanya null |
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
-| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`, OP-10) |
+| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`); santri yang digabung (D-72) |
 
 Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `tanggal_lahir` untuk pencarian sebagian nama
 (D-61); `dpd_pendaftar_id`; `btrim(nomor_lama)` parsial untuk santri aktif ber-nomor lama
-(impor ulang, D-71). CHECK: nomor 13 angka, nama
-tidak kosong, `jumlah_kedatangan_sebelumnya` ≥ 0.
+(impor ulang, D-71); `btrim(nomor_identitas_lama)` parsial untuk deteksi calon duplikat
+(D-72). CHECK: nomor 13 angka, nama tidak kosong, `jumlah_kedatangan_sebelumnya` ≥ 0.
 
 **urutan_nomor_santri** (D-58): PK (`tanggal` date, `kode_dpd` text FK `wilayah`, CHECK 4 digit),
 `terakhir` int CHECK 1–999. Diambil dengan `INSERT … ON CONFLICT DO UPDATE … RETURNING` di dalam
@@ -114,8 +114,11 @@ CHECK: `kode_kabkota` 4 angka, `kode_desa` 10 angka yang diawali `kode_kabkota`,
 Koreksi alamat mengubah baris terkini; pindah domisili menutup baris terkini (`berlaku_sampai` =
 tanggal pindah − 1 hari) dan menambah baris baru yang berlaku sejak tanggal pindah (D-62).
 
-**calon_duplikat**: `santri_a_id`, `santri_b_id` (unik sebagai pasangan), `alasan` enum
-`nama_tanggal_lahir`, `nik`, `status` enum `terbuka`, `digabung`, `bukan_duplikat`.
+**calon_duplikat** (D-72): `santri_a_id`, `santri_b_id` FK santri (unik sebagai pasangan; CHECK
+`santri_a_id < santri_b_id`), `alasan` enum `nama_tanggal_lahir`, `nik`, `status` enum `terbuka`,
+`digabung`, `bukan_duplikat`, `diputuskan_oleh` FK pengguna null dan `diputuskan_at` null (CHECK:
+terisi bersama, tepat bila status bukan `terbuka`). Indeks: `santri_b_id`; `created_at` parsial
+untuk pasangan terbuka.
 
 ## Izin dan kedatangan
 
@@ -127,8 +130,10 @@ tanggal pindah − 1 hari) dan menambah baris baru yang berlaku sejak tanggal pi
 | diterbitkan_oleh | uuid FK pengguna | |
 | diterbitkan_at, kedaluwarsa_at | timestamptz | kedaluwarsa = terbit + 30 hari |
 | status | enum `aktif`, `dipakai`, `dibatalkan` | Kedaluwarsa dihitung dari waktu, bukan disimpan |
+| dibatalkan_oleh | uuid FK pengguna, null | Diisi bersama `dibatalkan_at` saat status `dibatalkan` |
+| dibatalkan_at | timestamptz, null | |
 
-Satu izin aktif per santri: indeks unik parsial `(santri_id) WHERE status = 'aktif'`.
+Satu izin aktif per santri (D-73): *exclusion constraint* `(santri_id WITH =, tstzrange(diterbitkan_at, kedaluwarsa_at) WITH &&) WHERE status = 'aktif'`, agar izin yang sudah kedaluwarsa tidak menahan izin baru. Indeks `(dpd_id, diterbitkan_at)` dan `(diterbitkan_at)`.
 
 **kamar**: `nomor` text unik, `jenis_kelamin` enum `L`, `P`, `aktif` boolean.
 

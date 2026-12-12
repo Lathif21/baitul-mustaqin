@@ -1,5 +1,5 @@
 //! Santri dari data lama (IMP-04 s.d. IMP-06, D-70): disimpan tanpa persetujuan, foto, dan
-//! no. HP; persetujuan dicatat DPD saat melengkapi NIK (OP-04).
+//! no. HP; persetujuan dicatat Admin atau DPD saat melengkapi NIK (D-74).
 
 use crate::bersama::Tanggal;
 use crate::features::nik::domain::Nik;

@@ -1,4 +1,4 @@
-//! NIK-03, OP-04, D-74: Admin atau DPD wilayahnya melengkapi NIK santri yang belum punya NIK,
+//! NIK-03, D-74: Admin atau DPD wilayahnya melengkapi NIK santri yang belum punya NIK,
 //! dengan persetujuan UU PDP bila belum tercatat. Santri di luar cakupan 404 (D-55).
 
 use laravel::auth::Authenticated;

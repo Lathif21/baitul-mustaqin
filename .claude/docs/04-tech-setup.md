@@ -141,7 +141,7 @@ Aturan yang dijalankan di server dan aplikasi pos ditulis sekali di crate `crate
 dipakai keduanya (D-49): jeda (OP-02), urutan dan status
 kedatangan (KED-03), urutan pengecekan scan masuk (KED-01), saran loker (D-30), dan pembeda isi QR
 (13 digit = kartu santri, `TT-…` = tanda terima). Crate ini murni Rust: tanpa Laravel, Tauri,
-SQLite, maupun jam sistem.
+SQLite, maupun jam sistem; waktunya memakai `jiff` dengan offset WIB tetap (D-75).
 
 1. Setiap aturan punya kasus uji di `fixtures/aturan/<aturan>.json` (input dan hasil yang
    diharapkan, termasuk batas seperti akhir bulan dan tahun kabisat).
@@ -184,8 +184,8 @@ permisif. Crate dipakai dengan fitur seminimal mungkin (`default-features = fals
 didaftarkan di `[workspace.dependencies]` root (D-50).
 
 - Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `calamine`
-  (pembaca `.xls`/`.xlsx`, D-64) (terpasang); menyusul penulis `.xlsx` bertahap, pembuat QR code
-  (SVG).
+  (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75) (terpasang); menyusul
+  penulis `.xlsx` bertahap, pembuat QR code (SVG).
 - Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
   klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).

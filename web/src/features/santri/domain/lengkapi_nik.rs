@@ -1,4 +1,4 @@
-//! Pelengkapan NIK santri yang belum punya NIK (NIK-03, OP-04, D-74), terutama santri data lama
+//! Pelengkapan NIK santri yang belum punya NIK (NIK-03, D-74), terutama santri data lama
 //! yang "NIK perlu dilengkapi"; izin baru bisa terbit setelah NIK valid (D-21).
 
 use crate::bersama::Tanggal;
@@ -29,7 +29,7 @@ impl SantriUntukNik {
     }
 }
 
-/// NIK yang lolos NIK-01 dan NIK-02, dengan persetujuan bila santri belum punya (OP-04).
+/// NIK yang lolos NIK-01 dan NIK-02, dengan persetujuan bila santri belum punya (D-74).
 pub struct NikDilengkapi {
     pub santri_id: String,
     pub nik: Nik,

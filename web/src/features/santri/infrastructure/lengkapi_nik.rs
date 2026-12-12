@@ -1,4 +1,4 @@
-//! Pelengkapan NIK santri (NIK-03, OP-04, D-74), dibatasi cakupan (D-55).
+//! Pelengkapan NIK santri (NIK-03, D-74), dibatasi cakupan (D-55).
 
 use laravel::db::{self, AnyRow};
 use laravel::time::civil::Date;

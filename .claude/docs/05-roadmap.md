@@ -67,27 +67,29 @@ AC-nya.
 - [x] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
 - [x] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
 - [x] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
-- [ ] Daftar calon duplikat dan penggabungan (SAN-07, OP-10).
+- [x] Daftar calon duplikat dan penggabungan (SAN-07, D-72).
 - [ ] Gladi impor file asli di staging; catat temuan sebagai `D-`/`OP-`.
 
 ## Langkah 4 · Izin DPD
 
-- [ ] Penerbitan izin dengan pengecekan di pondok, NIK, izin ganda, dan peringatan jeda (IZN-01,
+- [x] Penerbitan izin dengan pengecekan di pondok, NIK, izin ganda, dan peringatan jeda (IZN-01,
       NIK-03).
-- [ ] Kedaluwarsa dan pembatalan izin (IZN-02).
-- [ ] Daftar izin per wilayah (IZN-03).
+- [x] Kedaluwarsa dan pembatalan izin (IZN-02).
+- [x] Formulir lengkapi NIK dan persetujuan santri lama (NIK-03, D-74).
+- [x] Daftar izin per wilayah (IZN-03, D-73). Dikerjakan lebih awal atas persetujuan, selagi gladi
+      impor Langkah 3 menunggu file asli.
 
 ## Langkah 5 · Kedatangan dan penitipan di server
 
-- [ ] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
+- [x] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
       urutan pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02,
-      TTP-01). Status kedatangan pindah dari domain santri ke crate ini, dan profil santri mulai
-      menghitungnya dengan kedatangan di sistem serta menampilkan kedatangan aktif dan riwayatnya
-      (SAN-05, D-63).
+      TTP-01, D-75). Jeda izin dan status kedatangan di server memakai crate ini.
 - [ ] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05).
 - [ ] Pendaftaran perangkat dan token sinkron (AUTH-05, OP-17).
 - [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
       penggabungan jenis barang (OFF-02, OFF-03, TTP-01).
+- [ ] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
+      kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75).
 - [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
 - [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
 - [ ] Notifikasi 6 minggu di dashboard (KED-05).

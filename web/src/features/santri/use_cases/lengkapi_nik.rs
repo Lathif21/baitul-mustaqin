@@ -1,4 +1,4 @@
-//! Admin atau DPD wilayahnya melengkapi NIK santri yang belum punya NIK (NIK-03, OP-04, D-74).
+//! Admin atau DPD wilayahnya melengkapi NIK santri yang belum punya NIK (NIK-03, D-74).
 //! NIK dicek NIK-01 (bagian tanggal lahir yang tidak diketahui dilewati) dan NIK-02; persetujuan
 //! UU PDP wajib bila santri belum punya. Dijalankan di dalam satu transaksi bersama lognya.
 
@@ -170,7 +170,7 @@ fn isian_nik(santri: &SantriUntukNik, isian: &IsianLengkapiNik) -> IsianNik {
     }
 }
 
-/// Persetujuan dicatat atas nama pengguna yang login (OP-04); santri yang sudah punya tidak
+/// Persetujuan dicatat atas nama pengguna yang login (D-74); santri yang sudah punya tidak
 /// dicatat ulang.
 fn persetujuan_untuk(
     santri: &SantriUntukNik,

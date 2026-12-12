@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/vue3';
 import IsianTeks from '../../components/IsianTeks.vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
-// NIK-03, OP-04, D-74: melengkapi NIK santri yang belum punya NIK, terutama santri data lama.
+// NIK-03, D-74: melengkapi NIK santri yang belum punya NIK, terutama santri data lama.
 // Persetujuan UU PDP diminta bila santri belum punya. Izin baru bisa terbit setelah NIK valid.
 const props = defineProps<{
     santri: { id: string; nama: string };

@@ -1,4 +1,4 @@
-//! Penyimpanan santri data lama (IMP-04 s.d. IMP-06, D-70): santri tanpa persetujuan (OP-04)
+//! Penyimpanan santri data lama (IMP-04 s.d. IMP-06, D-70): santri tanpa persetujuan (D-74)
 //! dan domisili kab/kota tanpa desa.
 
 use laravel::db;
