@@ -21,7 +21,7 @@ async fn santri_baru_dan_data_lama(app: &Application) -> laravel::Result<Penggun
         .await
         .assert_redirect_to("/santri/baru");
     isi_kedatangan_semua().await?;
-    santri_data_lama(&admin).await?;
+    santri_data_lama(&admin, "baru").await?;
     Ok(admin)
 }
 
@@ -34,7 +34,8 @@ async fn isi_kedatangan_semua() -> laravel::Result<()> {
 }
 
 /// Dibuat oleh impor pada hari yang sama dengan santri baru, agar hanya asalnya yang berbeda.
-async fn santri_data_lama(admin: &Pengguna) -> laravel::Result<()> {
+/// Status baris impor `baru` atau `perlu_cek`: keduanya membuat santri (D-70).
+async fn santri_data_lama(admin: &Pengguna, status: &str) -> laravel::Result<()> {
     let santri_id: Option<String> = db::query!(
         "WITH s AS (
             INSERT INTO santri (id, nama, jenis_kelamin, status_nik, created_at, updated_at)
@@ -49,10 +50,10 @@ async fn santri_data_lama(admin: &Pengguna) -> laravel::Result<()> {
     .scalar()
     .await?;
     let santri_id = santri_id.ok_or_else(|| laravel::Error::msg("santri lama tidak tersimpan"))?;
-    tautkan_ke_impor(&santri_id, admin).await
+    tautkan_ke_impor(&santri_id, admin, status).await
 }
 
-async fn tautkan_ke_impor(santri_id: &str, admin: &Pengguna) -> laravel::Result<()> {
+async fn tautkan_ke_impor(santri_id: &str, admin: &Pengguna, status: &str) -> laravel::Result<()> {
     let oleh = admin.id.to_string();
     db::query!(
         "WITH b AS (
@@ -61,7 +62,7 @@ async fn tautkan_ke_impor(santri_id: &str, admin: &Pengguna) -> laravel::Result<
             RETURNING id)
          INSERT INTO impor_baris (id, batch_id, nomor_baris, status, santri_id, created_at,
                                   updated_at)
-         SELECT gen_random_uuid(), b.id, 1, 'baru', {santri_id}::uuid, now(), now() FROM b"
+         SELECT gen_random_uuid(), b.id, 1, {status}, {santri_id}::uuid, now(), now() FROM b"
     )
     .insert()
     .await?;
@@ -156,5 +157,23 @@ async fn d_68_daftar_santri_disaring_belum_lengkap(app: Application) -> laravel:
         .has_count("daftar.santri", 1)
         .equals("daftar.santri.0.nama", "Santri Lama Sintetis")
         .equals("daftar.saringan", "belum_lengkap");
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_68_santri_impor_yang_perlu_dicek_bukan_santri_baru(
+    app: Application,
+) -> laravel::Result<()> {
+    let admin = santri_baru_dan_data_lama(&app).await?;
+    santri_data_lama(&admin, "perlu_cek").await?;
+
+    app.get("/")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("ringkasan.total", 3)
+        .equals("ringkasan.bulanIni", 1)
+        .equals("ringkasan.grafik.perBulan.11", 1)
+        .has_count("ringkasan.santriBaru", 1);
     Ok(())
 }
