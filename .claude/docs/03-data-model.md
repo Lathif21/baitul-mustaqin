@@ -135,7 +135,9 @@ untuk pasangan terbuka.
 
 Satu izin aktif per santri (D-73): *exclusion constraint* `(santri_id WITH =, tstzrange(diterbitkan_at, kedaluwarsa_at) WITH &&) WHERE status = 'aktif'`, agar izin yang sudah kedaluwarsa tidak menahan izin baru. Indeks `(dpd_id, diterbitkan_at)` dan `(diterbitkan_at)`.
 
-**kamar**: `nomor` text unik, `jenis_kelamin` enum `L`, `P`, `aktif` boolean.
+**kamar** (D-77): `nomor` text tidak kosong, unik tanpa membedakan huruf besar/kecil (indeks unik
+`lower(btrim(nomor))`); `jenis_kelamin` `L` atau `P` (CHECK); `aktif` boolean default true;
+`created_at`, `updated_at` (indeks, cursor tarik pos). Tidak dihapus, hanya dinonaktifkan.
 
 **kedatangan** — ID dibuat aplikasi pos.
 | Kolom | Tipe | Aturan |
@@ -158,10 +160,14 @@ waktu_keluar)` (butuh ekstensi `btree_gist`). Urutan dan status kedatangan dihit
 
 ## Penitipan
 
-**loker**: `kode` text unik (`PA-001`…`PA-100`, `PI-001`…`PI-100`), `jenis_kelamin` enum `L`, `P`.
+**loker** (D-77): `kode` text unik, `jenis_kelamin` `L` atau `P`; CHECK kode `PA-` + minimal tiga
+digit untuk `L` dan `PI-` untuk `P`; `created_at`, `updated_at` (indeks). Migrasi mengisi
+`PA-001`…`PA-100` dan `PI-001`…`PI-100`; Admin menambah loker dengan nomor berikutnya. Tidak
+dihapus.
 
 **jenis_barang** — bisa dibuat aplikasi pos: `nama` text unik tanpa membedakan huruf besar/kecil
-(indeks unik `lower(nama)`). Jenis bernama sama dari pos digabung ke jenis yang sudah ada saat
+(indeks unik `lower(btrim(nama))`), tidak kosong; `created_at`, `updated_at` (indeks). Tidak dihapus;
+Admin menambah dan mengganti nama di web (D-77). Jenis bernama sama dari pos digabung ke jenis yang sudah ada saat
 sinkron; aplikasi pos menerima pemetaan ID lamanya.
 
 **penitipan** — ID dibuat aplikasi pos.
