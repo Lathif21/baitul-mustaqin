@@ -5,9 +5,11 @@ use laravel::db::{self, AnyRow};
 
 use crate::bersama::GalatPenyimpanan;
 use crate::features::penitipan::domain::{
-    GagalSimpanJenisBarang, RepositoriJenisBarang, RingkasanJenisBarang,
+    GagalSimpanJenisBarang, RepositoriJenisBarang, RepositoriJenisBarangPerangkat,
+    RingkasanJenisBarang,
 };
 
+#[derive(Clone, Copy)]
 pub struct RepositoriJenisBarangDatabase;
 
 impl RepositoriJenisBarang for RepositoriJenisBarangDatabase {
@@ -48,8 +50,64 @@ impl RepositoriJenisBarang for RepositoriJenisBarangDatabase {
     }
 }
 
+impl RepositoriJenisBarangPerangkat for RepositoriJenisBarangDatabase {
+    async fn id_server(&self, id_perangkat: &str) -> Result<Option<String>, GalatPenyimpanan> {
+        db::query!(
+            "SELECT id::text FROM jenis_barang WHERE id = {id_perangkat}::uuid
+             UNION ALL
+             SELECT jenis_barang_id::text FROM jenis_barang_alias WHERE id = {id_perangkat}::uuid"
+        )
+        .scalar()
+        .await
+        .map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn temukan_nama(&self, nama: &str) -> Result<Option<String>, GalatPenyimpanan> {
+        db::query!(
+            "SELECT id::text FROM jenis_barang WHERE lower(btrim(nama)) = lower(btrim({nama}))"
+        )
+        .scalar()
+        .await
+        .map_err(GalatPenyimpanan::dari)
+    }
+
+    async fn buat_dengan_id(
+        &self,
+        jenis: &RingkasanJenisBarang,
+    ) -> Result<(), GagalSimpanJenisBarang> {
+        let hasil = db::transaction(async |_| sisipkan_dengan_id(jenis).await).await;
+        hasil.map_err(galat_simpan)
+    }
+
+    async fn tambah_alias(
+        &self,
+        id_perangkat: &str,
+        jenis_barang_id: &str,
+    ) -> Result<(), GalatPenyimpanan> {
+        let sekarang = laravel::now().timestamp();
+        db::query!(
+            "INSERT INTO jenis_barang_alias (id, jenis_barang_id, created_at, updated_at)
+             VALUES ({id_perangkat}::uuid, {jenis_barang_id}::uuid, {sekarang}, {sekarang})"
+        )
+        .insert()
+        .await
+        .map_err(GalatPenyimpanan::dari)?;
+        Ok(())
+    }
+}
+
 async fn sisipkan(nama: &str) -> laravel::Result<String> {
     let id = laravel::str::uuid7().to_string();
+    sisipkan_dengan_id(&RingkasanJenisBarang {
+        id: id.clone(),
+        nama: nama.to_owned(),
+    })
+    .await?;
+    Ok(id)
+}
+
+async fn sisipkan_dengan_id(jenis: &RingkasanJenisBarang) -> laravel::Result<()> {
+    let (id, nama) = (&jenis.id, &jenis.nama);
     let sekarang = laravel::now().timestamp();
     db::query!(
         "INSERT INTO jenis_barang (id, nama, created_at, updated_at)
@@ -57,7 +115,7 @@ async fn sisipkan(nama: &str) -> laravel::Result<String> {
     )
     .insert()
     .await?;
-    Ok(id)
+    Ok(())
 }
 
 async fn perbarui(id: &str, nama: &str) -> laravel::Result<u64> {

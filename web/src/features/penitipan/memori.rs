@@ -6,8 +6,8 @@ use crate::bersama::GalatPenyimpanan;
 use crate::features::santri::domain::JenisKelamin;
 
 use super::domain::{
-    GagalSimpanJenisBarang, GagalTambahLoker, LokerBaru, RepositoriJenisBarang, RepositoriLoker,
-    RingkasanJenisBarang, RingkasanLoker,
+    GagalSimpanJenisBarang, GagalTambahLoker, LokerBaru, RepositoriJenisBarang,
+    RepositoriJenisBarangPerangkat, RepositoriLoker, RingkasanJenisBarang, RingkasanLoker,
 };
 
 #[derive(Default)]
@@ -50,6 +50,8 @@ impl RepositoriLoker for &RepositoriLokerMemori {
 #[derive(Default)]
 pub struct RepositoriJenisBarangMemori {
     jenis: Mutex<Vec<RingkasanJenisBarang>>,
+    /// ID perangkat → ID jenis di server.
+    alias: Mutex<Vec<(String, String)>>,
 }
 
 impl RepositoriJenisBarangMemori {
@@ -92,6 +94,53 @@ impl RepositoriJenisBarang for &RepositoriJenisBarangMemori {
         let jenis = semua.iter_mut().find(|jenis| jenis.id == id);
         let jenis = jenis.ok_or(GagalSimpanJenisBarang::TidakDitemukan)?;
         nama.clone_into(&mut jenis.nama);
+        Ok(())
+    }
+}
+
+impl RepositoriJenisBarangPerangkat for &RepositoriJenisBarangMemori {
+    async fn id_server(&self, id_perangkat: &str) -> Result<Option<String>, GalatPenyimpanan> {
+        if self
+            .jenis
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|jenis| jenis.id == id_perangkat)
+        {
+            return Ok(Some(id_perangkat.to_owned()));
+        }
+        let alias = self.alias.lock().unwrap();
+        let tujuan = alias.iter().find(|(id, _)| id == id_perangkat);
+        Ok(tujuan.map(|(_, jenis_barang_id)| jenis_barang_id.clone()))
+    }
+
+    async fn temukan_nama(&self, nama: &str) -> Result<Option<String>, GalatPenyimpanan> {
+        let semua = self.jenis.lock().unwrap();
+        let sama = semua
+            .iter()
+            .find(|jenis| jenis.nama.to_lowercase() == nama.to_lowercase());
+        Ok(sama.map(|jenis| jenis.id.clone()))
+    }
+
+    async fn buat_dengan_id(
+        &self,
+        jenis: &RingkasanJenisBarang,
+    ) -> Result<(), GagalSimpanJenisBarang> {
+        let mut semua = self.jenis.lock().unwrap();
+        if RepositoriJenisBarangMemori::is_nama_dipakai(&semua, &jenis.nama, None) {
+            return Err(GagalSimpanJenisBarang::NamaSudahAda);
+        }
+        semua.push(jenis.clone());
+        Ok(())
+    }
+
+    async fn tambah_alias(
+        &self,
+        id_perangkat: &str,
+        jenis_barang_id: &str,
+    ) -> Result<(), GalatPenyimpanan> {
+        let alias = (id_perangkat.to_owned(), jenis_barang_id.to_owned());
+        self.alias.lock().unwrap().push(alias);
         Ok(())
     }
 }

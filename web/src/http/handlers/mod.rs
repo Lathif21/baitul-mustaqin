@@ -1,6 +1,8 @@
 pub mod akun;
 pub mod akun_baru;
+pub mod api_aksi;
 pub mod api_perangkat;
+pub mod api_sinkron;
 pub mod beranda;
 pub mod calon_duplikat;
 pub mod cari_santri;

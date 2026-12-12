@@ -57,6 +57,7 @@ daftar_aksi! {
     LokerDitambah => "loker_ditambah",
     JenisBarangDibuat => "jenis_barang_dibuat",
     JenisBarangDiubah => "jenis_barang_diubah",
+    JenisBarangDigabung => "jenis_barang_digabung",
 }
 
 impl Aksi {
@@ -97,6 +98,16 @@ impl KonteksAksi {
             pengguna_id,
             sumber: Sumber::Web,
             perangkat_id: None,
+        }
+    }
+
+    /// Aksi perangkat pos: waktu kejadian di perangkat, bukan waktu sinkron (LOG-02).
+    pub fn pos(waktu: SystemTime, pengguna_id: &str, perangkat_id: &str) -> Self {
+        Self {
+            waktu,
+            pengguna_id: Some(pengguna_id.to_owned()),
+            sumber: Sumber::Pos,
+            perangkat_id: Some(perangkat_id.to_owned()),
         }
     }
 

@@ -1,0 +1,53 @@
+{
+  "jenis": "jenis_barang_baru",
+  "keterangan": "Jenis barang yang ditambahkan dari dropdown di pos, juga saat offline (TTP-01, D-78). Nama yang sudah ada (tanpa membedakan huruf besar/kecil) digabung; hasil membawa ID jenis barang di server. pengguna_id diganti tes dengan akun sesuai kolom pengguna.",
+  "contoh": [
+    {
+      "nama": "nama_baru_dibuat_dengan_id_perangkat",
+      "pengguna": "admin",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000001",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T08:15:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000101", "nama": "Ponsel" }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000101" }
+      }
+    },
+    {
+      "nama": "nama_yang_sudah_ada_digabung",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "jenis_barang": [{ "id": "0193f3a0-0000-7000-8000-000000000201", "nama": "Ponsel" }]
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000002",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T08:16:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000102", "nama": "PONSEL" }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000201" }
+      }
+    },
+    {
+      "nama": "nama_kosong_ditolak",
+      "pengguna": "admin",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000003",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T08:17:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000103", "nama": "   " }
+      },
+      "hasil": { "status": "ditolak", "kode": "nama_jenis_barang_kosong" }
+    }
+  ]
+}

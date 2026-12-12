@@ -11,6 +11,24 @@ pub struct RingkasanJenisBarang {
     pub nama: String,
 }
 
+/// Jenis barang baru dari pos membawa ID buatan perangkat (TTP-01, D-78).
+#[derive(Debug, thiserror::Error)]
+pub enum GagalSatukanJenisBarang {
+    #[error("nama jenis barang kosong")]
+    NamaKosong,
+    #[error(transparent)]
+    Penyimpanan(#[from] GalatPenyimpanan),
+}
+
+impl KodeKesalahan for GagalSatukanJenisBarang {
+    fn kode(&self) -> &'static str {
+        match self {
+            Self::NamaKosong => "nama_jenis_barang_kosong",
+            Self::Penyimpanan(galat) => galat.kode(),
+        }
+    }
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum GagalSimpanJenisBarang {
     /// Nama sama tanpa membedakan huruf besar/kecil.
@@ -53,4 +71,31 @@ pub trait RepositoriJenisBarang {
         id: &str,
         nama: &str,
     ) -> impl Future<Output = Result<(), GagalSimpanJenisBarang>> + Send;
+}
+
+/// Jenis barang dari pos: ID buatan perangkat dipakai bila namanya baru; bila namanya sudah ada,
+/// ID itu menjadi alias jenis yang sudah ada (D-78).
+pub trait RepositoriJenisBarangPerangkat {
+    /// ID di server untuk ID buatan perangkat: jenis itu sendiri atau tujuan aliasnya.
+    fn id_server(
+        &self,
+        id_perangkat: &str,
+    ) -> impl Future<Output = Result<Option<String>, GalatPenyimpanan>> + Send;
+
+    /// Jenis bernama sama tanpa membedakan huruf besar/kecil.
+    fn temukan_nama(
+        &self,
+        nama: &str,
+    ) -> impl Future<Output = Result<Option<String>, GalatPenyimpanan>> + Send;
+
+    fn buat_dengan_id(
+        &self,
+        jenis: &RingkasanJenisBarang,
+    ) -> impl Future<Output = Result<(), GagalSimpanJenisBarang>> + Send;
+
+    fn tambah_alias(
+        &self,
+        id_perangkat: &str,
+        jenis_barang_id: &str,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
 }

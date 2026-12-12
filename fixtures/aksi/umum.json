@@ -1,0 +1,58 @@
+{
+  "jenis": "umum",
+  "keterangan": "Penolakan yang berlaku untuk setiap jenis aksi (OFF-02, D-78). pengguna_id diganti tes dengan akun sesuai kolom pengguna: admin (Admin aktif), dpd (akun DPD), atau tidak_dikenal (UUID tanpa akun).",
+  "contoh": [
+    {
+      "nama": "pengguna_dpd_ditolak",
+      "pengguna": "dpd",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000011",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T09:00:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000d1",
+        "isi": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000111", "nama": "Buku" }
+      },
+      "hasil": { "status": "ditolak", "kode": "pengguna_tidak_berwenang" }
+    },
+    {
+      "nama": "pengguna_tidak_dikenal_ditolak",
+      "pengguna": "tidak_dikenal",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000012",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T09:01:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000e1",
+        "isi": { "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000112", "nama": "Buku" }
+      },
+      "hasil": { "status": "ditolak", "kode": "pengguna_tidak_berwenang" }
+    },
+    {
+      "nama": "jenis_aksi_tidak_dikenal_ditolak",
+      "pengguna": "admin",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000013",
+        "jenis": "aksi_karangan",
+        "terjadi_at": "2026-12-13T09:02:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {}
+      },
+      "hasil": { "status": "ditolak", "kode": "jenis_aksi_tidak_dikenal" }
+    },
+    {
+      "nama": "isi_tidak_sah_ditolak",
+      "pengguna": "admin",
+      "sebelumnya": { "jenis_barang": [] },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000014",
+        "jenis": "jenis_barang_baru",
+        "terjadi_at": "2026-12-13T09:03:00+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": { "jenis_barang_id": "bukan-uuid", "nama": "Buku" }
+      },
+      "hasil": { "status": "ditolak", "kode": "isi_tidak_sah" }
+    }
+  ]
+}

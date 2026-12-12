@@ -12,11 +12,14 @@ use crate::features::santri::domain::JenisKelamin;
 pub struct RepositoriLokerDatabase;
 
 impl RepositoriLoker for RepositoriLokerDatabase {
-    /// Jumlah penitipan aktif masih 0: tabel penitipan dibuat bersama API pos (TTP-05).
+    /// Jumlah penitipan aktif per loker; 0 berarti kosong (TTP-05).
     async fn daftar(&self) -> Result<Vec<RingkasanLoker>, GalatPenyimpanan> {
         let baris = db::query!(
-            "SELECT id::text AS id, kode, jenis_kelamin FROM loker
-             ORDER BY jenis_kelamin, substring(kode from 4)::int"
+            "SELECT l.id::text AS id, l.kode, l.jenis_kelamin,
+                    (SELECT count(*) FROM penitipan p
+                     WHERE p.loker_id = l.id AND p.diambil_at IS NULL) AS penitipan_aktif
+             FROM loker l
+             ORDER BY l.jenis_kelamin, substring(l.kode from 4)::int"
         )
         .select()
         .await
@@ -70,6 +73,6 @@ fn baca_loker(baris: &AnyRow) -> laravel::Result<RingkasanLoker> {
         id: baris.try_get("id")?,
         kode: baris.try_get("kode")?,
         jenis_kelamin,
-        penitipan_aktif: 0,
+        penitipan_aktif: u32::try_from(baris.try_get::<i64>("penitipan_aktif")?)?,
     })
 }

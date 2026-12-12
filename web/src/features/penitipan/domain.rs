@@ -3,7 +3,10 @@
 mod jenis_barang;
 mod loker;
 
-pub use jenis_barang::{GagalSimpanJenisBarang, RepositoriJenisBarang, RingkasanJenisBarang};
+pub use jenis_barang::{
+    GagalSatukanJenisBarang, GagalSimpanJenisBarang, RepositoriJenisBarang,
+    RepositoriJenisBarangPerangkat, RingkasanJenisBarang,
+};
 pub use loker::{
     GagalTambahLoker, LokerBaru, RepositoriLoker, RingkasanLoker, kode_loker_berikutnya,
 };

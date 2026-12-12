@@ -11,6 +11,7 @@ use super::domain::{
     UKURAN_HALAMAN_LOG, UMUR_LOG_BULAN,
 };
 
+#[derive(Clone, Copy)]
 pub struct RepositoriLogDatabase;
 
 impl PencatatAktivitas for RepositoriLogDatabase {

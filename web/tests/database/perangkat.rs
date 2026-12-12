@@ -10,12 +10,12 @@ use crate::bantuan::{buat_admin, siapkan_kabkota};
 use crate::pendaftaran_santri::buat_dpd;
 
 /// Perangkat yang baru didaftarkan Admin, dengan ID dan token yang ditampilkan sekali.
-struct Terdaftar {
-    id: String,
-    token: String,
+pub struct Terdaftar {
+    pub id: String,
+    pub token: String,
 }
 
-async fn daftarkan(app: &Application, admin: &Pengguna) -> laravel::Result<Terdaftar> {
+pub async fn daftarkan(app: &Application, admin: &Pengguna) -> laravel::Result<Terdaftar> {
     let jawaban = app
         .post("/perangkat")
         .acting_as(admin)

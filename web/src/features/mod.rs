@@ -7,4 +7,5 @@ pub mod log;
 pub mod nik;
 pub mod penitipan;
 pub mod santri;
+pub mod sinkron;
 pub mod wilayah;

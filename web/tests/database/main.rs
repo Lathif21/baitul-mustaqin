@@ -1,6 +1,7 @@
 //! Tes adaptor database dan constraint PostgreSQL. Satu binary agar link cepat; setiap tes
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
+mod aksi_perangkat;
 mod akun;
 mod bantuan;
 mod beranda;
@@ -22,6 +23,7 @@ mod perangkat;
 mod profil_santri;
 mod santri;
 mod simpan_impor;
+mod sinkron;
 mod tampilan;
 mod ubah_domisili;
 mod wilayah;
