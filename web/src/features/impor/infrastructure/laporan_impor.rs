@@ -1,10 +1,12 @@
-//! Bacaan halaman impor: ringkasan batch dan baris gagal (IMP-01).
+//! Bacaan halaman impor: ringkasan batch dan baris gagal (IMP-01 s.d. IMP-03).
+
+use std::collections::HashMap;
 
 use laravel::db::{self, AnyRow};
 use laravel::time::Timestamp;
 
 use crate::bersama::GalatPenyimpanan;
-use crate::features::impor::domain::{BarisGagal, LaporanImpor, RingkasanBatch};
+use crate::features::impor::domain::{BarisGagal, HitunganBaris, LaporanImpor, RingkasanBatch};
 use crate::waktu::ke_waktu_sistem;
 
 use super::repositori_impor::{RepositoriImporDatabase, baca_status};
@@ -31,45 +33,90 @@ impl LaporanImpor for RepositoriImporDatabase {
     }
 }
 
-/// Satu batch (`id`) atau batch terbaru, dengan hitungan baris per status.
+/// Satu batch (`id`) atau batch terbaru, dengan hitungan barisnya.
 async fn ringkasan(id: Option<&str>, batas: i64) -> laravel::Result<Vec<RingkasanBatch>> {
     let baris = db::query!(
-        "SELECT b.id::text AS id, b.nama_file, b.status, b.created_at, b.jumlah_baris,
-                b.baris_dibaca, b.alasan_gagal, b.file_path IS NOT NULL AS sedang_dibaca,
-                count(r.id) FILTER (WHERE r.status = 'terbaca') AS terbaca,
-                count(r.id) FILTER (WHERE r.status = 'gagal') AS gagal
-         FROM impor_batch b
-         LEFT JOIN impor_baris r ON r.batch_id = b.id
-         WHERE ({id}::text IS NULL OR b.id = {id}::uuid)
-         GROUP BY b.id
-         ORDER BY b.created_at DESC, b.id DESC
+        "SELECT id::text AS id, nama_file, status, created_at, jumlah_baris, baris_dibaca,
+                alasan_gagal, file_path IS NOT NULL AS sedang_dibaca
+         FROM impor_batch
+         WHERE ({id}::text IS NULL OR id = {id}::uuid)
+         ORDER BY created_at DESC, id DESC
          LIMIT {batas}"
     )
     .select()
     .await?;
-    baris.iter().map(baca_ringkasan).collect()
+    let hitungan = hitungan_baris(&baris).await?;
+    baris
+        .iter()
+        .map(|satu| baca_ringkasan(satu, &hitungan))
+        .collect()
 }
 
-fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanBatch> {
+/// Hitungan baris per batch dalam satu query; batch tanpa baris tidak ada di peta.
+async fn hitungan_baris(batch: &[AnyRow]) -> laravel::Result<HashMap<String, HitunganBaris>> {
+    let id_batch = json_id_batch(batch)?;
+    let baris = db::query!(
+        "SELECT r.batch_id::text AS batch_id,
+                count(*) FILTER (WHERE r.status = 'terbaca') AS terbaca,
+                count(*) FILTER (WHERE r.status = 'gagal') AS gagal,
+                count(*) FILTER (
+                    WHERE (r.data_mentah->'normal'->>'tanggal_lahir_perlu_dilengkapi')::boolean
+                ) AS perlu_dilengkapi,
+                count(*) FILTER (WHERE p.id IS NOT NULL AND p.kode_kabkota IS NULL) AS belum_cocok
+         FROM impor_baris r
+         LEFT JOIN pencocokan_kabkota p
+             ON p.teks_asli = r.data_mentah->'normal'->>'kabkota_kunci'
+         WHERE r.batch_id::text IN (SELECT jsonb_array_elements_text({id_batch}::jsonb))
+         GROUP BY r.batch_id"
+    )
+    .select()
+    .await?;
+    baris.iter().map(baca_hitungan).collect()
+}
+
+/// ID batch sebagai larik JSON, untuk satu parameter query.
+fn json_id_batch(batch: &[AnyRow]) -> laravel::Result<String> {
+    let id_batch: Vec<String> = batch
+        .iter()
+        .map(|satu| satu.try_get("id"))
+        .collect::<Result<_, _>>()?;
+    Ok(serde_json::to_string(&id_batch)?)
+}
+
+fn baca_hitungan(baris: &AnyRow) -> laravel::Result<(String, HitunganBaris)> {
+    let angka = |kolom: &str| -> laravel::Result<u32> {
+        let nilai: i64 = baris.try_get(kolom)?;
+        Ok(u32::try_from(nilai)?)
+    };
+    let hitungan = HitunganBaris {
+        terbaca: angka("terbaca")?,
+        gagal: angka("gagal")?,
+        tanggal_lahir_perlu_dilengkapi: angka("perlu_dilengkapi")?,
+        kabkota_belum_cocok: angka("belum_cocok")?,
+    };
+    Ok((baris.try_get("batch_id")?, hitungan))
+}
+
+fn baca_ringkasan(
+    baris: &AnyRow,
+    hitungan: &HashMap<String, HitunganBaris>,
+) -> laravel::Result<RingkasanBatch> {
+    let id: String = baris.try_get("id")?;
     let dibuat: Timestamp = baris.try_get("created_at")?;
     let jumlah_baris: Option<i32> = baris.try_get("jumlah_baris")?;
     let dibaca: i32 = baris.try_get("baris_dibaca")?;
-    let terbaca: i64 = baris.try_get("terbaca")?;
-    let gagal: i64 = baris.try_get("gagal")?;
     Ok(RingkasanBatch {
-        id: baris.try_get("id")?,
+        hitungan: hitungan.get(&id).cloned().unwrap_or_default(),
+        id,
         nama_file: baris.try_get("nama_file")?,
         status: baca_status(baris)?,
         sedang_dibaca: baris.try_get("sedang_dibaca")?,
         dibuat: ke_waktu_sistem(dibuat),
         jumlah_baris: jumlah_baris.map(u32::try_from).transpose()?,
         baris_dibaca: u32::try_from(dibaca)?,
-        terbaca: u32::try_from(terbaca)?,
-        gagal: u32::try_from(gagal)?,
         alasan_gagal: baris.try_get("alasan_gagal")?,
     })
 }
-
 async fn baris_gagal(id: &str, batas: u32) -> laravel::Result<Vec<BarisGagal>> {
     let batas = i64::from(batas);
     let baris = db::query!(

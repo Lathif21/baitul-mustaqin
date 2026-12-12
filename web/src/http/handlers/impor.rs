@@ -89,8 +89,10 @@ fn props_batch(batch: &RingkasanBatch) -> laravel::Result<Value> {
         "dibuat": ke_timestamp(batch.dibuat)?.to_string(),
         "jumlahBaris": batch.jumlah_baris,
         "barisDibaca": batch.baris_dibaca,
-        "terbaca": batch.terbaca,
-        "gagal": batch.gagal,
+        "terbaca": batch.hitungan.terbaca,
+        "gagal": batch.hitungan.gagal,
+        "tanggalLahirPerluDilengkapi": batch.hitungan.tanggal_lahir_perlu_dilengkapi,
+        "kabkotaBelumCocok": batch.hitungan.kabkota_belum_cocok,
         "alasanGagal": batch.alasan_gagal,
     }))
 }

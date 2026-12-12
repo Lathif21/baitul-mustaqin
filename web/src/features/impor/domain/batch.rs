@@ -4,7 +4,7 @@ use std::time::SystemTime;
 
 use crate::bersama::KodeKesalahan;
 
-use super::{AlasanGagal, BarisLama};
+use super::{AlasanGagal, BarisNormal};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatusBatch {
@@ -71,7 +71,7 @@ pub struct BatchImpor {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HasilBaris {
-    Terbaca(Box<BarisLama>),
+    Terbaca(Box<BarisNormal>),
     Gagal(AlasanGagal),
 }
 
@@ -94,9 +94,19 @@ pub struct RingkasanBatch {
     /// Kosong selama file belum mulai dibaca.
     pub jumlah_baris: Option<u32>,
     pub baris_dibaca: u32,
+    pub hitungan: HitunganBaris,
+    pub alasan_gagal: Option<String>,
+}
+
+/// Hitungan baris tersimpan satu batch.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct HitunganBaris {
     pub terbaca: u32,
     pub gagal: u32,
-    pub alasan_gagal: Option<String>,
+    /// Baris terbaca yang tanggal lahirnya kosong, hanya tahun, atau tidak terbaca (IMP-02).
+    pub tanggal_lahir_perlu_dilengkapi: u32,
+    /// Baris yang teks kab/kotanya masih di antrean pencocokan manual (IMP-03).
+    pub kabkota_belum_cocok: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -96,6 +96,13 @@ impl Nik {
         bagian
     }
 
+    /// Jenis kelamin menurut penanda tanggal di NIK; `None` bila tanggalnya bukan 1–31 atau
+    /// 41–71. Dipakai impor data lama bila kolom jenis kelamin tidak terbaca (IMP-02).
+    pub fn jenis_kelamin(&self) -> Option<JenisKelamin> {
+        let (hari, jenis_kelamin) = self.hari_dan_jenis_kelamin();
+        (1..=31).contains(&hari).then_some(jenis_kelamin)
+    }
+
     fn hari_dan_jenis_kelamin(&self) -> (u8, JenisKelamin) {
         let dd = self.angka(6);
         if dd > TAMBAHAN_PUTRI {

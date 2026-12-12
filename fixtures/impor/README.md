@@ -14,6 +14,10 @@ letaknya mengikuti asumsi D-64:
 | 3 | Kosong | Dilewati |
 | 4 | Nama kosong | Gagal, `baris_tanpa_nama` |
 | 5 | Dua tanggal masuk | Gagal, `isian_ganda_tanggal_masuk` |
+| 6 | `Perempuan`, tanggal lahir hanya tahun | Terbaca, `P`, tanggal lahir perlu dilengkapi |
+| 7 | Jenis kelamin kosong, NIK putri (tanggal + 40) | Terbaca, `P` dari NIK (IMP-02) |
+| 8 | Jenis kelamin `X`, tanpa NIK | Gagal, `jenis_kelamin_tidak_dikenal` |
+| 9 | Kab/kota salah ketik `KAB MALNG` | Terbaca, kab/kota masuk antrean manual (IMP-03) |
 
 Dipakai oleh tes adaptor `lembar.rs`, tes fitur `web/tests/database/impor.rs`, dan
 `tooling/e2e/web/impor.spec.ts`. Belum ada fixture `.xls`: pembacaannya ditangani calamine yang

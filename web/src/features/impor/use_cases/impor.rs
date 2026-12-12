@@ -3,7 +3,7 @@
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan, Tanggal};
 use crate::features::impor::domain::{
     AntreanImpor, BarisTerbaca, BatchBaru, HasilBaris, PembacaLembar, PenyimpanFileImpor,
-    RepositoriImpor, Sel, baca_baris,
+    RepositoriImpor, Sel, baca_baris, normalkan,
 };
 use crate::features::log::domain::{Aksi, Entitas, EntriLog, KonteksAksi, PencatatAktivitas};
 
@@ -166,11 +166,13 @@ fn baca_lembar(lembar: &[Vec<Sel>], hari_ini: Tanggal) -> LembarTerbaca {
     }
 }
 
-/// Baris kosong tidak disimpan.
+/// Baris kosong tidak disimpan; baris yang terbaca langsung dinormalisasi (IMP-02).
 fn baris_terbaca(nomor_baris: u32, sel: &[Sel], hari_ini: Tanggal) -> Option<BarisTerbaca> {
-    let hasil = match baca_baris(sel, hari_ini) {
-        Ok(Some(lama)) => HasilBaris::Terbaca(Box::new(lama)),
-        Ok(None) => return None,
+    let normal = baca_baris(sel, hari_ini)
+        .and_then(|lama| lama.map(|lama| normalkan(lama, hari_ini)).transpose())
+        .transpose()?;
+    let hasil = match normal {
+        Ok(normal) => HasilBaris::Terbaca(Box::new(normal)),
         Err(alasan) => HasilBaris::Gagal(alasan),
     };
     Some(BarisTerbaca { nomor_baris, hasil })

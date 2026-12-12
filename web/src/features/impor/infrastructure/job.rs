@@ -1,13 +1,19 @@
-//! Job antrean pembaca file impor (IMP-01). Hanya membawa ID batch, tanpa data pribadi.
+//! Job antrean pembaca file impor (IMP-01): membaca dan menormalisasi baris, lalu mencocokkan
+//! kab/kota (IMP-03). Hanya membawa ID batch, tanpa data pribadi. Job ini menjadi titik rakit
+//! adaptor, seperti handler.
 
 use laravel::queue::{Queueable, job};
 
 use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::impor::domain::AntreanImpor;
-use crate::features::impor::use_cases::BacaFileImpor;
+use crate::features::impor::use_cases::{BacaFileImpor, CocokkanKabkota};
+use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 use crate::waktu::sekarang;
 
-use super::{PembacaLembarCalamine, PenyimpanFileImporDisk, RepositoriImporDatabase};
+use super::{
+    PembacaLembarCalamine, PenyimpanFileImporDisk, RepositoriImporDatabase,
+    RepositoriPencocokanDatabase,
+};
 
 #[derive(Queueable)]
 pub struct BacaFileImporJob {
@@ -22,9 +28,11 @@ impl BacaFileImporJob {
             RepositoriImporDatabase,
             PembacaLembarCalamine,
         );
-        Ok(baca
-            .jalankan(&self.batch_id, Tanggal::wib_pada(sekarang()))
-            .await?)
+        baca.jalankan(&self.batch_id, Tanggal::wib_pada(sekarang()))
+            .await?;
+        let cocokkan =
+            CocokkanKabkota::new(RepositoriPencocokanDatabase, RepositoriWilayahDatabase);
+        Ok(cocokkan.jalankan(&self.batch_id).await?)
     }
 }
 

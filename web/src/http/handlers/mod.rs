@@ -10,6 +10,7 @@ pub mod kedatangan_sebelumnya;
 pub mod kelola_akun;
 pub mod koreksi_alamat;
 pub mod log;
+pub mod pencocokan_kabkota;
 pub mod pendaftaran_santri;
 pub mod pindah_domisili;
 pub mod profil_santri;

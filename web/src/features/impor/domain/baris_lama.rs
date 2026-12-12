@@ -4,6 +4,8 @@
 
 use crate::bersama::{KodeKesalahan, Tanggal};
 
+use super::tanggal_lama::tafsiran_delapan_angka;
+
 /// Kolom depan: nomor lama, nama, jenis kelamin, tempat lahir, tanggal lahir, kab/kota.
 const JUMLAH_KOLOM_DEPAN: usize = 6;
 
@@ -60,12 +62,15 @@ pub enum IsianEkor {
 pub enum AlasanGagal {
     TanpaNama,
     IsianGanda(IsianEkor),
+    /// Isian jenis kelamin tidak dikenal dan tidak ada NIK untuk membacanya (IMP-02).
+    JenisKelaminTidakDikenal,
 }
 
 impl KodeKesalahan for AlasanGagal {
     fn kode(&self) -> &'static str {
         match self {
             Self::TanpaNama => "baris_tanpa_nama",
+            Self::JenisKelaminTidakDikenal => "jenis_kelamin_tidak_dikenal",
             Self::IsianGanda(IsianEkor::TanggalMasuk) => "isian_ganda_tanggal_masuk",
             Self::IsianGanda(IsianEkor::JumlahKedatangan) => "isian_ganda_jumlah_kedatangan",
             Self::IsianGanda(IsianEkor::JenisIdentitas) => "isian_ganda_jenis_identitas",
@@ -149,22 +154,6 @@ fn tanggal_masuk(sel: &Sel, hari_ini: Tanggal) -> Option<Tanggal> {
         }
         Sel::Kosong => None,
     }
-}
-
-/// `DDMMYYYY` lalu `YYYYMMDD`; tafsiran yang bukan tanggal kalender menjadi `None`.
-fn tafsiran_delapan_angka(teks: &str) -> [Option<Tanggal>; 2] {
-    if teks.len() != 8 || !teks.bytes().all(|b| b.is_ascii_digit()) {
-        return [None, None];
-    }
-    let bagian = |dari: usize, sampai: usize| teks[dari..sampai].parse::<u16>().ok();
-    let tanggal = |tahun: Option<u16>, bulan: Option<u16>, hari: Option<u16>| {
-        let bulan = u8::try_from(bulan?).ok()?;
-        Tanggal::dari(i32::from(tahun?), bulan, u8::try_from(hari?).ok()?).ok()
-    };
-    [
-        tanggal(bagian(4, 8), bagian(2, 4), bagian(0, 2)),
-        tanggal(bagian(0, 4), bagian(4, 6), bagian(6, 8)),
-    ]
 }
 
 /// Teks sel tanpa spasi berlebih; angka bulat ditulis tanpa desimal, sel tanggal `YYYY-MM-DD`.

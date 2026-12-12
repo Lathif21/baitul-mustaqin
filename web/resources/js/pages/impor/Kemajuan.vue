@@ -44,6 +44,15 @@ const kemajuan = computed(() => {
             <dd>{{ batch.terbaca }}</dd>
             <dt class="teks-redup">Baris gagal dibaca</dt>
             <dd>{{ batch.gagal }}</dd>
+            <dt class="teks-redup">Tanggal lahir perlu dilengkapi</dt>
+            <dd>{{ batch.tanggalLahirPerluDilengkapi }}</dd>
+            <dt class="teks-redup">Kab/kota belum cocok</dt>
+            <dd>
+                {{ batch.kabkotaBelumCocok }}
+                <Link v-if="batch.kabkotaBelumCocok > 0" href="/impor/kabkota" class="tautan">
+                    Cocokkan kab/kota
+                </Link>
+            </dd>
         </dl>
         <p v-if="kemajuan" role="status">{{ kemajuan }}</p>
         <p v-if="batch.alasanGagal" class="font-medium text-bahaya" role="alert">

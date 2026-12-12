@@ -24,6 +24,7 @@ function unggah(): void {
     <Head title="Impor data lama" />
     <LayoutUtama>
         <h1 class="judul-halaman">Impor data lama</h1>
+        <Link href="/impor/kabkota" class="tautan">Pencocokan kab/kota</Link>
         <form class="space-y-2" @submit.prevent="unggah">
             <label class="flex flex-col gap-1 font-semibold"
                 >File Excel (.xls atau .xlsx, maksimal 10 MB)

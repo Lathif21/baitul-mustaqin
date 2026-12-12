@@ -10,6 +10,7 @@ mod impor;
 mod kelola_akun;
 mod log;
 mod nik;
+mod pencocokan_kabkota;
 mod pendaftaran_santri;
 mod profil_santri;
 mod santri;

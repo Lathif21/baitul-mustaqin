@@ -1,12 +1,14 @@
 //! Tabel `impor_batch` dan `impor_baris` (IMP-01, D-64).
 
 use laravel::db::{self, AnyRow};
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
+use crate::bersama::GalatPenyimpanan;
 use crate::features::impor::domain::{
-    BarisLama, BarisTerbaca, BatchBaru, BatchImpor, HasilBaris, RepositoriImpor, StatusBatch,
+    BarisTerbaca, BatchBaru, BatchImpor, RepositoriImpor, StatusBatch,
 };
+
+use super::data_mentah::json_baris;
 
 pub struct RepositoriImporDatabase;
 
@@ -131,44 +133,6 @@ async fn sisipkan_baris(id: &str, isi: &str) -> laravel::Result<()> {
     .insert()
     .await?;
     Ok(())
-}
-
-fn json_baris(baris: &BarisTerbaca) -> Value {
-    let (status, data_mentah, pesan) = match &baris.hasil {
-        HasilBaris::Terbaca(lama) => ("terbaca", json_lama(lama), None),
-        HasilBaris::Gagal(alasan) => ("gagal", Value::Null, Some(alasan.kode())),
-    };
-    json!({
-        "id": laravel::str::uuid7().to_string(),
-        "nomor_baris": baris.nomor_baris,
-        "data_mentah": data_mentah,
-        "status": status,
-        "pesan": pesan,
-    })
-}
-
-/// Isi baris apa adanya untuk normalisasi berikutnya; dihapus saat batch selesai (PRIV-05).
-fn json_lama(lama: &BarisLama) -> Value {
-    let tanggal_masuk = lama.tanggal_masuk.map(|tanggal| {
-        format!(
-            "{:04}-{:02}-{:02}",
-            tanggal.tahun(),
-            tanggal.bulan(),
-            tanggal.hari()
-        )
-    });
-    json!({
-        "nomor_lama": lama.nomor_lama,
-        "nama": lama.nama,
-        "jenis_kelamin": lama.jenis_kelamin,
-        "tempat_lahir": lama.tempat_lahir,
-        "tanggal_lahir": lama.tanggal_lahir,
-        "kabkota": lama.kabkota,
-        "tanggal_masuk": tanggal_masuk,
-        "jumlah_kedatangan": lama.jumlah_kedatangan,
-        "jenis_identitas": lama.jenis_identitas,
-        "nomor_identitas": lama.nomor_identitas,
-    })
 }
 
 pub(super) fn baca_status(baris: &AnyRow) -> laravel::Result<StatusBatch> {

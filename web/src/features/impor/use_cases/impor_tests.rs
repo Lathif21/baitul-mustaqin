@@ -176,3 +176,42 @@ mod imp_01_baca_file {
         assert!(matches!(galat, GagalImpor::BatchTidakDitemukan));
     }
 }
+
+mod imp_02_normalisasi_saat_dibaca {
+    use super::*;
+    use crate::features::impor::domain::TanggalLahirLama;
+    use crate::features::santri::domain::JenisKelamin;
+
+    /// Baris 1 perempuan dengan tanggal lahir hanya tahun; baris 2 jenis kelamin tidak dikenal.
+    fn lembar() -> Vec<Vec<Sel>> {
+        let baris = |jenis_kelamin: &str, lahir: &str| {
+            let sel = [
+                "A-1",
+                "Siti Karangan",
+                jenis_kelamin,
+                "Malang",
+                lahir,
+                "KAB. MALANG",
+            ];
+            sel.map(teks).to_vec()
+        };
+        vec![baris("Perempuan", "1999"), baris("?", "12-03-1999")]
+    }
+
+    #[tokio::test]
+    async fn baris_terbaca_disimpan_dengan_hasil_normalisasi() {
+        let uji = Uji::baru(Ok(lembar()));
+        let id = uji.mulai(Some("admin-1")).await.unwrap();
+        uji.baca(&id).await.unwrap();
+        let batch = uji.impor.tersimpan(&id).unwrap();
+        let HasilBaris::Terbaca(normal) = &batch.baris[0].hasil else {
+            panic!("baris 1 harus terbaca");
+        };
+        assert_eq!(normal.jenis_kelamin, JenisKelamin::P);
+        assert_eq!(normal.tanggal_lahir, TanggalLahirLama::HanyaTahun(1999));
+        assert_eq!(
+            batch.baris[1].hasil,
+            HasilBaris::Gagal(AlasanGagal::JenisKelaminTidakDikenal)
+        );
+    }
+}

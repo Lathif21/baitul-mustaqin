@@ -10,7 +10,24 @@ export interface BatchImpor {
     barisDibaca: number;
     terbaca: number;
     gagal: number;
+    tanggalLahirPerluDilengkapi: number;
+    kabkotaBelumCocok: number;
     alasanGagal: string | null;
+}
+
+/** Keputusan pencocokan teks kab/kota data lama (IMP-03). */
+export interface PencocokanKabkota {
+    id: string;
+    teks: string;
+    kabkota: { kode: string; nama: string } | null;
+    otomatis: boolean;
+    jumlahBaris: number;
+}
+
+export interface KabkotaPilihan {
+    kode: string;
+    nama: string;
+    namaProvinsi: string;
 }
 
 export const labelStatusBatch: Record<BatchImpor['status'], string> = {
@@ -26,6 +43,7 @@ const pesanAlasan: Record<string, string> = {
     isian_ganda_jumlah_kedatangan: 'Ada lebih dari satu jumlah kedatangan.',
     isian_ganda_jenis_identitas: 'Ada lebih dari satu jenis identitas.',
     isian_ganda_nomor_identitas: 'Ada lebih dari satu nomor identitas.',
+    jenis_kelamin_tidak_dikenal: 'Jenis kelamin tidak dikenal dan tidak bisa dibaca dari NIK.',
     file_tidak_terbaca: 'File tidak bisa dibaca sebagai lembar kerja Excel.',
     file_tanpa_lembar: 'File tidak berisi lembar kerja.',
 };

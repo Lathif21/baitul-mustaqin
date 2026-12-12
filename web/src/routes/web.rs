@@ -3,8 +3,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     akun, akun_baru, beranda, cari_santri, daftar_santri, foto_santri, impor,
-    kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pindah_domisili, profil_santri,
-    reset_password, santri_baru,
+    kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pencocokan_kabkota, pindah_domisili,
+    profil_santri, reset_password, santri_baru,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -56,6 +56,9 @@ fn rute_pusat(route: &mut Router) {
     route.get("/log", log::index);
     route.get("/impor", impor::index);
     route.post("/impor", impor::store);
+    route.get("/impor/kabkota", pencocokan_kabkota::index);
+    route.get("/impor/kabkota/{pencocokan}", pencocokan_kabkota::edit);
+    route.post("/impor/kabkota/{pencocokan}", pencocokan_kabkota::update);
     route.get("/impor/{batch}", impor::show);
     let kedatangan = "/santri/{santri}/kedatangan-sebelumnya";
     route.get(kedatangan, kedatangan_sebelumnya::edit);

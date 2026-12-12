@@ -4,4 +4,6 @@ pub mod domain;
 pub mod infrastructure;
 #[cfg(test)]
 pub mod memori;
+#[cfg(test)]
+pub mod memori_pencocokan;
 pub mod use_cases;

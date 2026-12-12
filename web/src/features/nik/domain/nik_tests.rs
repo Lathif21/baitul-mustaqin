@@ -112,3 +112,27 @@ mod nik_04_status_nik {
         }
     }
 }
+
+mod imp_02_jenis_kelamin_dari_nik {
+    use super::*;
+
+    fn dari(nik: &str) -> Option<JenisKelamin> {
+        Nik::dari(nik).unwrap().jenis_kelamin()
+    }
+
+    #[test]
+    fn tanggal_1_sampai_31_putra_dan_41_sampai_71_putri() {
+        assert_eq!(dari("3507011203990001"), Some(JenisKelamin::L));
+        assert_eq!(dari("3507013103990001"), Some(JenisKelamin::L));
+        assert_eq!(dari("3507015203990001"), Some(JenisKelamin::P));
+        assert_eq!(dari("3507017103990001"), Some(JenisKelamin::P));
+    }
+
+    #[test]
+    fn tanggal_di_luar_rentang_tidak_menunjukkan_jenis_kelamin() {
+        for nik in ["3507010003990001", "3507013203990001", "3507014003990001"] {
+            assert_eq!(dari(nik), None, "{nik}");
+        }
+        assert_eq!(dari("3507017203990001"), None);
+    }
+}

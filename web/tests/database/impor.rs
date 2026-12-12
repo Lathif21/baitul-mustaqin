@@ -12,7 +12,8 @@ use app::features::wilayah::domain::KodeWilayah;
 
 use crate::bantuan::{buat_admin, buat_akun, siapkan_kabkota};
 
-/// Lembar karangan tanpa baris judul: 2 baris terbaca, 1 baris kosong, 2 baris gagal.
+/// Lembar karangan tanpa baris judul: 5 baris terbaca, 1 baris kosong, 3 baris gagal
+/// (lihat fixtures/impor/README.md).
 const LEMBAR: &[u8] = include_bytes!("../../../fixtures/impor/data-lama-sintetis.xlsx");
 
 /// 12 Desember 2026 pukul 10.00 WIB.
@@ -34,7 +35,7 @@ fn lembar() -> Attachment {
     Attachment::from_data(LEMBAR.to_vec(), "data-lama.xlsx")
 }
 
-async fn id_batch() -> laravel::Result<String> {
+pub async fn id_batch() -> laravel::Result<String> {
     let id: Option<String> = db::query!("SELECT id::text FROM impor_batch")
         .scalar()
         .await?;
@@ -49,6 +50,15 @@ async fn jumlah_baris(status: &str) -> laravel::Result<i64> {
     Ok(jumlah.unwrap_or_default())
 }
 
+/// Admin mengunggah lembar sintetis pada pagi uji, dengan disk `local` palsu.
+pub async fn admin_mengunggah_lembar(app: &Application) -> laravel::Result<Pengguna> {
+    pagi_ini(app)?;
+    storage::fake("local")?;
+    let admin = buat_admin("admin.uji").await?;
+    unggah(app, &admin, lembar()).await;
+    Ok(admin)
+}
+
 #[laravel::test]
 async fn imp_01_admin_mengunggah_lalu_baris_terbaca_dan_gagal_dengan_alasan(
     app: Application,
@@ -61,7 +71,7 @@ async fn imp_01_admin_mengunggah_lalu_baris_terbaca_dan_gagal_dengan_alasan(
     let id = id_batch().await?;
     respons.assert_redirect_to(format!("/impor/{id}"));
 
-    assert_eq!(jumlah_baris("terbaca").await?, 2);
+    assert_eq!(jumlah_baris("terbaca").await?, 5);
     let pesan: Option<String> = db::query!(
         "SELECT string_agg(pesan, ',' ORDER BY nomor_baris) FROM impor_baris
          WHERE status = 'gagal'"
@@ -70,7 +80,7 @@ async fn imp_01_admin_mengunggah_lalu_baris_terbaca_dan_gagal_dengan_alasan(
     .await?;
     assert_eq!(
         pesan.as_deref(),
-        Some("baris_tanpa_nama,isian_ganda_tanggal_masuk")
+        Some("baris_tanpa_nama,isian_ganda_tanggal_masuk,jenis_kelamin_tidak_dikenal")
     );
     Ok(())
 }
@@ -96,10 +106,7 @@ async fn imp_01_file_dihapus_setelah_dibaca(app: Application) -> laravel::Result
 async fn imp_01_halaman_kemajuan_menampilkan_hitungan_dan_alasan(
     app: Application,
 ) -> laravel::Result<()> {
-    pagi_ini(&app)?;
-    storage::fake("local")?;
-    let admin = buat_admin("admin.uji").await?;
-    unggah(&app, &admin, lembar()).await;
+    let admin = admin_mengunggah_lembar(&app).await?;
     let id = id_batch().await?;
 
     app.get(format!("/impor/{id}"))
@@ -109,9 +116,10 @@ async fn imp_01_halaman_kemajuan_menampilkan_hitungan_dan_alasan(
         .component("impor/Kemajuan")
         .equals("batch.namaFile", "data-lama.xlsx")
         .equals("batch.sedangDibaca", false)
-        .equals("batch.jumlahBaris", 5)
-        .equals("batch.terbaca", 2)
-        .equals("batch.gagal", 2)
+        .equals("batch.jumlahBaris", 9)
+        .equals("batch.terbaca", 5)
+        .equals("batch.gagal", 3)
+        .equals("batch.tanggalLahirPerluDilengkapi", 1)
         .equals("barisGagal.0.nomorBaris", 4)
         .equals("barisGagal.0.alasan", "baris_tanpa_nama");
     Ok(())
@@ -121,10 +129,7 @@ async fn imp_01_halaman_kemajuan_menampilkan_hitungan_dan_alasan(
 async fn imp_01_mulai_impor_tercatat_di_log_tanpa_nama_file(
     app: Application,
 ) -> laravel::Result<()> {
-    pagi_ini(&app)?;
-    storage::fake("local")?;
-    let admin = buat_admin("admin.uji").await?;
-    unggah(&app, &admin, lembar()).await;
+    admin_mengunggah_lembar(&app).await?;
     let id = id_batch().await?;
 
     let entitas: Option<String> = db::query!(
@@ -192,5 +197,36 @@ async fn imp_01_batch_yang_tidak_ada_404(app: Application) -> laravel::Result<()
         .acting_as(&admin)
         .await
         .assert_not_found();
+    Ok(())
+}
+
+/// Satu isian bagian `normal` dari `data_mentah` baris itu, sebagai teks.
+async fn normal(nomor_baris: i32, isian: &str) -> laravel::Result<Option<String>> {
+    let nilai: Option<Option<String>> = db::query!(
+        "SELECT data_mentah->'normal'->>{isian} FROM impor_baris
+         WHERE nomor_baris = {nomor_baris}"
+    )
+    .scalar()
+    .await?;
+    Ok(nilai.flatten())
+}
+
+#[laravel::test]
+async fn imp_02_jenis_kelamin_dan_tanggal_lahir_dinormalkan(
+    app: Application,
+) -> laravel::Result<()> {
+    admin_mengunggah_lembar(&app).await?;
+
+    assert_eq!(
+        normal(1, "tanggal_lahir").await?.as_deref(),
+        Some("1999-03-12")
+    );
+    assert_eq!(normal(1, "jenis_kelamin").await?.as_deref(), Some("L"));
+    assert_eq!(normal(6, "jenis_kelamin").await?.as_deref(), Some("P"));
+    assert_eq!(normal(6, "tanggal_lahir").await?, None);
+    assert_eq!(normal(6, "tahun_lahir").await?.as_deref(), Some("1999"));
+    let perlu = normal(6, "tanggal_lahir_perlu_dilengkapi").await?;
+    assert_eq!(perlu.as_deref(), Some("true"));
+    assert_eq!(normal(7, "jenis_kelamin").await?.as_deref(), Some("P"));
     Ok(())
 }

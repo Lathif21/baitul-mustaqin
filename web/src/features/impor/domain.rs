@@ -1,7 +1,12 @@
-//! Domain impor data lama: pembacaan baris (IMP-01) dan batch impor (D-37, D-64).
+//! Domain impor data lama: pembacaan baris (IMP-01), normalisasi (IMP-02), dan batch impor
+//! (D-37, D-64).
 
 mod baris_lama;
 mod batch;
+mod kabkota;
+mod normalisasi;
+mod pencocokan;
+mod tanggal_lama;
 
 use std::future::Future;
 
@@ -9,8 +14,15 @@ use crate::bersama::GalatPenyimpanan;
 
 pub use baris_lama::{AlasanGagal, BarisLama, IsianEkor, Sel, baca_baris};
 pub use batch::{
-    BarisGagal, BarisTerbaca, BatchBaru, BatchImpor, HasilBaris, LembarTidakTerbaca,
+    BarisGagal, BarisTerbaca, BatchBaru, BatchImpor, HasilBaris, HitunganBaris, LembarTidakTerbaca,
     RingkasanBatch, StatusBatch,
+};
+pub use kabkota::{cocokkan_pasti, kunci_kabkota, saran_terdekat};
+pub use normalisasi::{
+    BarisNormal, TanggalLahirLama, normalkan, normalkan_jenis_kelamin, normalkan_tanggal_lahir,
+};
+pub use pencocokan::{
+    GagalPencocokan, KabkotaTerpilih, KeputusanAdmin, Pencocokan, RepositoriPencocokan,
 };
 
 /// Pembaca lembar kerja pertama file `.xls` atau `.xlsx`, baris demi baris.
