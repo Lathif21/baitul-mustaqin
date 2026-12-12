@@ -194,13 +194,15 @@ Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa dipros
 **impor_batch**: `nama_file`, `oleh`, `status` enum `diproses`, `perlu_tinjau`, `selesai`, `gagal`
 (file tidak terbaca; `alasan_gagal` wajib diisi), `file_path` null (file di disk privat, kosong setelah
 dibaca), `jumlah_baris` null dan `baris_dibaca` (kemajuan), ringkasan jumlah
-baru/diperbarui/gagal/perlu cek (D-64).
+baru/diperbarui/gagal/perlu cek (D-64), `disimpan_at` timestamptz null (Admin menekan "Simpan ke
+data santri"; batch tidak disimpan dua kali, D-70).
 
 **impor_baris**: `batch_id`, `nomor_baris` (unik per batch), `data_mentah` jsonb null (isi file
 apa adanya ditambah bagian `normal`: jenis kelamin, tanggal lahir, tahun lahir, tanda tanggal lahir
 perlu dilengkapi, D-67; kunci kab/kota, D-69; dihapus saat batch selesai, PRIV-05), `status` enum
 `terbaca` (belum dibuatkan santri), `baru`, `diperbarui`,
-`gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek`, `pesan`, `santri_id` null.
+`gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek` (`pesan` berisi kode alasan dipisah koma,
+D-70), `pesan`, `santri_id` null.
 
 **pencocokan_kabkota**: `id` uuid, `teks_asli` text unik (huruf besar, tanda baca menjadi spasi,
 spasi dirapikan), `kode_kabkota` FK wilayah null (null = masih di antrean manual), `diputuskan_oleh`
