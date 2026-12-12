@@ -1,5 +1,6 @@
 //! Santri: pendaftaran dengan domisili dan foto (SAN-01, FOTO-01/02), nomor santri (SAN-02),
-//! pencarian (SAN-03), pindah domisili atau koreksi alamat (SAN-04), dan ringkasan beranda (D-68).
+//! pencarian (SAN-03), pindah domisili atau koreksi alamat (SAN-04), ringkasan beranda (D-68),
+//! dan calon duplikat (SAN-07).
 
 pub mod domain;
 pub mod infrastructure;
@@ -7,6 +8,8 @@ pub mod infrastructure;
 pub mod memori;
 #[cfg(test)]
 pub mod memori_beranda;
+#[cfg(test)]
+pub mod memori_calon_duplikat;
 #[cfg(test)]
 pub mod memori_domisili;
 #[cfg(test)]

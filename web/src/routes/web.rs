@@ -2,9 +2,9 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, cari_santri, daftar_santri, foto_santri, impor,
+    akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_santri, foto_santri, impor,
     kedatangan_sebelumnya, kelola_akun, koreksi_alamat, log, pencocokan_kabkota, pindah_domisili,
-    profil_santri, reset_password, santri_baru, simpan_impor,
+    profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -33,6 +33,8 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri", santri_baru::store);
     route.get("/santri/cari", cari_santri::index);
     route.post("/santri/cari", cari_santri::store);
+    route.get("/santri/duplikat", calon_duplikat::index);
+    route.get("/santri/duplikat/{calon}", calon_duplikat::show);
     route.get("/santri/{santri}", profil_santri::show);
     route.get("/santri/{santri}/foto", foto_santri::show);
     route.get("/santri/{santri}/domisili/pindah", pindah_domisili::create);
@@ -41,10 +43,9 @@ fn rute_santri(route: &mut Router) {
     route.post("/santri/{santri}/domisili/koreksi", koreksi_alamat::store);
 }
 
-/// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, impor data lama, dan kedatangan
-/// sebelumnya santri (SAN-06) sekarang; kamar, loker, kartu, laporan pusat, dan perangkat masuk
-/// ke sini. Rute santri lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah
-/// (D-55).
+/// Fitur pusat, khusus Admin (AUTH-04): kelola akun, log, impor data lama, dan keputusan santri
+/// pusat sekarang; kamar, loker, kartu, laporan pusat, dan perangkat masuk ke sini. Rute santri
+/// lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah (D-55).
 fn rute_pusat(route: &mut Router) {
     route.get("/akun", kelola_akun::index);
     route.get("/akun/buat", akun_baru::create);
@@ -54,6 +55,12 @@ fn rute_pusat(route: &mut Router) {
     route.post("/akun/{akun}/nonaktifkan", kelola_akun::nonaktifkan);
     route.post("/akun/{akun}/aktifkan", kelola_akun::aktifkan);
     route.get("/log", log::index);
+    rute_impor(route);
+    rute_santri_pusat(route);
+}
+
+/// Impor data lama (IMP-01 s.d. IMP-07).
+fn rute_impor(route: &mut Router) {
     route.get("/impor", impor::index);
     route.post("/impor", impor::store);
     route.get("/impor/kabkota", pencocokan_kabkota::index);
@@ -61,7 +68,14 @@ fn rute_pusat(route: &mut Router) {
     route.post("/impor/kabkota/{pencocokan}", pencocokan_kabkota::update);
     route.get("/impor/{batch}", impor::show);
     route.post("/impor/{batch}/simpan", simpan_impor::store);
+}
+
+/// Kedatangan sebelumnya (SAN-06) dan keputusan calon duplikat (SAN-07), khusus Admin.
+fn rute_santri_pusat(route: &mut Router) {
     let kedatangan = "/santri/{santri}/kedatangan-sebelumnya";
     route.get(kedatangan, kedatangan_sebelumnya::edit);
     route.post(kedatangan, kedatangan_sebelumnya::update);
+    route.post("/santri/duplikat/{calon}/gabung", putuskan_duplikat::gabung);
+    let bukan_duplikat = "/santri/duplikat/{calon}/bukan-duplikat";
+    route.post(bukan_duplikat, putuskan_duplikat::tolak);
 }

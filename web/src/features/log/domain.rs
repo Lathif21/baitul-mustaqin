@@ -22,10 +22,12 @@ pub enum Aksi {
     KedatanganSebelumnyaDiubah,
     ImporDimulai,
     ImporDisimpan,
+    SantriDigabung,
+    CalonDuplikatDitolak,
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 12] = [
+    pub const SEMUA: [Self; 14] = [
         Self::LoginBerhasil,
         Self::LoginGagal,
         Self::AkunDibuat,
@@ -38,6 +40,8 @@ impl Aksi {
         Self::KedatanganSebelumnyaDiubah,
         Self::ImporDimulai,
         Self::ImporDisimpan,
+        Self::SantriDigabung,
+        Self::CalonDuplikatDitolak,
     ];
 
     pub fn kode(self) -> &'static str {
@@ -54,6 +58,8 @@ impl Aksi {
             Self::KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
             Self::ImporDimulai => "impor_dimulai",
             Self::ImporDisimpan => "impor_disimpan",
+            Self::SantriDigabung => "santri_digabung",
+            Self::CalonDuplikatDitolak => "calon_duplikat_ditolak",
         }
     }
 
@@ -131,6 +137,13 @@ impl Entitas {
     pub fn impor_batch(id: &str) -> Self {
         Self {
             jenis: "impor_batch",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn calon_duplikat(id: &str) -> Self {
+        Self {
+            jenis: "calon_duplikat",
             id: id.to_owned(),
         }
     }

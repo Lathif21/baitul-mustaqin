@@ -1,4 +1,6 @@
+mod calon_duplikat;
 mod foto;
+mod gabung_santri;
 mod kedatangan_sebelumnya;
 mod pencarian_santri;
 mod profil_santri;
@@ -14,6 +16,7 @@ use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::wilayah::domain::KodeWilayah;
 use crate::waktu::ke_date;
 
+pub use calon_duplikat::RepositoriCalonDuplikatDatabase;
 pub use foto::PenyimpanFotoDisk;
 pub use kedatangan_sebelumnya::RepositoriKedatanganSebelumnyaDatabase;
 pub use repositori_domisili::RepositoriDomisiliDatabase;

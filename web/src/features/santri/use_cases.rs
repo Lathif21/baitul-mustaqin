@@ -6,6 +6,7 @@ mod daftarkan_santri;
 mod lihat_foto_santri;
 mod lihat_ringkasan_beranda;
 mod periksa_desa;
+mod putuskan_calon_duplikat;
 mod ubah_domisili;
 mod ubah_kedatangan_sebelumnya;
 
@@ -16,6 +17,9 @@ pub use daftarkan_santri::{
 };
 pub use lihat_foto_santri::LihatFotoSantri;
 pub use lihat_ringkasan_beranda::{LihatRingkasanBeranda, PermintaanBeranda};
+pub use putuskan_calon_duplikat::{
+    GagalPutuskanDuplikat, KeputusanGabung, LihatCalonDuplikat, PutuskanCalonDuplikat,
+};
 pub use ubah_domisili::{
     GagalUbahDomisili, HasilPindah, IsianKoreksi, IsianPindah, Pelaku, UbahDomisili,
 };

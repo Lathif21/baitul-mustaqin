@@ -1,7 +1,8 @@
 //! Domain santri: pendaftaran (SAN-01), nomor santri (SAN-02), pencarian (SAN-03), domisili
 //! (SAN-04), profil dan kedatangan sebelumnya (SAN-05, SAN-06), foto (FOTO-02), dan ringkasan
-//! beranda (D-68).
+//! beranda (D-68), calon duplikat (SAN-07).
 
+mod calon_duplikat;
 mod domisili;
 mod foto;
 mod jenis_kelamin;
@@ -21,6 +22,9 @@ use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::wilayah::domain::KodeWilayah;
 
+pub use calon_duplikat::{
+    AlasanDuplikat, BATAS_DAFTAR_DUPLIKAT, CalonDuplikat, Dipertahankan, Penggabungan,
+};
 pub use domisili::{
     AlamatDomisili, DomisiliPindahan, DomisiliTerkini, TanggalPindahTidakSah, akhir_domisili_lama,
 };
@@ -140,6 +144,39 @@ pub trait RepositoriSantri {
         id: &str,
         cakupan: &CakupanWilayah,
     ) -> impl Future<Output = Result<Option<String>, GalatPenyimpanan>> + Send;
+}
+
+/// Port calon duplikat (SAN-07, D-72). Pasangan dicatat oleh adaptor santri setiap kali santri
+/// dibuat atau dilengkapi; baca dibatasi cakupan (D-55): DPD hanya melihat pasangan yang kedua
+/// santrinya di wilayahnya.
+pub trait RepositoriCalonDuplikat {
+    /// Pasangan terbuka, paling lama dulu, paling banyak [`BATAS_DAFTAR_DUPLIKAT`].
+    fn daftar_terbuka(
+        &self,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Vec<CalonDuplikat>, GalatPenyimpanan>> + Send;
+
+    fn terbuka(
+        &self,
+        id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Option<CalonDuplikat>, GalatPenyimpanan>> + Send;
+
+    /// Menutup pasangan sebagai bukan duplikat; `false` bila sudah tidak terbuka.
+    fn tandai_bukan_duplikat(
+        &self,
+        calon_id: &str,
+        oleh: &str,
+    ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
+
+    /// Menghapus lunak santri yang tidak dipertahankan, mengisi kolom kosong santri yang
+    /// dipertahankan dari datanya, memindahkan baris impornya, dan menutup semua pasangan terbuka
+    /// santri yang dihapus; `false` bila pasangan sudah tidak terbuka.
+    fn gabungkan(
+        &self,
+        gabungan: &Penggabungan,
+        oleh: &str,
+    ) -> impl Future<Output = Result<bool, GalatPenyimpanan>> + Send;
 }
 
 /// Port domisili santri (SAN-04). `terkini` menerima cakupan wajib (D-55); adaptor database

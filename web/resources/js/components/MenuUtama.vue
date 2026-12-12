@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    CopyCheck,
     FileUp,
     House,
     KeyRound,
@@ -27,6 +28,7 @@ const menuSemua: ItemMenu[] = [
     { label: 'Daftar santri', href: '/santri', ikon: Users },
     { label: 'Cari santri', href: '/santri/cari', ikon: Search },
     { label: 'Daftarkan santri', href: '/santri/baru', ikon: UserPlus },
+    { label: 'Calon duplikat', href: '/santri/duplikat', ikon: CopyCheck },
 ];
 
 const menuAdmin: ItemMenu[] = [

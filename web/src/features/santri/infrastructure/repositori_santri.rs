@@ -10,6 +10,7 @@ use crate::features::santri::domain::{
 };
 use crate::waktu::{ke_date, ke_timestamp};
 
+use super::calon_duplikat::catat_untuk;
 use super::repositori_domisili::{DomisiliDisisipkan, sisipkan};
 use super::{pencarian_santri, profil_santri};
 
@@ -20,7 +21,8 @@ impl RepositoriSantri for RepositoriSantriDatabase {
         let id = laravel::str::uuid7().to_string();
         let hasil = db::transaction(async |_| {
             sisipkan_santri(&id, santri).await?;
-            sisipkan_domisili(&id, santri).await
+            sisipkan_domisili(&id, santri).await?;
+            catat_untuk(&id).await
         })
         .await;
         match hasil {

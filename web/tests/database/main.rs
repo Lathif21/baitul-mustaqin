@@ -4,6 +4,7 @@
 mod akun;
 mod bantuan;
 mod beranda;
+mod calon_duplikat;
 mod cari_santri;
 mod dpd;
 mod impor;

@@ -12,6 +12,7 @@ use crate::features::santri::domain::{
 };
 use crate::waktu::ke_date;
 
+use super::calon_duplikat::catat_untuk;
 use super::santri_lama_sama;
 
 pub struct RepositoriSantriLamaDatabase;
@@ -21,7 +22,8 @@ impl RepositoriSantriLama for RepositoriSantriLamaDatabase {
         let id = laravel::str::uuid7().to_string();
         let hasil = db::transaction(async |_| {
             sisipkan_santri(&id, santri).await?;
-            sisipkan_domisili(&id, &santri.domisili).await
+            sisipkan_domisili(&id, &santri.domisili).await?;
+            catat_untuk(&id).await
         })
         .await;
         match hasil {
@@ -44,8 +46,11 @@ impl RepositoriSantriLama for RepositoriSantriLamaDatabase {
 
     /// Dalam savepoint, agar NIK yang bentrok tidak membatalkan transaksi pemanggil.
     async fn lengkapi(&self, id: &str, santri: &SantriLamaBaru) -> Result<(), GagalSimpanSantri> {
-        let hasil =
-            db::transaction(async |_| santri_lama_sama::isi_yang_kosong(id, santri).await).await;
+        let hasil = db::transaction(async |_| {
+            santri_lama_sama::isi_yang_kosong(id, santri).await?;
+            catat_untuk(id).await
+        })
+        .await;
         match hasil {
             Ok(()) => Ok(()),
             Err(galat) if db::is_unique_violation(&galat) => {
