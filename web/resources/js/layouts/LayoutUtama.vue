@@ -35,7 +35,7 @@ function keluar(): void {
 <template>
     <div class="min-h-screen lg:flex">
         <aside
-            class="flex flex-col gap-6 border-b border-garis bg-white px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:w-72 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6"
+            class="flex flex-col gap-6 border-b border-garis bg-white px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:self-start lg:overflow-y-auto lg:w-72 lg:shrink-0 lg:border-r lg:border-b-0 lg:py-6"
         >
             <div class="flex items-center justify-between gap-3">
                 <Link href="/" class="rounded-xl px-2 no-underline">
