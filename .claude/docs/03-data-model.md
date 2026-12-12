@@ -196,13 +196,16 @@ Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa dipros
 dibaca), `jumlah_baris` null dan `baris_dibaca` (kemajuan), ringkasan jumlah
 baru/diperbarui/gagal/perlu cek (D-64).
 
-**impor_baris**: `batch_id`, `nomor_baris` (unik per batch), `data_mentah` jsonb null (dihapus saat
-batch selesai, PRIV-05), `status` enum `terbaca` (belum dinormalisasi), `baru`, `diperbarui`,
+**impor_baris**: `batch_id`, `nomor_baris` (unik per batch), `data_mentah` jsonb null (isi file
+apa adanya ditambah bagian `normal`: jenis kelamin, tanggal lahir, tahun lahir, tanda tanggal lahir
+perlu dilengkapi, D-67; kunci kab/kota, D-69; dihapus saat batch selesai, PRIV-05), `status` enum
+`terbaca` (belum dibuatkan santri), `baru`, `diperbarui`,
 `gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek`, `pesan`, `santri_id` null.
 
-**pencocokan_kabkota**: `teks_asli` text unik (huruf besar, spasi dirapikan), `kode_kabkota` FK
-wilayah null, `diputuskan_oleh` null. Satu keputusan berlaku untuk semua baris dengan teks sama
-(IMP-03).
+**pencocokan_kabkota**: `id` uuid, `teks_asli` text unik (huruf besar, tanda baca menjadi spasi,
+spasi dirapikan), `kode_kabkota` FK wilayah null (null = masih di antrean manual), `diputuskan_oleh`
+FK pengguna null (null = otomatis; CHECK: keputusan Admin selalu berkode). Satu keputusan berlaku
+untuk semua baris dengan teks sama, lewat `data_mentah.normal.kabkota_kunci` (IMP-03, D-69).
 
 ## Log
 

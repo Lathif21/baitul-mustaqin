@@ -63,8 +63,8 @@ AC-nya.
 
 - [x] Worker antrean dan halaman kemajuan impor (IMP-01).
 - [x] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
-- [ ] Normalisasi tanggal dan jenis kelamin (IMP-02).
-- [ ] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
+- [x] Normalisasi tanggal dan jenis kelamin (IMP-02).
+- [x] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
 - [ ] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
 - [ ] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
 - [ ] Daftar calon duplikat dan penggabungan (SAN-07, OP-10).
