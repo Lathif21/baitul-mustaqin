@@ -1,36 +1,18 @@
 //! Jumlah kedatangan sebelumnya (SAN-06) dan status kedatangan yang dihitung darinya (D-05,
-//! KED-03). Sampai tabel kedatangan ada (Langkah 5), status hanya memakai jumlah sebelumnya; aturan
-//! status lalu pindah ke `crates/aturan` agar sama di server dan pos (D-63).
+//! KED-03). Aturan status ada di crate `aturan`, sama dengan pos; sampai tabel kedatangan ada,
+//! profil hanya memakai jumlah sebelumnya (D-63, D-75).
+
+pub use aturan::kedatangan::StatusKedatangan;
+use aturan::kedatangan::urutan_kedatangan;
 
 use crate::bersama::Tanggal;
-
-/// Kedatangan bernomor sampai ke-10; mulai ke-11 "Sering" (D-05).
-const KEDATANGAN_BERNOMOR_TERAKHIR: u32 = 10;
 
 /// Kedatangan wajar per tahun sejak tanggal masuk pertama (OP-09).
 const KEDATANGAN_WAJAR_PER_TAHUN: u32 = 10;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum StatusKedatangan {
-    BelumPernah,
-    /// Kedatangan ke-1 sampai ke-10.
-    Ke(u8),
-    Sering,
-}
-
-impl StatusKedatangan {
-    pub fn dari_jumlah(jumlah: u32) -> Self {
-        match u8::try_from(jumlah) {
-            Ok(0) => Self::BelumPernah,
-            Ok(urutan) if jumlah <= KEDATANGAN_BERNOMOR_TERAKHIR => Self::Ke(urutan),
-            _ => Self::Sering,
-        }
-    }
-}
-
-/// Status dari jumlah kedatangan sebelumnya; "belum diisi" dihitung 0 (KED-03).
+/// Status dari jumlah kedatangan sebelumnya saja, sebelum ada kedatangan di sistem (KED-03).
 pub fn status_dari_sebelumnya(sebelumnya: Option<u32>) -> StatusKedatangan {
-    StatusKedatangan::dari_jumlah(sebelumnya.unwrap_or(0))
+    StatusKedatangan::dari_urutan(urutan_kedatangan(sebelumnya, 0))
 }
 
 /// Jumlah kedatangan sebelumnya yang masih wajar (OP-09): 10 × tahun sejak tanggal masuk

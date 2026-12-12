@@ -11,7 +11,7 @@ use std::time::SystemTime;
 use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
 
-pub use jeda::{peringatan_jeda, tanggal_boleh_masuk};
+pub use jeda::peringatan_jeda;
 pub use penerbitan::{IzinDitolak, KondisiPenerbitan, periksa_penerbitan};
 pub use status::{MASA_BERLAKU, StatusIzin, StatusTersimpan, kedaluwarsa_untuk};
 

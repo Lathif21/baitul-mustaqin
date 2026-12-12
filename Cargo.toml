@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["web"]
+members = ["crates/aturan", "web"]
 
 [workspace.package]
 edition = "2024"
@@ -16,6 +16,8 @@ laravel-rust = { version = "=0.2.0", default-features = false, features = [
 ] }
 # Pembaca .xls dan .xlsx untuk impor data lama (IMP-01, D-64).
 calamine = { version = "0.40", default-features = false }
+# Tanggal dan waktu aturan bersama (D-75): WIB dengan offset tetap, tanpa basis data zona.
+jiff = { version = "1.1", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

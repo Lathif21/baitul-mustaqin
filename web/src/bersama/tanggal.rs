@@ -83,6 +83,17 @@ impl Tanggal {
     }
 }
 
+/// Tanggal dari crate `aturan` (D-75); tanggal jiff selalu ada di kalender.
+impl From<jiff::civil::Date> for Tanggal {
+    fn from(tanggal: jiff::civil::Date) -> Self {
+        Self {
+            tahun: i32::from(tanggal.year()),
+            bulan: tanggal.month().unsigned_abs(),
+            hari: tanggal.day().unsigned_abs(),
+        }
+    }
+}
+
 fn jumlah_hari(tahun: i32, bulan: u8) -> u8 {
     match bulan {
         2 if is_kabisat(tahun) => 29,

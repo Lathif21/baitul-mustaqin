@@ -1,0 +1,50 @@
+{
+    "aturan": "isi_qr",
+    "kasus": [
+        {
+            "nama": "13 digit adalah nomor santri di kartu",
+            "input": { "isi": "2612063507001" },
+            "hasil": { "jenis": "kartu_santri", "nomor_santri": "2612063507001" }
+        },
+        {
+            "nama": "spasi dan akhir baris dari scanner diabaikan",
+            "input": { "isi": " 2612063507001\r\n" },
+            "hasil": { "jenis": "kartu_santri", "nomor_santri": "2612063507001" }
+        },
+        {
+            "nama": "12 digit tidak dikenal",
+            "input": { "isi": "261206350700" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        },
+        {
+            "nama": "14 digit tidak dikenal",
+            "input": { "isi": "26120635070011" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        },
+        {
+            "nama": "13 karakter dengan huruf tidak dikenal",
+            "input": { "isi": "26120635O7001" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        },
+        {
+            "nama": "awalan TT- adalah tanda terima",
+            "input": { "isi": "TT-7F3K9Q" },
+            "hasil": { "jenis": "tanda_terima", "kode": "7F3K9Q" }
+        },
+        {
+            "nama": "TT- tanpa kode tidak dikenal",
+            "input": { "isi": "TT-" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        },
+        {
+            "nama": "awalan huruf kecil tidak dikenal",
+            "input": { "isi": "tt-7F3K9Q" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        },
+        {
+            "nama": "isi kosong tidak dikenal",
+            "input": { "isi": "" },
+            "hasil": { "jenis": "tidak_dikenal" }
+        }
+    ]
+}

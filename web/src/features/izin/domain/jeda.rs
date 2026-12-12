@@ -1,26 +1,20 @@
-//! Jeda minimal 1 bulan setelah scan keluar (D-03, OP-02). Aturan ini tinggal di fitur izin sampai
-//! crate `crates/aturan/` dibuat di Langkah 5, lalu pindah ke sana agar dipakai juga oleh pos.
+//! Peringatan jeda saat izin terbit (IZN-01, D-20). Aturan jedanya sendiri (D-03, OP-02) ada di
+//! crate `aturan`, sama dengan yang dipakai pos saat scan masuk.
 
-use crate::bersama::Tanggal;
+use std::time::SystemTime;
 
-/// Tanggal yang sama bulan berikutnya; bila tidak ada, akhir bulan itu (31 Jan → 28/29 Feb).
-pub fn tanggal_boleh_masuk(keluar: Tanggal) -> Tanggal {
-    let (tahun, bulan) = match keluar.bulan() {
-        12 => (keluar.tahun() + 1, 1),
-        bulan => (keluar.tahun(), bulan + 1),
-    };
-    (1..=keluar.hari())
-        .rev()
-        .find_map(|hari| Tanggal::dari(tahun, bulan, hari).ok())
-        .unwrap_or(keluar)
-}
+use aturan::jeda::periksa_jeda;
 
-/// Tanggal paling awal boleh masuk bila jeda belum terpenuhi hari ini (IZN-01, D-20); izin tetap
-/// boleh terbit, DPD hanya diperingatkan.
-pub fn peringatan_jeda(keluar_terakhir: Option<Tanggal>, hari_ini: Tanggal) -> Option<Tanggal> {
-    keluar_terakhir
-        .map(tanggal_boleh_masuk)
-        .filter(|boleh| *boleh > hari_ini)
+use crate::bersama::{Tanggal, waktu_aturan};
+
+/// Tanggal paling awal boleh masuk bila jeda belum terpenuhi sekarang; izin tetap boleh terbit,
+/// DPD hanya diperingatkan.
+pub fn peringatan_jeda(
+    keluar_terakhir: Option<SystemTime>,
+    sekarang: SystemTime,
+) -> Option<Tanggal> {
+    let belum = periksa_jeda(keluar_terakhir.map(waktu_aturan), waktu_aturan(sekarang)).err()?;
+    Some(Tanggal::from(belum.boleh_masuk))
 }
 
 #[cfg(test)]

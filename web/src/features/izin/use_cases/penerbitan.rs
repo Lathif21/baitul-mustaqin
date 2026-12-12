@@ -82,10 +82,9 @@ impl<R: RepositoriIzin, K: PortKedatangan> SiapkanPenerbitan<R, K> {
             return Ok(None);
         };
         let kedatangan = self.kedatangan.keadaan(santri_id).await?;
-        let keluar = kedatangan.keluar_terakhir.map(Tanggal::wib_pada);
         Ok(Some(PenerbitanSiap {
             penolakan: periksa_penerbitan(&kondisi(&santri, kedatangan)).err(),
-            boleh_masuk: peringatan_jeda(keluar, Tanggal::wib_pada(pembaca.sekarang)),
+            boleh_masuk: peringatan_jeda(kedatangan.keluar_terakhir, pembaca.sekarang),
             santri,
         }))
     }

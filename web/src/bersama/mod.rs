@@ -2,10 +2,12 @@
 //! domain boleh memakainya.
 
 mod tanggal;
+mod waktu;
 
 use std::error::Error;
 
 pub use tanggal::{Tanggal, TanggalTidakValid};
+pub use waktu::waktu_aturan;
 
 /// Kesalahan dengan kode stabil, sama di server, aplikasi pos, dan kunci pesan Vue.
 pub trait KodeKesalahan {

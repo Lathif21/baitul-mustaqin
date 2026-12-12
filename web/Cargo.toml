@@ -10,7 +10,9 @@ publish.workspace = true
 name = "app"
 
 [dependencies]
+aturan = { path = "../crates/aturan" }
 calamine.workspace = true
+jiff.workspace = true
 laravel-rust.workspace = true
 serde.workspace = true
 serde_json.workspace = true

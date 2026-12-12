@@ -1,0 +1,50 @@
+{
+    "aturan": "status_kedatangan",
+    "kasus": [
+        {
+            "nama": "belum diisi dan belum ada kedatangan di sistem berarti belum pernah datang",
+            "input": { "sebelumnya": null, "ke_di_sistem": 0 },
+            "hasil": { "urutan": 0, "status": "belum_pernah" }
+        },
+        {
+            "nama": "belum diisi dihitung 0",
+            "input": { "sebelumnya": null, "ke_di_sistem": 1 },
+            "hasil": { "urutan": 1, "status": "ke_1" }
+        },
+        {
+            "nama": "nol kedatangan sebelumnya lalu kedatangan pertama di sistem",
+            "input": { "sebelumnya": 0, "ke_di_sistem": 1 },
+            "hasil": { "urutan": 1, "status": "ke_1" }
+        },
+        {
+            "nama": "sebelumnya 3 dan kedatangan keempat di sistem adalah ke-7",
+            "input": { "sebelumnya": 3, "ke_di_sistem": 4 },
+            "hasil": { "urutan": 7, "status": "ke_7" }
+        },
+        {
+            "nama": "sebelumnya 9 maka kedatangan pertama di sistem ke-10",
+            "input": { "sebelumnya": 9, "ke_di_sistem": 1 },
+            "hasil": { "urutan": 10, "status": "ke_10" }
+        },
+        {
+            "nama": "sebelumnya 9 maka kedatangan kedua di sistem sering",
+            "input": { "sebelumnya": 9, "ke_di_sistem": 2 },
+            "hasil": { "urutan": 11, "status": "sering" }
+        },
+        {
+            "nama": "sebelumnya 10 tanpa kedatangan di sistem tetap ke-10",
+            "input": { "sebelumnya": 10, "ke_di_sistem": 0 },
+            "hasil": { "urutan": 10, "status": "ke_10" }
+        },
+        {
+            "nama": "sebelumnya 11 tanpa kedatangan di sistem sering",
+            "input": { "sebelumnya": 11, "ke_di_sistem": 0 },
+            "hasil": { "urutan": 11, "status": "sering" }
+        },
+        {
+            "nama": "jumlah sangat besar tetap sering tanpa meluap",
+            "input": { "sebelumnya": 4294967295, "ke_di_sistem": 1 },
+            "hasil": { "urutan": 4294967295, "status": "sering" }
+        }
+    ]
+}
