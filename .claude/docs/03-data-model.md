@@ -55,15 +55,15 @@ tingkat di atasnya. Kode tidak pernah dihapus saat data diperbarui (WIL-01).
 | gagal_login, terkunci_sampai | int ≥ 0 bawaan 0, timestamptz null | OP-08, D-53; username yang tidak ada dihitung di cache |
 | created_at, updated_at | timestamptz | |
 
-**perangkat** — perangkat pos terdaftar (AUTH-05). Laravel Rust belum punya Sanctum; usulan OP-17:
-hash token di tabel ini.
+**perangkat** — perangkat pos terdaftar (AUTH-05, D-76). Laravel Rust belum punya Sanctum, jadi hash
+token disimpan di tabel ini.
 | Kolom | Tipe | Aturan |
 | --- | --- | --- |
-| nama | text | Misalnya "Pos Utama" |
-| aktif | boolean | |
-| terakhir_sinkron_at | timestamptz null | |
-| token_hash | text unik | SHA-256 token sinkron; token asli hanya ditampilkan sekali (usulan OP-17) |
-| token_dicabut_at | timestamptz null | Token dicabut: API pos menolak (usulan OP-17) |
+| nama | text | Misalnya "Pos Utama"; tidak boleh kosong (CHECK) |
+| aktif | boolean | Default true; belum dipakai (D-76) |
+| terakhir_sinkron_at | timestamptz null | Diisi setiap permintaan API pos yang sah |
+| token_hash | text unik | SHA-256 heksadesimal token sinkron; token asli hanya ditampilkan sekali |
+| token_dicabut_at | timestamptz null | Token dicabut: API pos menolak; token baru mengosongkannya |
 
 ## Santri
 
@@ -231,7 +231,7 @@ untuk semua baris dengan teks sama, lewat `data_mentah.normal.kabkota_kunci` (IM
 | entitas_id | uuid null | ID entitas yang terkena; login gagal menunjuk akun yang dicoba bila ada |
 | alasan | text null | Kode kesalahan atau alasan yang diketik, tanpa data pribadi |
 | sumber | text | CHECK `web` atau `pos` |
-| perangkat_id | uuid null | Hanya untuk `sumber = pos` (CHECK); FK ke `perangkat` menyusul AUTH-05 |
+| perangkat_id | uuid null | Hanya untuk `sumber = pos` (CHECK); FK ke `perangkat` (D-76) |
 | created_at | timestamptz | Waktu diterima server |
 
 Indeks: `waktu` (penghapusan dan urutan), (`pengguna_id`, `waktu`), (`aksi`, `waktu`),

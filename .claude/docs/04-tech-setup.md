@@ -163,7 +163,8 @@ santri, validasi NIK, izin, impor, laporan.
   yang gagal karena jaringan, tetapi berlanjut melewati aksi yang ditolak aturan.
 - **Kontrak**: setiap jenis aksi perangkat punya contoh di `fixtures/aksi/<jenis>.json` yang diuji oleh
   tes server dan tes aplikasi pos.
-- **API**: `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi token perangkat (AUTH-05).
+- **API**: `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi middleware token perangkat
+  (AUTH-05, D-76).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
 
@@ -184,8 +185,8 @@ permisif. Crate dipakai dengan fitur seminimal mungkin (`default-features = fals
 didaftarkan di `[workspace.dependencies]` root (D-50).
 
 - Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `calamine`
-  (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75) (terpasang); menyusul
-  penulis `.xlsx` bertahap, pembuat QR code (SVG).
+  (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
+  perangkat, D-76) (terpasang); menyusul penulis `.xlsx` bertahap, pembuat QR code (SVG).
 - Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
   klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).

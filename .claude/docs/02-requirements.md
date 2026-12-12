@@ -36,7 +36,7 @@ yang berlaku untuk keduanya.
   Penitipan, Riwayat Kamar, koreksi kedatangan, perangkat) hanya untuk Admin.
 - **AUTH-05** [web] Admin mendaftarkan perangkat pos dan mendapat token sinkron yang ditampilkan
   sekali. AC: API pos menolak permintaan tanpa token yang aktif; Admin bisa mencabut token, dan
-  perangkat dengan token dicabut berhenti sinkron.
+  perangkat dengan token dicabut berhenti sinkron (D-76).
 - **AUTH-06** [pos] Login di aplikasi pos hanya untuk akun Admin. AC: login online diverifikasi
   server; login offline mengikuti OP-13; setiap aksi perangkat membawa ID pengguna yang login.
 

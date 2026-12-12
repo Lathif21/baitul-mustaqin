@@ -138,7 +138,7 @@ rest. A hook formats and lints every file you edit; fix what it reports.
   Laravel PHP.
 - Primary keys are UUIDv7 (`laravel::str::uuid7()`). Entities created in `pos` keep the ID the device generated.
 - Inertia pages receive data as props from controllers; they do not fetch from the API. The `/api/pos/`
-  routes exist only for the `pos` app and use device tokens (OP-17).
+  routes exist only for the `pos` app and use device tokens (D-76).
 - Components in `packages/ui` take props and emit events only; they never import Inertia or Tauri APIs.
 - In `pos`, the Vue view calls Rust through Tauri commands and holds no business rules.
 - Rust errors use typed error enums returned as `Result`; Tauri commands map them to messages the view
