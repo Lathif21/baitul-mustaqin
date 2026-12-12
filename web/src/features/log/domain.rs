@@ -50,6 +50,13 @@ daftar_aksi! {
     PerangkatDidaftarkan => "perangkat_didaftarkan",
     TokenPerangkatDicabut => "token_perangkat_dicabut",
     TokenPerangkatDibuat => "token_perangkat_dibuat",
+    KamarDibuat => "kamar_dibuat",
+    KamarDiubah => "kamar_diubah",
+    KamarDinonaktifkan => "kamar_dinonaktifkan",
+    KamarDiaktifkan => "kamar_diaktifkan",
+    LokerDitambah => "loker_ditambah",
+    JenisBarangDibuat => "jenis_barang_dibuat",
+    JenisBarangDiubah => "jenis_barang_diubah",
 }
 
 impl Aksi {
@@ -148,6 +155,27 @@ impl Entitas {
     pub fn perangkat(id: &str) -> Self {
         Self {
             jenis: "perangkat",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn kamar(id: &str) -> Self {
+        Self {
+            jenis: "kamar",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn loker(id: &str) -> Self {
+        Self {
+            jenis: "loker",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn jenis_barang(id: &str) -> Self {
+        Self {
+            jenis: "jenis_barang",
             id: id.to_owned(),
         }
     }

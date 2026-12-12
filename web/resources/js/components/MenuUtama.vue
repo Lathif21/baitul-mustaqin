@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    Archive,
     BadgeCheck,
+    BedDouble,
     CopyCheck,
     FileUp,
     House,
@@ -9,6 +11,7 @@ import {
     ListChecks,
     Search,
     Smartphone,
+    Tags,
     UserPlus,
     Users,
     type LucideIcon,
@@ -39,6 +42,9 @@ const menuAdmin: ItemMenu[] = [
     { label: 'Log aktivitas', href: '/log', ikon: ListChecks },
     { label: 'Impor data lama', href: '/impor', ikon: FileUp },
     { label: 'Perangkat pos', href: '/perangkat', ikon: Smartphone },
+    { label: 'Kamar', href: '/kamar', ikon: BedDouble },
+    { label: 'Loker', href: '/loker', ikon: Archive },
+    { label: 'Jenis barang', href: '/jenis-barang', ikon: Tags },
 ];
 
 const hrefAktif = computed(() => {

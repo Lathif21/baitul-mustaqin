@@ -21,6 +21,13 @@ const LABEL_AKSI: Record<string, string> = {
     perangkat_didaftarkan: 'Perangkat pos didaftarkan',
     token_perangkat_dicabut: 'Token perangkat pos dicabut',
     token_perangkat_dibuat: 'Token perangkat pos dibuat ulang',
+    kamar_dibuat: 'Kamar ditambahkan',
+    kamar_diubah: 'Kamar diubah',
+    kamar_dinonaktifkan: 'Kamar dinonaktifkan',
+    kamar_diaktifkan: 'Kamar diaktifkan',
+    loker_ditambah: 'Loker ditambahkan',
+    jenis_barang_dibuat: 'Jenis barang ditambahkan',
+    jenis_barang_diubah: 'Nama jenis barang diubah',
 };
 
 export function labelAksi(kode: string): string {

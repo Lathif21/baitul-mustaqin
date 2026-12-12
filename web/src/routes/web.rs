@@ -3,9 +3,9 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri, foto_santri,
-    impor, izin, kedatangan_sebelumnya, kelola_akun, koreksi_alamat, lengkapi_nik, log,
-    pencocokan_kabkota, perangkat, pindah_domisili, profil_santri, putuskan_duplikat,
-    reset_password, santri_baru, simpan_impor, token_perangkat,
+    impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kelola_akun, koreksi_alamat,
+    lengkapi_nik, log, loker, pencocokan_kabkota, perangkat, pindah_domisili, profil_santri,
+    putuskan_duplikat, reset_password, santri_baru, simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -70,6 +70,29 @@ fn rute_pusat(route: &mut Router) {
     rute_impor(route);
     rute_perangkat(route);
     rute_santri_pusat(route);
+    rute_kamar(route);
+    rute_penitipan(route);
+}
+
+/// Master kamar (KMR-01, D-77).
+fn rute_kamar(route: &mut Router) {
+    route.get("/kamar", kamar::index);
+    route.get("/kamar/baru", kamar::create);
+    route.post("/kamar", kamar::store);
+    route.get("/kamar/{kamar}/ubah", kamar::edit);
+    route.put("/kamar/{kamar}", kamar::update);
+    route.post("/kamar/{kamar}/nonaktifkan", kamar::nonaktifkan);
+    route.post("/kamar/{kamar}/aktifkan", kamar::aktifkan);
+}
+
+/// Master loker dan jenis barang (TTP-05, D-77).
+fn rute_penitipan(route: &mut Router) {
+    route.get("/loker", loker::index);
+    route.post("/loker", loker::store);
+    route.get("/jenis-barang", jenis_barang::index);
+    route.post("/jenis-barang", jenis_barang::store);
+    route.get("/jenis-barang/{jenis}/ubah", jenis_barang::edit);
+    route.put("/jenis-barang/{jenis}", jenis_barang::update);
 }
 
 /// Impor data lama (IMP-01 s.d. IMP-07).
