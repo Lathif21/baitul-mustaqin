@@ -13,6 +13,7 @@ mod impor;
 mod impor_ulang;
 mod izin;
 mod kamar;
+mod kedatangan_profil;
 mod kelola_akun;
 mod lengkapi_nik;
 mod log;

@@ -1,6 +1,7 @@
 //! Domain kedatangan. Aturan pengecekan scan masuk dan keluar sebelum seminggu ada di crate
 //! `aturan`, sama dengan yang dipakai pos (D-49).
 
+mod riwayat;
 mod scan_keluar;
 mod scan_masuk;
 mod waktu;
@@ -8,8 +9,13 @@ mod waktu;
 use std::future::Future;
 
 use crate::bersama::GalatPenyimpanan;
+use crate::features::akun::domain::CakupanWilayah;
 use crate::features::santri::domain::JenisKelamin;
 
+pub use riwayat::{
+    BarangTercatat, KedatanganTercatat, LamaTinggal, PenitipanTercatat, RiwayatKedatangan,
+    StatusKedatangan,
+};
 pub use scan_keluar::{GagalScanKeluar, KedatanganAktif, KedatanganKeluar, ScanKeluarBaru};
 pub use scan_masuk::{GagalScanMasuk, IzinAktif, KeadaanMasuk, KedatanganMasuk, ScanMasukBaru};
 pub use waktu::bulatkan_menit;
@@ -41,4 +47,14 @@ pub trait RepositoriKedatangan {
         &self,
         kedatangan: &KedatanganKeluar,
     ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+}
+
+/// Kedatangan santri untuk profil (SAN-05). Santri di luar cakupan atau yang dihapus tidak punya
+/// kedatangan yang terlihat (D-55).
+pub trait RepositoriRiwayatKedatangan {
+    fn kedatangan_santri(
+        &self,
+        santri_id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Vec<KedatanganTercatat>, GalatPenyimpanan>> + Send;
 }

@@ -33,7 +33,7 @@ pub use foto::{
     FotoTidakSah, TINGGI_FOTO_MAKS, TINGGI_FOTO_MIN, UkuranGambar, periksa_foto, ukuran_gambar,
 };
 pub use jenis_kelamin::JenisKelamin;
-pub use kedatangan_sebelumnya::{StatusKedatangan, batas_wajar, status_dari_sebelumnya};
+pub use kedatangan_sebelumnya::batas_wajar;
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
 pub use lengkapi_nik::{NikDilengkapi, SantriUntukNik};
 pub use nomor_santri::{GagalSusunNomor, NomorSantri, NomorSantriTidakValid, URUTAN_TERAKHIR};

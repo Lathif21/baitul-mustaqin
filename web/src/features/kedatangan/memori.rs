@@ -1,12 +1,14 @@
-//! Fake kedatangan untuk tes use case scan masuk dan scan keluar.
+//! Fake kedatangan untuk tes use case scan masuk, scan keluar, dan riwayat kedatangan.
 
 use std::sync::Mutex;
 
 use crate::bersama::GalatPenyimpanan;
+use crate::features::akun::domain::CakupanWilayah;
 use crate::features::santri::domain::JenisKelamin;
 
 use super::domain::{
-    KeadaanMasuk, KedatanganAktif, KedatanganKeluar, KedatanganMasuk, RepositoriKedatangan,
+    KeadaanMasuk, KedatanganAktif, KedatanganKeluar, KedatanganMasuk, KedatanganTercatat,
+    RepositoriKedatangan, RepositoriRiwayatKedatangan,
 };
 
 #[derive(Default)]
@@ -58,5 +60,25 @@ impl RepositoriKedatangan for &RepositoriKedatanganMemori {
     async fn simpan_keluar(&self, kedatangan: &KedatanganKeluar) -> Result<(), GalatPenyimpanan> {
         self.keluar.lock().unwrap().push(kedatangan.clone());
         Ok(())
+    }
+}
+
+/// Kedatangan per santri beserta kab/kota domisili terkini santri itu.
+#[derive(Default)]
+pub struct RiwayatKedatanganMemori {
+    pub kedatangan: Vec<(String, String, KedatanganTercatat)>,
+}
+
+impl RepositoriRiwayatKedatangan for &RiwayatKedatanganMemori {
+    async fn kedatangan_santri(
+        &self,
+        santri_id: &str,
+        cakupan: &CakupanWilayah,
+    ) -> Result<Vec<KedatanganTercatat>, GalatPenyimpanan> {
+        let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
+        let terlihat = self.kedatangan.iter().filter(|(santri, kode, _)| {
+            santri == santri_id && kabkota.is_none_or(|kabkota| kabkota == kode)
+        });
+        Ok(terlihat.map(|(_, _, k)| k.clone()).collect())
     }
 }

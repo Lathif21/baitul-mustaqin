@@ -7,11 +7,13 @@ export type { Pilihan } from './pilihan';
 export {
     bacaTanggal,
     formatHariTanggal,
+    formatLama,
     formatTanggal,
     formatTanggalWaktu,
     formatWaktu,
     rapikanIsianTanggal,
     type HasilBacaTanggal,
+    type Lama,
 } from './tanggal';
 export {
     areaPotong,

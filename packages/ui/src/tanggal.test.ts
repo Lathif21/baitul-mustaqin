@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     bacaTanggal,
     formatHariTanggal,
+    formatLama,
     formatTanggal,
     formatTanggalWaktu,
     formatWaktu,
@@ -64,5 +65,20 @@ describe('UI-02 merapikan isian tanggal saat diketik', () => {
         expect(rapikanIsianTanggal('06/12/2026')).toBe('06-12-2026');
         expect(rapikanIsianTanggal('06-12-20261')).toBe('06-12-2026');
         expect(rapikanIsianTanggal('ab')).toBe('');
+    });
+});
+
+describe('SAN-05 lama tinggal', () => {
+    it('menampilkan hari dan jam', () => {
+        expect(formatLama({ hari: 3, jam: 4 })).toBe('3 hari 4 jam');
+    });
+
+    it('melewatkan hari bila kurang dari sehari dan jam bila tepat harian', () => {
+        expect(formatLama({ hari: 0, jam: 5 })).toBe('5 jam');
+        expect(formatLama({ hari: 7, jam: 0 })).toBe('7 hari');
+    });
+
+    it('kurang dari satu jam', () => {
+        expect(formatLama({ hari: 0, jam: 0 })).toBe('kurang dari 1 jam');
     });
 });

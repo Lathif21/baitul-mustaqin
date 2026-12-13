@@ -4,17 +4,6 @@ fn tanggal(tahun: i32, bulan: u8, hari: u8) -> Tanggal {
     Tanggal::dari(tahun, bulan, hari).unwrap()
 }
 
-/// Aturan statusnya diuji lewat `fixtures/aturan/status_kedatangan.json`; di sini sambungannya.
-mod ked_03_status_kedatangan {
-    use super::*;
-
-    #[test]
-    fn kedatangan_sebelumnya_belum_diisi_dihitung_nol() {
-        assert_eq!(status_dari_sebelumnya(None), StatusKedatangan::BelumPernah);
-        assert_eq!(status_dari_sebelumnya(Some(9)), StatusKedatangan::Ke(9));
-    }
-}
-
 mod op_09_batas_wajar {
     use super::*;
 

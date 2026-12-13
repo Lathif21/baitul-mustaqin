@@ -1,19 +1,10 @@
-//! Jumlah kedatangan sebelumnya (SAN-06) dan status kedatangan yang dihitung darinya (D-05,
-//! KED-03). Aturan status ada di crate `aturan`, sama dengan pos; sampai tabel kedatangan ada,
-//! profil hanya memakai jumlah sebelumnya (D-63, D-75).
-
-pub use aturan::kedatangan::StatusKedatangan;
-use aturan::kedatangan::urutan_kedatangan;
+//! Jumlah kedatangan sebelumnya (SAN-06) dan batas wajarnya (OP-09). Status kedatangan dihitung
+//! bersama kedatangan di sistem oleh fitur kedatangan (KED-03, D-82).
 
 use crate::bersama::Tanggal;
 
 /// Kedatangan wajar per tahun sejak tanggal masuk pertama (OP-09).
 const KEDATANGAN_WAJAR_PER_TAHUN: u32 = 10;
-
-/// Status dari jumlah kedatangan sebelumnya saja, sebelum ada kedatangan di sistem (KED-03).
-pub fn status_dari_sebelumnya(sebelumnya: Option<u32>) -> StatusKedatangan {
-    StatusKedatangan::dari_urutan(urutan_kedatangan(sebelumnya, 0))
-}
 
 /// Jumlah kedatangan sebelumnya yang masih wajar (OP-09): 10 × tahun sejak tanggal masuk
 /// pertama, tahun berjalan ikut dihitung. Tanpa tanggal masuk pertama tidak ada batas.

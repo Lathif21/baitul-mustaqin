@@ -15,6 +15,7 @@ mod isi_aksi;
 pub mod izin;
 pub mod jenis_barang;
 pub mod kamar;
+pub mod kedatangan_profil;
 pub mod kedatangan_sebelumnya;
 pub mod kelola_akun;
 pub mod koreksi_alamat;

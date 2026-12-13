@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { formatTanggal } from '@baitul-mustaqin/ui';
+import KedatanganAktif from './KedatanganAktif.vue';
+import RiwayatKedatangan from './RiwayatKedatangan.vue';
+import type { Kedatangan } from './kedatangan';
 
-// SAN-05, D-63: bagian kedatangan di profil. Kedatangan aktif dan riwayatnya diisi di Langkah 5;
-// sampai itu status dihitung server dari jumlah kedatangan sebelumnya.
-export type Kedatangan = {
-    tanggalMasukPertama: string | null;
-    sebelumnya: number | null;
-    perluCek: boolean;
-    status: string;
-};
+// SAN-05, D-63, D-82: bagian kedatangan di profil. Status dihitung server dari kedatangan
+// sebelumnya dan kedatangan di sistem (KED-03).
 
 defineProps<{ santriId: string; kedatangan: Kedatangan; bolehUbah: boolean }>();
 </script>
@@ -46,6 +43,8 @@ defineProps<{ santriId: string; kedatangan: Kedatangan; bolehUbah: boolean }>();
                     : 'Koreksi kedatangan sebelumnya'
             }}
         </Link>
-        <p class="mt-2">Kedatangan aktif dan riwayat kedatangan: belum ada kedatangan di sistem.</p>
+        <KedatanganAktif v-if="kedatangan.aktif" :aktif="kedatangan.aktif" />
+        <RiwayatKedatangan v-if="kedatangan.riwayat.length > 0" :riwayat="kedatangan.riwayat" />
+        <p v-else class="mt-2">Belum ada kedatangan di sistem.</p>
     </section>
 </template>

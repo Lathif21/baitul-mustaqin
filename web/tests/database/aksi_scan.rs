@@ -15,14 +15,14 @@ use crate::pendaftaran_santri::buat_dpd;
 use crate::perangkat::daftarkan as daftarkan_perangkat;
 use crate::sebelumnya_aksi::{Pencatat, siapkan as siapkan_sebelumnya};
 
-struct Siap {
+pub struct Siap {
     token: String,
     perangkat: String,
-    admin: Pengguna,
+    pub admin: Pengguna,
 }
 
 /// Jam aplikasi satu jam setelah semua contoh terjadi, sehingga jeda cursor tarik sudah lewat.
-async fn siapkan(app: &Application) -> laravel::Result<Siap> {
+pub async fn siapkan(app: &Application) -> laravel::Result<Siap> {
     app.travel_to("2026-12-13T02:30:00Z".parse::<Timestamp>()?);
     siapkan_kabkota().await?;
     let admin = buat_admin("admin.pos").await?;
@@ -36,7 +36,11 @@ async fn siapkan(app: &Application) -> laravel::Result<Siap> {
 }
 
 /// Siapkan data contoh, lalu kirim aksinya atas nama Admin aktif.
-async fn jalankan(app: &Application, siap: &Siap, satu: &Value) -> laravel::Result<TestResponse> {
+pub async fn jalankan(
+    app: &Application,
+    siap: &Siap,
+    satu: &Value,
+) -> laravel::Result<TestResponse> {
     let admin = siap.admin.id.to_string();
     let oleh = Pencatat {
         admin: &admin,
@@ -48,7 +52,7 @@ async fn jalankan(app: &Application, siap: &Siap, satu: &Value) -> laravel::Resu
     Ok(kirim(app, &siap.token, vec![aksi]).await)
 }
 
-fn contoh_bernama(jenis: &str, nama: &str) -> laravel::Result<Value> {
+pub fn contoh_bernama(jenis: &str, nama: &str) -> laravel::Result<Value> {
     let semua = contoh(jenis)?;
     let satu = semua.into_iter().find(|satu| satu["nama"] == nama);
     satu.ok_or_else(|| laravel::Error::msg("contoh tidak ada di fixture"))

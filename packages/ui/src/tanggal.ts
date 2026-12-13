@@ -35,6 +35,18 @@ export function formatTanggalWaktu(waktu: string): string {
     return `${tanggalWib(waktu)} ${formatWaktu(waktu)}`;
 }
 
+/** Lama tinggal yang dihitung server, jam dibulatkan ke bawah (SAN-05). */
+export type Lama = { hari: number; jam: number };
+
+/** Misalnya "3 hari 4 jam"; bagian yang nol dilewati. */
+export function formatLama(lama: Lama): string {
+    const bagian = [
+        lama.hari > 0 ? `${lama.hari} hari` : '',
+        lama.jam > 0 ? `${lama.jam} jam` : '',
+    ].filter(Boolean);
+    return bagian.join(' ') || 'kurang dari 1 jam';
+}
+
 /** Nama hari dan tanggal WIB, misalnya "Sabtu, 12-12-2026". */
 export function formatHariTanggal(waktu: string): string {
     return `${NAMA_HARI[jamWib(waktu).getUTCDay()]}, ${tanggalWib(waktu)}`;

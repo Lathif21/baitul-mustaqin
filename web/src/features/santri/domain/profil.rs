@@ -4,7 +4,7 @@
 use crate::bersama::Tanggal;
 use crate::features::nik::domain::StatusNik;
 
-use super::kedatangan_sebelumnya::{StatusKedatangan, batas_wajar, status_dari_sebelumnya};
+use super::kedatangan_sebelumnya::batas_wajar;
 use super::{DomisiliTampil, RingkasanSantri, RiwayatDomisili};
 
 /// Santri per halaman daftar.
@@ -32,8 +32,8 @@ pub struct DataDiriProfil {
     pub pekerjaan: Option<String>,
 }
 
-/// Bagian kedatangan profil. Sampai tabel kedatangan ada (Langkah 5), status dihitung dari jumlah
-/// kedatangan sebelumnya saja (D-63).
+/// Data kedatangan milik santri untuk profil. Status kedatangan juga menghitung kedatangan di
+/// sistem, dari fitur kedatangan (D-82).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct KedatanganProfil {
     pub tanggal_masuk_pertama: Option<Tanggal>,
@@ -44,10 +44,6 @@ pub struct KedatanganProfil {
 }
 
 impl KedatanganProfil {
-    pub fn status(&self) -> StatusKedatangan {
-        status_dari_sebelumnya(self.sebelumnya)
-    }
-
     pub fn batas_wajar(&self, hari_ini: Tanggal) -> Option<u32> {
         batas_wajar(self.tanggal_masuk_pertama, hari_ini)
     }

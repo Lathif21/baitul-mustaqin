@@ -1,4 +1,4 @@
-//! SAN-05, D-63: profil santri dengan data D-14, status kedatangan, dan riwayat domisili. Di luar
+//! SAN-05, D-63, D-82: profil santri dengan data D-14, kedatangan, dan riwayat domisili. Di luar
 //! cakupan pengguna 404, sama seperti santri yang tidak ada (D-55). Bagian izin menampilkan izin
 //! aktif dan alasan izin baru tidak bisa terbit (IZN-01).
 
@@ -9,14 +9,15 @@ use laravel::str::Uuid;
 use serde_json::{Value, json};
 
 use crate::features::akun::infrastructure::Pengguna;
+use crate::features::kedatangan::domain::RiwayatKedatangan;
 use crate::features::santri::domain::{
-    DataDiriProfil, DomisiliTampil, KedatanganProfil, ProfilSantri, RiwayatDomisili,
-    StatusKedatangan,
+    DataDiriProfil, DomisiliTampil, ProfilSantri, RiwayatDomisili,
 };
 use crate::http::cakupan::cakupan_untuk;
 use crate::http::handlers::cari_santri::iso;
 use crate::http::handlers::domisili_santri::profil_atau_404;
 use crate::http::handlers::izin::{penerbitan_atau_404, props_izin_santri};
+use crate::http::handlers::kedatangan_profil::{props_kedatangan, riwayat_kedatangan};
 
 pub async fn show(
     pengguna: Authenticated<Pengguna>,
@@ -25,19 +26,20 @@ pub async fn show(
     let cakupan = cakupan_untuk(&pengguna).await?;
     let profil = profil_atau_404(&id.to_string(), &cakupan).await?;
     let izin = penerbitan_atau_404(&id.to_string(), &cakupan).await?;
+    let riwayat = riwayat_kedatangan(&id.to_string(), &cakupan).await?;
     Ok(inertia::render(
         "santri/Profil",
         props! {
-            "santri" => props_profil(&profil),
+            "santri" => props_profil(&profil, &riwayat)?,
             "bolehUbahKedatangan" => pengguna.is_admin(),
             "izin" => props_izin_santri(&izin)?,
         },
     ))
 }
 
-fn props_profil(profil: &ProfilSantri) -> Value {
+fn props_profil(profil: &ProfilSantri, riwayat: &RiwayatKedatangan) -> laravel::Result<Value> {
     let santri = &profil.santri;
-    json!({
+    Ok(json!({
         "id": santri.id,
         "nomor": santri.nomor,
         "nama": santri.nama,
@@ -47,10 +49,10 @@ fn props_profil(profil: &ProfilSantri) -> Value {
         "statusNik": profil.status_nik.kode(),
         "adaFoto": profil.is_ada_foto,
         "dataDiri": props_data_diri(&profil.data_diri),
-        "kedatangan": props_kedatangan(&profil.kedatangan),
+        "kedatangan": props_kedatangan(&profil.kedatangan, riwayat)?,
         "domisili": profil.domisili.as_ref().map(props_domisili),
         "riwayatDomisili": profil.riwayat_domisili.iter().map(props_riwayat).collect::<Vec<_>>(),
-    })
+    }))
 }
 
 fn props_data_diri(data: &DataDiriProfil) -> Value {
@@ -60,24 +62,6 @@ fn props_data_diri(data: &DataDiriProfil) -> Value {
         "email": data.email,
         "pekerjaan": data.pekerjaan,
     })
-}
-
-fn props_kedatangan(kedatangan: &KedatanganProfil) -> Value {
-    json!({
-        "tanggalMasukPertama": kedatangan.tanggal_masuk_pertama.map(iso),
-        "sebelumnya": kedatangan.sebelumnya,
-        "perluCek": kedatangan.is_perlu_cek,
-        "status": teks_status(kedatangan.status()),
-    })
-}
-
-/// Status kedatangan dengan istilah D-05.
-pub fn teks_status(status: StatusKedatangan) -> String {
-    match status {
-        StatusKedatangan::BelumPernah => "Belum pernah datang".to_owned(),
-        StatusKedatangan::Ke(urutan) => format!("Ke-{urutan}"),
-        StatusKedatangan::Sering => "Sering".to_owned(),
-    }
 }
 
 fn props_domisili(domisili: &DomisiliTampil) -> Value {
