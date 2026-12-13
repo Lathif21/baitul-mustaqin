@@ -1,0 +1,45 @@
+{
+    "aturan": "keluar_awal",
+    "kasus": [
+        {
+            "nama": "keluar 6 hari 23 jam 59 menit setelah masuk masih sebelum seminggu",
+            "input": {
+                "waktu_masuk": "2027-03-01T08:00:00+07:00",
+                "waktu_keluar": "2027-03-08T07:59:00+07:00"
+            },
+            "hasil": { "sebelum_seminggu": true }
+        },
+        {
+            "nama": "keluar tepat 7 x 24 jam setelah masuk sudah seminggu",
+            "input": {
+                "waktu_masuk": "2027-03-01T08:00:00+07:00",
+                "waktu_keluar": "2027-03-08T08:00:00+07:00"
+            },
+            "hasil": { "sebelum_seminggu": false }
+        },
+        {
+            "nama": "keluar hari yang sama sebelum seminggu",
+            "input": {
+                "waktu_masuk": "2027-03-01T08:00:00+07:00",
+                "waktu_keluar": "2027-03-01T15:30:00+07:00"
+            },
+            "hasil": { "sebelum_seminggu": true }
+        },
+        {
+            "nama": "zona waktu berbeda dihitung dari waktu yang sama (UTC)",
+            "input": {
+                "waktu_masuk": "2027-03-01T01:00:00+00:00",
+                "waktu_keluar": "2027-03-08T08:00:00+07:00"
+            },
+            "hasil": { "sebelum_seminggu": false }
+        },
+        {
+            "nama": "enam minggu tidak sebelum seminggu",
+            "input": {
+                "waktu_masuk": "2027-03-01T08:00:00+07:00",
+                "waktu_keluar": "2027-04-12T08:00:00+07:00"
+            },
+            "hasil": { "sebelum_seminggu": false }
+        }
+    ]
+}

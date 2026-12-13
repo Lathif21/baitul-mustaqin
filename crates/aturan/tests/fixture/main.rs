@@ -10,6 +10,7 @@ use serde_json::Value;
 
 mod isi_qr;
 mod jeda;
+mod keluar_awal;
 mod nilai;
 mod saran_loker;
 mod scan_masuk;
@@ -17,8 +18,9 @@ mod status_kedatangan;
 
 type Adaptor = fn(&Value) -> Value;
 
-const SEMUA_ATURAN: [&str; 5] = [
+const SEMUA_ATURAN: [&str; 6] = [
     "jeda",
+    "keluar_awal",
     "status_kedatangan",
     "scan_masuk",
     "saran_loker",
@@ -28,6 +30,7 @@ const SEMUA_ATURAN: [&str; 5] = [
 fn adaptor_untuk(aturan: &str) -> Option<Adaptor> {
     match aturan {
         "jeda" => Some(jeda::jalankan),
+        "keluar_awal" => Some(keluar_awal::jalankan),
         "status_kedatangan" => Some(status_kedatangan::jalankan),
         "scan_masuk" => Some(scan_masuk::jalankan),
         "saran_loker" => Some(saran_loker::jalankan),
