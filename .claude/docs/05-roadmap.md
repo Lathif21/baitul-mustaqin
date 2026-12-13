@@ -91,8 +91,8 @@ AC-nya.
       penggabungan jenis barang (OFF-02, OFF-03, TTP-01). Bagian A (D-78): tabel, tarik data,
       kirim aksi, dan aksi `jenis_barang_baru`. Bagian B (D-79): aksi `scan_masuk` dengan penitipan
       dan `scan_keluar` dengan pengambilan.
-- [ ] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
-      kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75).
+- [x] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
+      kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75, D-82).
 - [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
 - [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
 - [ ] Notifikasi 6 minggu di dashboard (KED-05).
