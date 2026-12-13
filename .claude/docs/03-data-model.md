@@ -150,7 +150,7 @@ Satu izin aktif per santri (D-73): *exclusion constraint* `(santri_id WITH =, ts
 | waktu_keluar | timestamptz null | Null = kedatangan aktif; CHECK > waktu_masuk |
 | dicatat_masuk_oleh, dicatat_keluar_oleh | uuid FK pengguna | Yang keluar terisi tepat bila `waktu_keluar` terisi |
 | perangkat_id | uuid FK perangkat | Perangkat yang mencatat scan masuk |
-| alasan_keluar_awal | text null | Alasan keluar kurang dari 7 × 24 jam setelah masuk (OP-01, D-79); permanen, tidak ditarik pos. CHECK hanya terisi (tidak kosong) bila `waktu_keluar` terisi |
+| alasan_keluar_awal | text null | Alasan keluar kurang dari 7 × 24 jam setelah masuk (OP-01, D-79), paling panjang 500 karakter (D-80); permanen, tidak ditarik pos. CHECK hanya terisi (tidak kosong) bila `waktu_keluar` terisi |
 
 Satu kedatangan aktif per santri: indeks unik parsial `(santri_id) WHERE waktu_keluar IS NULL`.
 Tidak tumpang tindih: exclusion constraint pada `santri_id` dan `tstzrange(waktu_masuk,
@@ -189,7 +189,7 @@ Penitipan boleh tidak ada: santri yang tidak menitipkan barang tidak punya penit
 parsial `(loker_id) WHERE diambil_at IS NULL` untuk status loker (TTP-05); `updated_at` (cursor).
 
 **barang_titipan**: `id` dibuat aplikasi pos, `penitipan_id`, `jenis_barang_id`, `jumlah` int > 0,
-`keterangan` text null. Perubahan barang ikut menggeser `updated_at` penitipannya, karena pos menarik
+`keterangan` text null (paling panjang 500 karakter, D-80). Perubahan barang ikut menggeser `updated_at` penitipannya, karena pos menarik
 barang bersama penitipan.
 
 **kejadian_penitipan**: `penitipan_id`, `jenis` enum `hilang`, `rusak`, `tidak_sesuai`,
