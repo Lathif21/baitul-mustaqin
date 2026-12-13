@@ -4,8 +4,11 @@
 use std::future::Future;
 use std::time::SystemTime;
 
-use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
+use crate::bersama::GalatPenyimpanan;
+use crate::features::kedatangan::domain::{ScanKeluarBaru, ScanMasukBaru};
 use crate::features::log::domain::KonteksAksi;
+
+use super::Penolakan;
 
 /// Aksi per kiriman; perangkat mengirim antreannya bertahap.
 pub const BATAS_KIRIMAN: usize = 50;
@@ -41,6 +44,8 @@ pub struct JenisBarangBaru {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum IsiAksi {
     JenisBarangBaru(JenisBarangBaru),
+    ScanMasuk(ScanMasukBaru),
+    ScanKeluar(ScanKeluarBaru),
     JenisTidakDikenal,
     TidakSah,
 }
@@ -52,39 +57,6 @@ pub enum HasilAksi {
         jenis_barang_id: Option<String>,
     },
     Ditolak(Penolakan),
-}
-
-/// Alasan penolakan; `kode` sama di server, pos, dan pesan tampilan.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Penolakan {
-    PenggunaTidakBerwenang,
-    JenisAksiTidakDikenal,
-    IsiTidakSah,
-    NamaJenisBarangKosong,
-}
-
-impl Penolakan {
-    pub const SEMUA: [Self; 4] = [
-        Self::PenggunaTidakBerwenang,
-        Self::JenisAksiTidakDikenal,
-        Self::IsiTidakSah,
-        Self::NamaJenisBarangKosong,
-    ];
-
-    pub fn dari_kode(kode: &str) -> Option<Self> {
-        Self::SEMUA.into_iter().find(|satu| satu.kode() == kode)
-    }
-}
-
-impl KodeKesalahan for Penolakan {
-    fn kode(&self) -> &'static str {
-        match self {
-            Self::PenggunaTidakBerwenang => "pengguna_tidak_berwenang",
-            Self::JenisAksiTidakDikenal => "jenis_aksi_tidak_dikenal",
-            Self::IsiTidakSah => "isi_tidak_sah",
-            Self::NamaJenisBarangKosong => "nama_jenis_barang_kosong",
-        }
-    }
 }
 
 pub trait RepositoriAksi {
@@ -114,5 +86,20 @@ pub trait PenanganJenisBarang {
         &self,
         aksi: &AksiPerangkat,
         jenis: &JenisBarangBaru,
+    ) -> impl Future<Output = Result<HasilAksi, GalatPenyimpanan>> + Send;
+}
+
+/// Scan masuk dan scan keluar lewat fitur kedatangan (KED-01, KED-02, D-79).
+pub trait PenanganKedatangan {
+    fn scan_masuk(
+        &self,
+        aksi: &AksiPerangkat,
+        data: &ScanMasukBaru,
+    ) -> impl Future<Output = Result<HasilAksi, GalatPenyimpanan>> + Send;
+
+    fn scan_keluar(
+        &self,
+        aksi: &AksiPerangkat,
+        data: &ScanKeluarBaru,
     ) -> impl Future<Output = Result<HasilAksi, GalatPenyimpanan>> + Send;
 }

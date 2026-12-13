@@ -6,8 +6,9 @@ use crate::bersama::GalatPenyimpanan;
 use crate::features::santri::domain::JenisKelamin;
 
 use super::domain::{
-    GagalSimpanJenisBarang, GagalTambahLoker, LokerBaru, RepositoriJenisBarang,
-    RepositoriJenisBarangPerangkat, RepositoriLoker, RingkasanJenisBarang, RingkasanLoker,
+    GagalSimpanJenisBarang, GagalTambahLoker, LokerBaru, PengambilanPada, RepositoriJenisBarang,
+    RepositoriJenisBarangPerangkat, RepositoriLoker, RepositoriPenitipan, RingkasanJenisBarang,
+    RingkasanLoker, TitipanKedatangan,
 };
 
 #[derive(Default)]
@@ -141,6 +142,55 @@ impl RepositoriJenisBarangPerangkat for &RepositoriJenisBarangMemori {
     ) -> Result<(), GalatPenyimpanan> {
         let alias = (id_perangkat.to_owned(), jenis_barang_id.to_owned());
         self.alias.lock().unwrap().push(alias);
+        Ok(())
+    }
+}
+
+/// Penitipan tersimpan: penitipan beserta kedatangannya, dan waktu ambil bila sudah diambil.
+#[derive(Default)]
+pub struct RepositoriPenitipanMemori {
+    pub loker: Vec<(String, JenisKelamin)>,
+    pub titipan: Mutex<Vec<(TitipanKedatangan, Option<PengambilanPada>)>>,
+}
+
+impl RepositoriPenitipan for &RepositoriPenitipanMemori {
+    async fn jenis_kelamin_loker(
+        &self,
+        loker_id: &str,
+    ) -> Result<Option<JenisKelamin>, GalatPenyimpanan> {
+        let loker = self.loker.iter().find(|(id, _)| id == loker_id);
+        Ok(loker.map(|(_, jenis)| *jenis))
+    }
+
+    async fn is_kode_tanda_terima_dipakai(&self, kode: &str) -> Result<bool, GalatPenyimpanan> {
+        let titipan = self.titipan.lock().unwrap();
+        Ok(titipan
+            .iter()
+            .any(|(satu, _)| satu.penitipan.kode_tanda_terima == kode))
+    }
+
+    async fn simpan(&self, titipan: &TitipanKedatangan) -> Result<(), GalatPenyimpanan> {
+        self.titipan.lock().unwrap().push((titipan.clone(), None));
+        Ok(())
+    }
+
+    async fn aktif_untuk(&self, kedatangan_id: &str) -> Result<Option<String>, GalatPenyimpanan> {
+        let titipan = self.titipan.lock().unwrap();
+        let aktif = titipan
+            .iter()
+            .find(|(satu, ambil)| satu.kedatangan_id == kedatangan_id && ambil.is_none());
+        Ok(aktif.map(|(satu, _)| satu.penitipan.id.clone()))
+    }
+
+    async fn ambil(&self, pengambilan: &PengambilanPada) -> Result<(), GalatPenyimpanan> {
+        let mut titipan = self.titipan.lock().unwrap();
+        let id = &pengambilan.pengambilan.penitipan_id;
+        let satu = titipan
+            .iter_mut()
+            .find(|(satu, _)| &satu.penitipan.id == id);
+        if let Some((_, ambil)) = satu {
+            *ambil = Some(pengambilan.clone());
+        }
         Ok(())
     }
 }

@@ -2,6 +2,7 @@
 
 mod aksi;
 mod jenis_barang;
+mod kedatangan;
 mod santri_tunggal;
 mod tarik;
 mod tarik_master;
@@ -9,4 +10,5 @@ mod tarik_santri;
 
 pub use aksi::{PemeriksaPenggunaDatabase, RepositoriAksiDatabase};
 pub use jenis_barang::PenanganJenisBarangPenitipan;
+pub use kedatangan::PenanganKedatanganPos;
 pub use tarik::SumberTarikDatabase;

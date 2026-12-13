@@ -13,16 +13,20 @@ use serde_json::{Value, json};
 
 use crate::bersama::KodeKesalahan;
 use crate::features::akun::domain::PerangkatPos;
+use crate::features::kedatangan::infrastructure::RepositoriKedatanganDatabase;
 use crate::features::log::infrastructure::RepositoriLogDatabase;
-use crate::features::penitipan::infrastructure::RepositoriJenisBarangDatabase;
-use crate::features::sinkron::domain::{
-    AksiPerangkat, BATAS_KIRIMAN, HasilAksi, IsiAksi, JenisBarangBaru,
+use crate::features::penitipan::infrastructure::{
+    RepositoriJenisBarangDatabase, RepositoriPenitipanDatabase,
 };
+use crate::features::sinkron::domain::{AksiPerangkat, BATAS_KIRIMAN, HasilAksi};
 use crate::features::sinkron::infrastructure::{
-    PemeriksaPenggunaDatabase, PenanganJenisBarangPenitipan, RepositoriAksiDatabase,
+    PemeriksaPenggunaDatabase, PenanganJenisBarangPenitipan, PenanganKedatanganPos,
+    RepositoriAksiDatabase,
 };
 use crate::features::sinkron::use_cases::{PortTerimaAksi, TerimaAksi};
 use crate::waktu::ke_waktu_sistem;
+
+use super::isi_aksi::baca_isi;
 
 #[derive(Deserialize)]
 struct Kiriman {
@@ -37,15 +41,6 @@ struct AksiMentah {
     pengguna_id: Uuid,
     isi: Value,
 }
-
-#[derive(Deserialize)]
-struct IsiJenisBarangBaru {
-    jenis_barang_id: Uuid,
-    nama: String,
-}
-
-/// Panjang nama jenis barang sama dengan formulir web.
-const NAMA_JENIS_BARANG_MAKS: usize = 50;
 
 pub async fn kirim(request: Request) -> laravel::Result<Response> {
     let Some(perangkat) = request.extension::<PerangkatPos>() else {
@@ -63,15 +58,31 @@ pub async fn kirim(request: Request) -> laravel::Result<Response> {
     Ok(Json(json!({ "hasil": hasil })).into_response())
 }
 
-fn terima_aksi() -> TerimaAksi<
+type PenanganKedatanganDatabase = PenanganKedatanganPos<
+    RepositoriKedatanganDatabase,
+    RepositoriPenitipanDatabase,
+    RepositoriJenisBarangDatabase,
+    RepositoriLogDatabase,
+>;
+
+type TerimaAksiDatabase = TerimaAksi<
     RepositoriAksiDatabase,
     PemeriksaPenggunaDatabase,
     PenanganJenisBarangPenitipan<RepositoriJenisBarangDatabase, RepositoriLogDatabase>,
-> {
+    PenanganKedatanganDatabase,
+>;
+
+fn terima_aksi() -> TerimaAksiDatabase {
     TerimaAksi::new(PortTerimaAksi {
         aksi: RepositoriAksiDatabase,
         pengguna: PemeriksaPenggunaDatabase,
         jenis_barang: PenanganJenisBarangPenitipan {
+            jenis_barang: RepositoriJenisBarangDatabase,
+            log: RepositoriLogDatabase,
+        },
+        kedatangan: PenanganKedatanganPos {
+            kedatangan: RepositoriKedatanganDatabase,
+            penitipan: RepositoriPenitipanDatabase,
             jenis_barang: RepositoriJenisBarangDatabase,
             log: RepositoriLogDatabase,
         },
@@ -98,26 +109,6 @@ fn baca_aksi(mentah: AksiMentah, perangkat_id: &str) -> Option<AksiPerangkat> {
         isi: baca_isi(&mentah.jenis, &mentah.isi),
         isi_mentah: mentah.isi.to_string(),
         jenis: mentah.jenis,
-    })
-}
-
-fn baca_isi(jenis: &str, isi: &Value) -> IsiAksi {
-    match jenis {
-        "jenis_barang_baru" => baca_jenis_barang_baru(isi),
-        _ => IsiAksi::JenisTidakDikenal,
-    }
-}
-
-fn baca_jenis_barang_baru(isi: &Value) -> IsiAksi {
-    let Ok(isi) = IsiJenisBarangBaru::deserialize(isi) else {
-        return IsiAksi::TidakSah;
-    };
-    if isi.nama.trim().chars().count() > NAMA_JENIS_BARANG_MAKS {
-        return IsiAksi::TidakSah;
-    }
-    IsiAksi::JenisBarangBaru(JenisBarangBaru {
-        jenis_barang_id: isi.jenis_barang_id.to_string(),
-        nama: isi.nama,
     })
 }
 

@@ -3,6 +3,7 @@ pub mod dpd;
 pub mod impor;
 pub mod izin;
 pub mod kamar;
+pub mod kedatangan;
 pub mod log;
 pub mod nik;
 pub mod penitipan;

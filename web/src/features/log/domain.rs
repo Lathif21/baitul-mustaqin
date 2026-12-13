@@ -58,6 +58,10 @@ daftar_aksi! {
     JenisBarangDibuat => "jenis_barang_dibuat",
     JenisBarangDiubah => "jenis_barang_diubah",
     JenisBarangDigabung => "jenis_barang_digabung",
+    ScanMasuk => "scan_masuk",
+    BarangDititipkan => "barang_dititipkan",
+    ScanKeluar => "scan_keluar",
+    BarangDiambil => "barang_diambil",
 }
 
 impl Aksi {
@@ -187,6 +191,20 @@ impl Entitas {
     pub fn jenis_barang(id: &str) -> Self {
         Self {
             jenis: "jenis_barang",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn kedatangan(id: &str) -> Self {
+        Self {
+            jenis: "kedatangan",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn penitipan(id: &str) -> Self {
+        Self {
+            jenis: "penitipan",
             id: id.to_owned(),
         }
     }

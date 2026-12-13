@@ -2,13 +2,15 @@
 
 mod aksi;
 mod cursor;
+mod penolakan;
 mod tarik;
 
 pub use aksi::{
     AksiPerangkat, BATAS_KIRIMAN, HasilAksi, IsiAksi, JenisBarangBaru, PemeriksaPengguna,
-    PenanganJenisBarang, Penolakan, RepositoriAksi,
+    PenanganJenisBarang, PenanganKedatangan, RepositoriAksi,
 };
 pub use cursor::{Cursor, CursorTidakSah};
+pub use penolakan::Penolakan;
 pub use tarik::{
     BATAS_HALAMAN, BarisTarik, HalamanTarik, JEDA_CURSOR, PermintaanTarik, SantriTunggal,
     SumberTarik, TabelTarik,

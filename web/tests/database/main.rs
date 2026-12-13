@@ -2,6 +2,7 @@
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
 mod aksi_perangkat;
+mod aksi_scan;
 mod akun;
 mod bantuan;
 mod beranda;
@@ -22,6 +23,7 @@ mod penitipan;
 mod perangkat;
 mod profil_santri;
 mod santri;
+mod sebelumnya_aksi;
 mod simpan_impor;
 mod sinkron;
 mod tampilan;

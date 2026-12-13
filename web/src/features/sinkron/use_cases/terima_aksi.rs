@@ -4,27 +4,29 @@
 
 use crate::bersama::GalatPenyimpanan;
 use crate::features::sinkron::domain::{
-    AksiPerangkat, HasilAksi, IsiAksi, PemeriksaPengguna, PenanganJenisBarang, Penolakan,
-    RepositoriAksi,
+    AksiPerangkat, HasilAksi, IsiAksi, PemeriksaPengguna, PenanganJenisBarang, PenanganKedatangan,
+    Penolakan, RepositoriAksi,
 };
 
-pub struct PortTerimaAksi<A, P, J> {
+pub struct PortTerimaAksi<A, P, J, K> {
     pub aksi: A,
     pub pengguna: P,
     pub jenis_barang: J,
+    pub kedatangan: K,
 }
 
-pub struct TerimaAksi<A, P, J> {
-    port: PortTerimaAksi<A, P, J>,
+pub struct TerimaAksi<A, P, J, K> {
+    port: PortTerimaAksi<A, P, J, K>,
 }
 
-impl<A, P, J> TerimaAksi<A, P, J>
+impl<A, P, J, K> TerimaAksi<A, P, J, K>
 where
     A: RepositoriAksi,
     P: PemeriksaPengguna,
     J: PenanganJenisBarang,
+    K: PenanganKedatangan,
 {
-    pub fn new(port: PortTerimaAksi<A, P, J>) -> Self {
+    pub fn new(port: PortTerimaAksi<A, P, J, K>) -> Self {
         Self { port }
     }
 
@@ -43,6 +45,8 @@ where
         }
         match &aksi.isi {
             IsiAksi::JenisBarangBaru(jenis) => self.port.jenis_barang.satukan(aksi, jenis).await,
+            IsiAksi::ScanMasuk(data) => self.port.kedatangan.scan_masuk(aksi, data).await,
+            IsiAksi::ScanKeluar(data) => self.port.kedatangan.scan_keluar(aksi, data).await,
             IsiAksi::JenisTidakDikenal => Ok(HasilAksi::Ditolak(Penolakan::JenisAksiTidakDikenal)),
             IsiAksi::TidakSah => Ok(HasilAksi::Ditolak(Penolakan::IsiTidakSah)),
         }

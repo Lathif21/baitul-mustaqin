@@ -11,6 +11,7 @@ pub mod daftar_santri;
 pub mod domisili_santri;
 pub mod foto_santri;
 pub mod impor;
+mod isi_aksi;
 pub mod izin;
 pub mod jenis_barang;
 pub mod kamar;

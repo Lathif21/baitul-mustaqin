@@ -1,0 +1,1390 @@
+{
+  "jenis": "scan_masuk",
+  "keterangan": "Scan masuk di pos beserta penitipan barangnya bila ada (KED-01, TTP-01, D-78, D-79). Server memeriksa ulang pada terjadi_at dengan urutan: santri, aturan bersama (masih_di_pondok, tanpa_izin, jeda_belum_terpenuhi, nik_belum_valid), izin, kamar, loker, jenis barang, kode tanda terima. Waktu masuk dibulatkan ke awal menit. Kamar yang dinonaktifkan saat pos offline tetap diterima. Jenis barang boleh memakai ID perangkat yang sudah digabung (alias). sebelumnya: data yang disiapkan tes; kedatangan lama dicatat oleh Admin di perangkat tes, santri berdomisili di 3507.",
+  "contoh": [
+    {
+      "nama": "diterima_tanpa_penitipan",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000021",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": null
+      }
+    },
+    {
+      "nama": "diterima_dengan_penitipan_dan_jenis_barang_alias",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000022",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "barang": [
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c01",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901",
+                "jumlah": 1,
+                "keterangan": "Warna hitam"
+              },
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c02",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000902",
+                "jumlah": 2,
+                "keterangan": null
+              }
+            ]
+          }
+        }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": null
+      }
+    },
+    {
+      "nama": "kamar_nonaktif_tetap_diterima",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000023",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000703",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": null
+      }
+    },
+    {
+      "nama": "santri_tidak_ditemukan",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [],
+        "izin": [],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000024",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "santri_tidak_ditemukan"
+      }
+    },
+    {
+      "nama": "masih_di_pondok",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000602",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2026-10-30T00:00:00+07:00",
+            "status": "dipakai"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000a02",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "izin_id": "0193f3a0-0000-7000-8000-000000000602",
+            "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+            "waktu_masuk": "2026-12-01T08:00:00+07:00",
+            "waktu_keluar": null
+          }
+        ],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000025",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "masih_di_pondok"
+      }
+    },
+    {
+      "nama": "tanpa_izin",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000026",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "tanpa_izin"
+      }
+    },
+    {
+      "nama": "jeda_belum_terpenuhi",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000602",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2026-10-30T00:00:00+07:00",
+            "status": "dipakai"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000a02",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "izin_id": "0193f3a0-0000-7000-8000-000000000602",
+            "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+            "waktu_masuk": "2026-11-20T08:00:00+07:00",
+            "waktu_keluar": "2026-12-01T10:00:00+07:00"
+          }
+        ],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000027",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "jeda_belum_terpenuhi"
+      }
+    },
+    {
+      "nama": "nik_belum_valid",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": false
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000028",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "nik_belum_valid"
+      }
+    },
+    {
+      "nama": "izin_tidak_sesuai",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-000000000029",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000603",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "izin_tidak_sesuai"
+      }
+    },
+    {
+      "nama": "kamar_tidak_sesuai",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002a",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000702",
+          "penitipan": null
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "kamar_tidak_sesuai"
+      }
+    },
+    {
+      "nama": "loker_tidak_sesuai",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002b",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "barang": [
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c01",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901",
+                "jumlah": 1,
+                "keterangan": "Warna hitam"
+              },
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c02",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000902",
+                "jumlah": 2,
+                "keterangan": null
+              }
+            ]
+          }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "loker_tidak_sesuai"
+      }
+    },
+    {
+      "nama": "jenis_barang_tidak_ditemukan",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002c",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "barang": [
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c01",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000903",
+                "jumlah": 1,
+                "keterangan": null
+              }
+            ]
+          }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "jenis_barang_tidak_ditemukan"
+      }
+    },
+    {
+      "nama": "kode_tanda_terima_dipakai",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000602",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2026-10-30T00:00:00+07:00",
+            "status": "dipakai"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000a02",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "izin_id": "0193f3a0-0000-7000-8000-000000000602",
+            "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+            "waktu_masuk": "2026-09-20T08:00:00+07:00",
+            "waktu_keluar": "2026-10-01T10:00:00+07:00"
+          }
+        ],
+        "penitipan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000b02",
+            "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a02",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "dititipkan_at": "2026-09-20T08:00:00+07:00",
+            "diambil_at": "2026-10-01T10:00:00+07:00",
+            "cara_ambil": "tanda_terima"
+          }
+        ]
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002d",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "barang": [
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c01",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901",
+                "jumlah": 1,
+                "keterangan": "Warna hitam"
+              },
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c02",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000902",
+                "jumlah": 2,
+                "keterangan": null
+              }
+            ]
+          }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "kode_tanda_terima_dipakai"
+      }
+    },
+    {
+      "nama": "penitipan_tanpa_barang_tidak_sah",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002e",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "TT-7Q2K9M",
+            "barang": []
+          }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "isi_tidak_sah"
+      }
+    },
+    {
+      "nama": "kode_tanda_terima_tanpa_awalan_tidak_sah",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2027-01-10T00:00:00+07:00",
+            "status": "aktif"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000002f",
+        "jenis": "scan_masuk",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+          "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+          "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+          "penitipan": {
+            "id": "0193f3a0-0000-7000-8000-000000000b01",
+            "loker_id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode_tanda_terima": "7Q2K9M",
+            "barang": [
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c01",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901",
+                "jumlah": 1,
+                "keterangan": "Warna hitam"
+              },
+              {
+                "id": "0193f3a0-0000-7000-8000-000000000c02",
+                "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000902",
+                "jumlah": 2,
+                "keterangan": null
+              }
+            ]
+          }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "isi_tidak_sah"
+      }
+    }
+  ]
+}

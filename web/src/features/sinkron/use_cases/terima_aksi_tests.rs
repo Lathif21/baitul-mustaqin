@@ -1,15 +1,19 @@
 use std::time::{Duration, SystemTime};
 
 use super::*;
+use crate::bersama::KodeKesalahan;
+use crate::features::kedatangan::domain::{ScanKeluarBaru, ScanMasukBaru};
 use crate::features::sinkron::domain::JenisBarangBaru;
 use crate::features::sinkron::memori::{
-    PemeriksaPenggunaMemori, PenanganJenisBarangMemori, RepositoriAksiMemori,
+    PemeriksaPenggunaMemori, PenanganJenisBarangMemori, PenanganKedatanganMemori,
+    RepositoriAksiMemori,
 };
 
 struct Uji {
     aksi: RepositoriAksiMemori,
     pengguna: PemeriksaPenggunaMemori,
     jenis_barang: PenanganJenisBarangMemori,
+    kedatangan: PenanganKedatanganMemori,
 }
 
 impl Uji {
@@ -20,6 +24,7 @@ impl Uji {
                 admin_aktif: vec!["admin-1".to_owned()],
             },
             jenis_barang: PenanganJenisBarangMemori::default(),
+            kedatangan: PenanganKedatanganMemori::default(),
         }
     }
 
@@ -28,6 +33,7 @@ impl Uji {
             aksi: &self.aksi,
             pengguna: &self.pengguna,
             jenis_barang: &self.jenis_barang,
+            kedatangan: &self.kedatangan,
         };
         TerimaAksi::new(port).jalankan(aksi).await.unwrap()
     }
@@ -113,5 +119,48 @@ mod off_02_terima_aksi {
         let jenis = HasilAksi::Ditolak(Penolakan::JenisAksiTidakDikenal);
         assert_eq!(tak_dikenal, jenis);
         assert_eq!(tidak_sah, HasilAksi::Ditolak(Penolakan::IsiTidakSah));
+    }
+}
+
+fn scan_masuk() -> IsiAksi {
+    IsiAksi::ScanMasuk(ScanMasukBaru {
+        kedatangan_id: "kedatangan-1".to_owned(),
+        santri_id: "santri-1".to_owned(),
+        izin_id: "izin-1".to_owned(),
+        kamar_id: "kamar-1".to_owned(),
+        penitipan: None,
+    })
+}
+
+fn scan_keluar() -> IsiAksi {
+    IsiAksi::ScanKeluar(ScanKeluarBaru {
+        kedatangan_id: "kedatangan-1".to_owned(),
+        alasan_keluar_awal: None,
+        pengambilan: None,
+    })
+}
+
+mod ked_01_ked_02_aksi_scan {
+    use super::*;
+
+    #[tokio::test]
+    async fn scan_masuk_dan_keluar_diteruskan_ke_fitur_kedatangan() {
+        let uji = Uji::baru();
+        let mut keluar = aksi("admin-1", scan_keluar());
+        keluar.id = "aksi-2".to_owned();
+
+        uji.terima(&aksi("admin-1", scan_masuk())).await;
+        uji.terima(&keluar).await;
+
+        assert_eq!(*uji.kedatangan.masuk.lock().unwrap(), vec!["kedatangan-1"]);
+        assert_eq!(*uji.kedatangan.keluar.lock().unwrap(), vec!["kedatangan-1"]);
+        assert_eq!(uji.jumlah_tersimpan(), 2);
+    }
+
+    #[test]
+    fn setiap_kode_penolakan_terbaca_kembali() {
+        for penolakan in Penolakan::SEMUA {
+            assert_eq!(Penolakan::dari_kode(penolakan.kode()), Some(penolakan));
+        }
     }
 }

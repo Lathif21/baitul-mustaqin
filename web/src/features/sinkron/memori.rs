@@ -4,10 +4,11 @@ use std::sync::Mutex;
 use std::time::SystemTime;
 
 use crate::bersama::GalatPenyimpanan;
+use crate::features::kedatangan::domain::{ScanKeluarBaru, ScanMasukBaru};
 
 use super::domain::{
     AksiPerangkat, BarisTarik, HasilAksi, JenisBarangBaru, PemeriksaPengguna, PenanganJenisBarang,
-    PermintaanTarik, RepositoriAksi, SantriTunggal, SumberTarik,
+    PenanganKedatangan, PermintaanTarik, RepositoriAksi, SantriTunggal, SumberTarik,
 };
 
 /// Sumber dengan baris yang sudah disiapkan tes; mencatat permintaan terakhir.
@@ -89,6 +90,37 @@ impl PenanganJenisBarang for &PenanganJenisBarangMemori {
         self.diminta.lock().unwrap().push(id.clone());
         Ok(HasilAksi::Diterima {
             jenis_barang_id: Some(id),
+        })
+    }
+}
+
+/// Mencatat ID kedatangan per aksi scan dan membalas diterima.
+#[derive(Default)]
+pub struct PenanganKedatanganMemori {
+    pub masuk: Mutex<Vec<String>>,
+    pub keluar: Mutex<Vec<String>>,
+}
+
+impl PenanganKedatangan for &PenanganKedatanganMemori {
+    async fn scan_masuk(
+        &self,
+        _aksi: &AksiPerangkat,
+        data: &ScanMasukBaru,
+    ) -> Result<HasilAksi, GalatPenyimpanan> {
+        self.masuk.lock().unwrap().push(data.kedatangan_id.clone());
+        Ok(HasilAksi::Diterima {
+            jenis_barang_id: None,
+        })
+    }
+
+    async fn scan_keluar(
+        &self,
+        _aksi: &AksiPerangkat,
+        data: &ScanKeluarBaru,
+    ) -> Result<HasilAksi, GalatPenyimpanan> {
+        self.keluar.lock().unwrap().push(data.kedatangan_id.clone());
+        Ok(HasilAksi::Diterima {
+            jenis_barang_id: None,
         })
     }
 }

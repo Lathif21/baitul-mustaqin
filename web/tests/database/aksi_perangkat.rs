@@ -31,7 +31,7 @@ async fn siapkan(app: &Application) -> laravel::Result<Siap> {
     })
 }
 
-fn contoh(nama: &str) -> laravel::Result<Vec<Value>> {
+pub fn contoh(nama: &str) -> laravel::Result<Vec<Value>> {
     let jalur = format!(
         "{}/../fixtures/aksi/{nama}.json",
         env!("CARGO_MANIFEST_DIR")
@@ -71,13 +71,13 @@ async fn siapkan_sebelumnya(contoh: &Value) -> laravel::Result<()> {
     Ok(())
 }
 
-async fn kirim(app: &Application, token: &str, aksi: Vec<Value>) -> TestResponse {
+pub async fn kirim(app: &Application, token: &str, aksi: Vec<Value>) -> TestResponse {
     let kiriman = json!({ "aksi": aksi });
     app.post("/api/pos/aksi").token(token).json(kiriman).await
 }
 
 /// Hasil satu contoh sama dengan yang tertulis di fixture.
-fn cocokkan(jawaban: &TestResponse, contoh: &Value) {
+pub fn cocokkan(jawaban: &TestResponse, contoh: &Value) {
     let mut diharapkan = contoh["hasil"].clone();
     diharapkan["id"] = contoh["aksi"]["id"].clone();
     let nama = contoh["nama"].as_str().unwrap_or_default();

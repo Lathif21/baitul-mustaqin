@@ -2,6 +2,7 @@
 
 mod jenis_barang;
 mod loker;
+mod titipan;
 
 pub use jenis_barang::{
     GagalSatukanJenisBarang, GagalSimpanJenisBarang, RepositoriJenisBarang,
@@ -9,4 +10,8 @@ pub use jenis_barang::{
 };
 pub use loker::{
     GagalTambahLoker, LokerBaru, RepositoriLoker, RingkasanLoker, kode_loker_berikutnya,
+};
+pub use titipan::{
+    BarangBaru, CaraAmbil, Pengambilan, PengambilanPada, PenitipanBaru, RepositoriPenitipan,
+    TitipanKedatangan,
 };
