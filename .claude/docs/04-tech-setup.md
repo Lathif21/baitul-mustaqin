@@ -170,6 +170,7 @@ santri, validasi NIK, izin, impor, laporan.
   hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
+  Jenis aksi: `jenis_barang_baru` (D-78), `scan_masuk` dan `scan_keluar` (D-79).
 
 ## Perangkat keras
 

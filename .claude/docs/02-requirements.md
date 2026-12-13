@@ -112,7 +112,8 @@ yang berlaku untuk keduanya.
   AC: bila lolos, Admin memilih kamar (sesuai jenis kelamin) lalu masuk ke penitipan (TTP-01);
   kedatangan baru tersimpan hanya setelah penitipan selesai; izin berubah menjadi "dipakai".
 - **KED-02** [pos] Scan keluar: scan kartu, lalu pengembalian barang (TTP-03). AC: kedatangan
-  ditutup dengan waktu keluar presisi menit; jika durasi < 7 hari berlaku OP-01.
+  ditutup dengan waktu keluar presisi menit; jika durasi < 7 hari berlaku OP-01 (alasan disimpan di
+  kedatangan, D-79).
 - **KED-03** [server, pos] Urutan dan status kedatangan (aturan bersama). AC: kedatangan sebelumnya
   9 → kedatangan pertama di sistem berstatus "Ke-10", berikutnya "Sering"; "belum diisi" dihitung 0.
 - **KED-04** [web] Admin mengedit waktu masuk/keluar kedatangan dengan alasan wajib. AC: nilai lama
