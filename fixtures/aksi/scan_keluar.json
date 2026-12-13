@@ -1,6 +1,6 @@
 {
   "jenis": "scan_keluar",
-  "keterangan": "Scan keluar di pos beserta pengambilan barang titipan (KED-02, TTP-03, D-28, D-29, D-79). Waktu keluar dibulatkan ke awal menit dan harus setelah waktu masuk. Keluar kurang dari 7 × 24 jam setelah masuk wajib dengan alasan_keluar_awal (OP-01); alasan disimpan di kedatangan, log hanya mencatat kode keluar_sebelum_seminggu. Penitipan aktif wajib diambil di aksi yang sama; cara_ambil tanda_terima atau kartu_santri (tanda terima hilang).",
+  "keterangan": "Scan keluar di pos beserta pengambilan barang titipan (KED-02, TTP-03, D-28, D-29, D-79). Waktu keluar dibulatkan ke awal menit dan harus setelah waktu masuk. Keluar kurang dari 7 × 24 jam setelah masuk wajib dengan alasan_keluar_awal (OP-01); alasan disimpan di kedatangan, log hanya mencatat kode keluar_sebelum_seminggu. Penitipan aktif wajib diambil di aksi yang sama; cara_ambil tanda_terima atau kartu_santri (tanda terima hilang). Teks bebas (keterangan barang, alasan_keluar_awal) paling panjang 500 karakter setelah spasi di tepi dibuang (D-80).",
   "contoh": [
     {
       "nama": "diterima_tanpa_penitipan",
@@ -967,6 +967,188 @@
             "penitipan_id": "0193f3a0-0000-7000-8000-000000000b01",
             "cara_ambil": "titip_teman"
           }
+        }
+      },
+      "hasil": {
+        "status": "ditolak",
+        "kode": "isi_tidak_sah"
+      }
+    },
+    {
+      "nama": "alasan_500_karakter_diterima",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2026-12-30T00:00:00+07:00",
+            "status": "dipakai"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000a01",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+            "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+            "waktu_masuk": "2026-12-10T08:00:00+07:00",
+            "waktu_keluar": null
+          }
+        ],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000004b",
+        "jenis": "scan_keluar",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "alasan_keluar_awal": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "pengambilan": null
+        }
+      },
+      "hasil": {
+        "status": "diterima",
+        "hasil": null
+      }
+    },
+    {
+      "nama": "alasan_lebih_dari_500_karakter_tidak_sah",
+      "pengguna": "admin",
+      "sebelumnya": {
+        "santri": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000501",
+            "jenis_kelamin": "L",
+            "nik_valid": true
+          }
+        ],
+        "izin": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000601",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "kedaluwarsa_at": "2026-12-30T00:00:00+07:00",
+            "status": "dipakai"
+          }
+        ],
+        "kamar": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000701",
+            "nomor": "A-01",
+            "jenis_kelamin": "L",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000702",
+            "nomor": "B-01",
+            "jenis_kelamin": "P",
+            "aktif": true
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000703",
+            "nomor": "A-02",
+            "jenis_kelamin": "L",
+            "aktif": false
+          }
+        ],
+        "loker": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000801",
+            "kode": "PA-901",
+            "jenis_kelamin": "L"
+          },
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000802",
+            "kode": "PI-901",
+            "jenis_kelamin": "P"
+          }
+        ],
+        "jenis_barang": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000901",
+            "nama": "Ponsel"
+          }
+        ],
+        "jenis_barang_alias": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000902",
+            "jenis_barang_id": "0193f3a0-0000-7000-8000-000000000901"
+          }
+        ],
+        "kedatangan": [
+          {
+            "id": "0193f3a0-0000-7000-8000-000000000a01",
+            "santri_id": "0193f3a0-0000-7000-8000-000000000501",
+            "izin_id": "0193f3a0-0000-7000-8000-000000000601",
+            "kamar_id": "0193f3a0-0000-7000-8000-000000000701",
+            "waktu_masuk": "2026-12-10T08:00:00+07:00",
+            "waktu_keluar": null
+          }
+        ],
+        "penitipan": []
+      },
+      "aksi": {
+        "id": "0193f3a0-0000-7000-8000-00000000004c",
+        "jenis": "scan_keluar",
+        "terjadi_at": "2026-12-13T08:15:20+07:00",
+        "pengguna_id": "0193f3a0-0000-7000-8000-0000000000a1",
+        "isi": {
+          "kedatangan_id": "0193f3a0-0000-7000-8000-000000000a01",
+          "alasan_keluar_awal": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "pengambilan": null
         }
       },
       "hasil": {

@@ -59,6 +59,9 @@ struct IsiPengambilan {
 /// Panjang nama jenis barang sama dengan formulir web.
 const NAMA_JENIS_BARANG_MAKS: usize = 50;
 
+/// Keterangan barang dan alasan keluar awal (D-80).
+const TEKS_BEBAS_MAKS: usize = 500;
+
 pub fn baca_isi(jenis: &str, isi: &Value) -> IsiAksi {
     let hasil = match jenis {
         "jenis_barang_baru" => baca_jenis_barang_baru(isi),
@@ -124,7 +127,7 @@ fn baca_barang(isi: IsiBarang) -> Option<BarangBaru> {
         id: isi.id.to_string(),
         jenis_barang_id: isi.jenis_barang_id.to_string(),
         jumlah: isi.jumlah,
-        keterangan: tanpa_kosong(isi.keterangan),
+        keterangan: teks_bebas(isi.keterangan)?,
     })
 }
 
@@ -139,13 +142,19 @@ fn baca_scan_keluar(isi: &Value) -> Option<IsiAksi> {
     };
     Some(IsiAksi::ScanKeluar(ScanKeluarBaru {
         kedatangan_id: isi.kedatangan_id.to_string(),
-        alasan_keluar_awal: tanpa_kosong(isi.alasan_keluar_awal),
+        alasan_keluar_awal: teks_bebas(isi.alasan_keluar_awal)?,
         pengambilan,
     }))
 }
 
-/// Teks bebas dirapikan; isian kosong berarti tidak diisi.
-fn tanpa_kosong(teks: Option<String>) -> Option<String> {
-    let teks = teks?.trim().to_owned();
-    (!teks.is_empty()).then_some(teks)
+/// Teks bebas dirapikan; isian kosong berarti tidak diisi. `None` bila lebih dari batas.
+fn teks_bebas(teks: Option<String>) -> Option<Option<String>> {
+    let Some(teks) = teks else {
+        return Some(None);
+    };
+    let teks = teks.trim();
+    if teks.chars().count() > TEKS_BEBAS_MAKS {
+        return None;
+    }
+    Some((!teks.is_empty()).then(|| teks.to_owned()))
 }
