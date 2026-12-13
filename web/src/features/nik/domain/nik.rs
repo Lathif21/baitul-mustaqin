@@ -2,12 +2,14 @@ use crate::bersama::{KodeKesalahan, Tanggal};
 use crate::features::santri::domain::JenisKelamin;
 use crate::features::wilayah::domain::KodeWilayah;
 
-const PANJANG_NIK: usize = 16;
+/// NIK lama bisa 15 digit dengan struktur yang sama (D-81).
+const PANJANG_NIK: std::ops::RangeInclusive<usize> = 15..=16;
 /// Pada NIK perempuan, tanggal lahir ditambah 40 (NIK-01).
 const TAMBAHAN_PUTRI: u8 = 40;
 
-/// Nomor Induk Kependudukan: 16 digit. Digit 1–6 kode kecamatan, 7–12 tanggal lahir `DDMMYY`
-/// (tanggal + 40 untuk perempuan), 13–16 nomor urut. Data pribadi: tidak pernah ke URL atau log.
+/// Nomor Induk Kependudukan: 16 digit, atau 15 digit pada NIK lama (D-81). Digit 1–6 kode
+/// kecamatan, 7–12 tanggal lahir `DDMMYY` (tanggal + 40 untuk perempuan), sisanya nomor urut.
+/// Data pribadi: tidak pernah ke URL atau log.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Nik {
     nilai: String,
@@ -22,12 +24,12 @@ impl std::fmt::Debug for Nik {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error("NIK harus 16 digit")]
-pub struct NikBukanEnamBelasDigit;
+#[error("NIK harus 15 atau 16 digit")]
+pub struct NikPanjangTidakSah;
 
-impl KodeKesalahan for NikBukanEnamBelasDigit {
+impl KodeKesalahan for NikPanjangTidakSah {
     fn kode(&self) -> &'static str {
-        "nik_bukan_16_digit"
+        "nik_panjang_tidak_sah"
     }
 }
 
@@ -81,12 +83,12 @@ impl From<DataPembanding> for PembandingSebagian {
 }
 
 impl Nik {
-    pub fn dari(nilai: &str) -> Result<Self, NikBukanEnamBelasDigit> {
+    pub fn dari(nilai: &str) -> Result<Self, NikPanjangTidakSah> {
         let nilai = nilai.trim();
-        if nilai.len() != PANJANG_NIK || !nilai.bytes().all(|b| b.is_ascii_digit()) {
-            return Err(NikBukanEnamBelasDigit);
+        if !PANJANG_NIK.contains(&nilai.len()) || !nilai.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(NikPanjangTidakSah);
         }
-        let kecamatan = KodeWilayah::dari(&nilai[..6]).map_err(|_| NikBukanEnamBelasDigit)?;
+        let kecamatan = KodeWilayah::dari(&nilai[..6]).map_err(|_| NikPanjangTidakSah)?;
         Ok(Self {
             nilai: nilai.to_owned(),
             kecamatan,

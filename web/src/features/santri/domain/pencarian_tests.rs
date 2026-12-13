@@ -28,6 +28,16 @@ mod san_03_kata_kunci_pencarian {
     }
 
     #[test]
+    fn lima_belas_angka_juga_nik() {
+        let kata = KataKunciSantri::dari("350701120399001", None).unwrap();
+
+        assert_eq!(
+            kata,
+            KataKunciSantri::Nik(Nik::dari("350701120399001").unwrap())
+        );
+    }
+
+    #[test]
     fn nama_dirapikan_dan_memerlukan_tanggal_lahir() {
         let kata = KataKunciSantri::dari("  Ahmad   Sintetis ", Some(tanggal())).unwrap();
         let tanpa_tanggal = KataKunciSantri::dari("Ahmad", None);

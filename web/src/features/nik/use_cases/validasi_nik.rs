@@ -1,8 +1,7 @@
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::nik::domain::{
-    BagianTidakCocok, Nik, NikBukanEnamBelasDigit, PembandingSebagian, PemilikNik,
-    RepositoriPemilikNik,
+    BagianTidakCocok, Nik, NikPanjangTidakSah, PembandingSebagian, PemilikNik, RepositoriPemilikNik,
 };
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
@@ -18,7 +17,7 @@ pub struct IsianNik {
 #[derive(Debug, thiserror::Error)]
 pub enum GagalValidasiNik {
     #[error(transparent)]
-    BukanEnamBelasDigit(#[from] NikBukanEnamBelasDigit),
+    PanjangTidakSah(#[from] NikPanjangTidakSah),
     #[error("NIK tidak cocok: {0:?}")]
     TidakCocok(Vec<BagianTidakCocok>),
     /// `santri_id` hanya terisi bila pengguna berhak melihat santri pemiliknya (NIK-02).
@@ -31,7 +30,7 @@ pub enum GagalValidasiNik {
 impl KodeKesalahan for GagalValidasiNik {
     fn kode(&self) -> &'static str {
         match self {
-            Self::BukanEnamBelasDigit(galat) => galat.kode(),
+            Self::PanjangTidakSah(galat) => galat.kode(),
             Self::TidakCocok(_) => "nik_tidak_cocok",
             Self::SudahDipakai { .. } => "nik_sudah_dipakai",
             Self::Penyimpanan(galat) => galat.kode(),

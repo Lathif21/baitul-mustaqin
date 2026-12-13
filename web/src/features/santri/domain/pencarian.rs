@@ -42,8 +42,8 @@ impl KodeKesalahan for KataKunciTidakSah {
 }
 
 impl KataKunciSantri {
-    /// 13 angka dibaca sebagai nomor santri, 16 angka sebagai NIK, selain itu sebagai nama.
-    /// Spasi di awal, di akhir, dan berulang di tengah diabaikan.
+    /// 13 angka dibaca sebagai nomor santri, 15 atau 16 angka sebagai NIK (D-81), selain itu
+    /// sebagai nama. Spasi di awal, di akhir, dan berulang di tengah diabaikan.
     pub fn dari(kata: &str, tanggal_lahir: Option<Tanggal>) -> Result<Self, KataKunciTidakSah> {
         let kata = kata.split_whitespace().collect::<Vec<_>>().join(" ");
         let is_angka = !kata.is_empty() && kata.bytes().all(|b| b.is_ascii_digit());
@@ -51,7 +51,7 @@ impl KataKunciSantri {
             (true, 13) => NomorSantri::dari(&kata)
                 .map(Self::Nomor)
                 .map_err(|_| KataKunciTidakSah::NomorTidakValid),
-            (true, 16) => Nik::dari(&kata)
+            (true, 15 | 16) => Nik::dari(&kata)
                 .map(Self::Nik)
                 .map_err(|_| KataKunciTidakSah::TerlaluPendek),
             _ => nama_dengan_tanggal(kata, tanggal_lahir),

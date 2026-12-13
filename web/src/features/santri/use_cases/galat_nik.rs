@@ -11,7 +11,7 @@ const NIK_DIPAKAI_DI_WILAYAH: GalatBidang =
 
 pub(super) fn galat_nik(galat: &GagalValidasiNik) -> Vec<GalatBidang> {
     match galat {
-        GagalValidasiNik::BukanEnamBelasDigit(galat) => {
+        GagalValidasiNik::PanjangTidakSah(galat) => {
             vec![GalatBidang::baru(BidangSantri::Nik, galat)]
         }
         GagalValidasiNik::TidakCocok(bagian) => bagian
@@ -28,7 +28,7 @@ pub(super) fn galat_nik(galat: &GagalValidasiNik) -> Vec<GalatBidang> {
 pub(super) fn pemilik_terlihat(galat: GagalValidasiNik) -> Option<String> {
     match galat {
         GagalValidasiNik::SudahDipakai { santri_id } => santri_id,
-        GagalValidasiNik::BukanEnamBelasDigit(_)
+        GagalValidasiNik::PanjangTidakSah(_)
         | GagalValidasiNik::TidakCocok(_)
         | GagalValidasiNik::Penyimpanan(_) => None,
     }

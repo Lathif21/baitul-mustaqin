@@ -81,14 +81,14 @@ mod nik_01_validasi_lokal {
     }
 
     #[tokio::test]
-    async fn menolak_nik_yang_bukan_16_digit() {
+    async fn menolak_nik_yang_bukan_15_atau_16_digit() {
         let uji = Uji::baru().await;
 
         let hasil = uji
             .validasi(&isian("12345", JenisKelamin::L), &CakupanWilayah::Semua)
             .await;
 
-        assert_eq!(hasil.unwrap_err().kode(), "nik_bukan_16_digit");
+        assert_eq!(hasil.unwrap_err().kode(), "nik_panjang_tidak_sah");
     }
 
     #[tokio::test]

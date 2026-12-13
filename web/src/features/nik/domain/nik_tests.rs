@@ -23,15 +23,57 @@ mod nik_01_bentuk_nik {
     }
 
     #[test]
-    fn menolak_yang_bukan_16_digit() {
+    fn menerima_15_digit_dengan_struktur_yang_sama() {
+        let nik = Nik::dari("350701120399001").unwrap();
+
+        assert_eq!(nik.nilai(), "350701120399001");
+        assert_eq!(nik.kode_kecamatan().nilai(), "350701");
+    }
+
+    #[test]
+    fn menolak_yang_bukan_15_atau_16_digit() {
         for salah in [
-            "350701120399000",
+            "35070112039900",
             "35070112039900011",
             "35070112039900a1",
+            "35070112039900a",
             "",
         ] {
-            assert_eq!(Nik::dari(salah).unwrap_err().kode(), "nik_bukan_16_digit");
+            assert_eq!(
+                Nik::dari(salah).unwrap_err().kode(),
+                "nik_panjang_tidak_sah"
+            );
         }
+    }
+}
+
+mod nik_01_nik_15_digit {
+    use super::*;
+
+    fn cek(nik: &str, data: &DataPembanding) -> Vec<BagianTidakCocok> {
+        Nik::dari(nik).unwrap().bagian_tidak_cocok(data)
+    }
+
+    #[test]
+    fn tanggal_lahir_dan_jenis_kelamin_dibaca_di_digit_7_sampai_12() {
+        let putra = pembanding(tanggal(1999, 3, 12), JenisKelamin::L);
+        let putri = pembanding(tanggal(2001, 7, 5), JenisKelamin::P);
+
+        assert_eq!(cek("350701120399001", &putra), []);
+        assert_eq!(cek("350701450701002", &putri), []);
+    }
+
+    #[test]
+    fn menyebut_bagian_yang_tidak_cocok_seperti_nik_16_digit() {
+        let data = pembanding(tanggal(1999, 3, 12), JenisKelamin::P);
+
+        assert_eq!(
+            cek("350701130399001", &data),
+            [
+                BagianTidakCocok::TanggalLahir,
+                BagianTidakCocok::JenisKelamin
+            ]
+        );
     }
 }
 

@@ -8,8 +8,8 @@ use crate::bersama::GalatPenyimpanan;
 use crate::features::wilayah::domain::KodeWilayah;
 
 pub use nik::{
-    BagianTidakCocok, DataPembanding, LahirDiketahui, Nik, NikBukanEnamBelasDigit,
-    PembandingSebagian, StatusNik,
+    BagianTidakCocok, DataPembanding, LahirDiketahui, Nik, NikPanjangTidakSah, PembandingSebagian,
+    StatusNik,
 };
 
 /// Santri yang sudah memakai sebuah NIK, dengan kab/kota domisili terkininya untuk cek cakupan.

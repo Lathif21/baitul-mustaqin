@@ -112,7 +112,7 @@ fn pesan_foto_wilayah_nik(kode: &str) -> &'static str {
         "foto_terlalu_kecil" => "Foto terlalu kecil: tinggi minimal 400 px.",
         "desa_tidak_ada" => "Pilih desa/kelurahan domisili.",
         "domisili_di_luar_wilayah" => "Domisili harus di kab/kota DPD Anda.",
-        "nik_bukan_16_digit" => "NIK harus 16 angka.",
+        "nik_panjang_tidak_sah" => "NIK harus 15 atau 16 angka.",
         "nik_kecamatan_tidak_ada" => "Kode kecamatan di NIK tidak ada di data wilayah.",
         "nik_tanggal_lahir_tidak_cocok" => "Tanggal lahir di NIK tidak sama dengan tanggal lahir.",
         "nik_jenis_kelamin_tidak_cocok" => "Jenis kelamin di NIK tidak sama dengan jenis kelamin.",

@@ -76,7 +76,7 @@ token disimpan di tabel ini.
 | tempat_lahir | text null | Null hanya data lama |
 | tanggal_lahir | date null | Null hanya data lama "perlu dilengkapi" |
 | pekerjaan | text null | |
-| nik | char(16) null, CHECK 16 angka | Unik di antara santri yang belum dihapus lunak (indeks unik parsial, NIK-02) |
+| nik | varchar(16) null, CHECK 15 atau 16 angka (D-81) | Unik di antara santri yang belum dihapus lunak (indeks unik parsial, NIK-02) |
 | status_nik | enum `belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil` | NIK-04; CHECK `belum_diisi` tepat bila `nik` null |
 | no_hp | text null | Wajib untuk santri baru, disimpan `08…` 10–13 angka (D-60) |
 | email | text null | |
