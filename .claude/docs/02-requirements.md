@@ -72,7 +72,7 @@ yang berlaku untuk keduanya.
 
 ## NIK · NIK
 
-- **NIK-01** [server] Validasi NIK lokal. AC: ditolak bila bukan 16 digit; bila 6 digit pertama
+- **NIK-01** [server] Validasi NIK lokal. AC: ditolak bila bukan 15 atau 16 digit (NIK lama 15 digit, D-81); bila 6 digit pertama
   bukan kode kecamatan yang ada; bila digit 7–12 tidak cocok dengan tanggal lahir (tanggal + 40 untuk
   putri); atau bila jenis kelamin tidak cocok. Pesan menyebut bagian yang tidak cocok.
 - **NIK-02** [server] NIK unik antar santri. AC: NIK yang sudah dipakai ditolak dengan petunjuk ke
