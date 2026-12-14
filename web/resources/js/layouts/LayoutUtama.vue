@@ -58,7 +58,11 @@ function keluar(): void {
                 class="flex-1 flex-col gap-6 lg:flex"
                 :class="isMenuTerbuka ? 'flex' : 'hidden'"
             >
-                <MenuUtama :url="halaman.url" :is-admin="pengguna?.isAdmin ?? false" />
+                <MenuUtama
+                    :url="halaman.url"
+                    :is-admin="pengguna?.isAdmin ?? false"
+                    :perlu-ditinjau="halaman.props.perluDitinjau ?? 0"
+                />
                 <div class="mt-auto flex flex-col gap-3 rounded-2xl bg-latar p-4">
                     <div class="flex items-center gap-3">
                         <span

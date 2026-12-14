@@ -39,7 +39,7 @@ pub async fn index(Query(filter): Query<FilterHalamanLog>) -> laravel::Result<Pa
             "adaBerikutnya" => halaman.ada_berikutnya,
             "filter" => isian_filter(&filter),
             "akun" => pilihan_akun().await?,
-            "kodeAksi" => Aksi::SEMUA.map(Aksi::kode),
+            "kodeAksi" => Aksi::SEMUA.map(Aksi::kode).to_vec(),
         },
     ))
 }

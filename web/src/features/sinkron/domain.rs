@@ -4,6 +4,7 @@ mod aksi;
 mod cursor;
 mod penolakan;
 mod tarik;
+mod tinjauan;
 
 pub use aksi::{
     AksiPerangkat, BATAS_KIRIMAN, HasilAksi, IsiAksi, JenisBarangBaru, PemeriksaPengguna,
@@ -14,4 +15,9 @@ pub use penolakan::Penolakan;
 pub use tarik::{
     BATAS_HALAMAN, BarisTarik, HalamanTarik, JEDA_CURSOR, PermintaanTarik, SantriTunggal,
     SumberTarik, TabelTarik,
+};
+pub use tinjauan::{
+    AksiDitolak, CATATAN_TINJAU_MAKS, CatatanTidakSah, CatatanTinjau, FilterAksiPos,
+    HalamanAksiPos, RepositoriTinjauan, SantriAksi, StatusTinjauan, TandaTinjau, Tinjauan,
+    UKURAN_HALAMAN_AKSI_POS,
 };

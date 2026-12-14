@@ -2,10 +2,10 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri, foto_santri,
-    impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kelola_akun, koreksi_alamat,
-    lengkapi_nik, log, loker, pencocokan_kabkota, perangkat, pindah_domisili, profil_santri,
-    putuskan_duplikat, reset_password, santri_baru, simpan_impor, token_perangkat,
+    aksi_pos, akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri,
+    foto_santri, impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kelola_akun,
+    koreksi_alamat, lengkapi_nik, log, loker, pencocokan_kabkota, perangkat, pindah_domisili,
+    profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
             route.post("/keluar", akun::keluar);
             rute_santri(route);
             rute_izin(route);
+            route.get("/aksi-pos", aksi_pos::index);
             route.middleware(hanya_admin).group(rute_pusat);
         });
 
@@ -72,6 +73,8 @@ fn rute_pusat(route: &mut Router) {
     rute_santri_pusat(route);
     rute_kamar(route);
     rute_penitipan(route);
+    route.get("/aksi-pos/{aksi}/tinjau", aksi_pos::edit);
+    route.post("/aksi-pos/{aksi}/tinjau", aksi_pos::update);
 }
 
 /// Master kamar (KMR-01, D-77).

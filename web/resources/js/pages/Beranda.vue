@@ -28,6 +28,7 @@ defineProps<{ ringkasan: RingkasanBeranda; aktivitas: Aktivitas[] | null }>();
 
 const halaman = usePage<PropsBersama>();
 const pengguna = computed(() => halaman.props.pengguna);
+const perluDitinjau = computed(() => halaman.props.perluDitinjau ?? 0);
 const hariIni = formatHariTanggal(new Date().toISOString());
 
 // Cari cepat memakai pencarian santri yang sama (SAN-03): kata kunci lewat POST, tidak di URL.
@@ -50,6 +51,12 @@ function pilihTahun(tahun: number): void {
             <h1 class="judul-halaman">Assalamu'alaikum, {{ pengguna?.namaTampilan }}</h1>
             <p class="teks-redup">{{ hariIni }}</p>
         </header>
+
+        <p v-if="perluDitinjau > 0" class="kotak-peringatan flex flex-wrap items-center gap-2">
+            <TriangleAlert :size="20" aria-hidden="true" />
+            {{ formatAngka(perluDitinjau) }} aksi dari pos ditolak dan perlu ditinjau.
+            <Link href="/aksi-pos" class="tautan">Lihat aksi pos ditolak</Link>
+        </p>
 
         <p v-if="ringkasan.total === 0" class="kotak-info">
             Belum ada santri di wilayah Anda. Santri yang didaftarkan atau diimpor akan dihitung di

@@ -2,6 +2,7 @@
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
 mod aksi_perangkat;
+mod aksi_pos;
 mod aksi_scan;
 mod akun;
 mod bantuan;

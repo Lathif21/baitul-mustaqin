@@ -5,4 +5,6 @@ pub mod domain;
 pub mod infrastructure;
 #[cfg(test)]
 pub mod memori;
+#[cfg(test)]
+pub mod memori_tinjauan;
 pub mod use_cases;

@@ -1,3 +1,4 @@
+pub mod aksi_pos;
 pub mod akun;
 pub mod akun_baru;
 pub mod api_aksi;
@@ -25,6 +26,7 @@ pub mod loker;
 pub mod pencocokan_kabkota;
 pub mod pendaftaran_santri;
 pub mod perangkat;
+mod pesan_penolakan;
 pub mod pindah_domisili;
 pub mod profil_santri;
 pub mod putuskan_duplikat;

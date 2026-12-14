@@ -5,6 +5,7 @@ import {
     BadgeCheck,
     BedDouble,
     CopyCheck,
+    ClipboardCheck,
     FileUp,
     House,
     KeyRound,
@@ -20,7 +21,8 @@ import { computed } from 'vue';
 
 // Menu utama sesuai role (UI-02). Menu aktif: alamat menu terpanjang yang cocok dengan URL,
 // supaya /santri/cari menandai "Cari santri", bukan "Daftar santri".
-const props = defineProps<{ url: string; isAdmin: boolean }>();
+// "Aksi pos ditolak" membawa jumlah aksi yang perlu ditinjau (OFF-02, D-83).
+const props = defineProps<{ url: string; isAdmin: boolean; perluDitinjau: number }>();
 
 interface ItemMenu {
     label: string;
@@ -35,6 +37,7 @@ const menuSemua: ItemMenu[] = [
     { label: 'Daftarkan santri', href: '/santri/baru', ikon: UserPlus },
     { label: 'Izin', href: '/izin', ikon: BadgeCheck },
     { label: 'Calon duplikat', href: '/santri/duplikat', ikon: CopyCheck },
+    { label: 'Aksi pos ditolak', href: '/aksi-pos', ikon: ClipboardCheck },
 ];
 
 const menuAdmin: ItemMenu[] = [
@@ -67,6 +70,11 @@ const hrefAktif = computed(() => {
         >
             <component :is="item.ikon" :size="22" aria-hidden="true" />
             {{ item.label }}
+            <span
+                v-if="item.href === '/aksi-pos' && perluDitinjau > 0"
+                class="lencana-jumlah ml-auto"
+                >{{ perluDitinjau }}<span class="sr-only"> perlu ditinjau</span></span
+            >
         </Link>
         <template v-if="isAdmin">
             <span class="teks-redup mx-4 mt-4 mb-1 text-sm font-bold tracking-wider uppercase">
@@ -91,6 +99,10 @@ const hrefAktif = computed(() => {
 
 .item-menu {
     @apply flex min-h-12 items-center gap-3 rounded-xl px-4 font-medium text-teks no-underline hover:bg-latar;
+}
+
+.lencana-jumlah {
+    @apply min-w-7 rounded-full bg-peringatan px-2 text-center text-sm font-bold text-white;
 }
 
 .item-menu[aria-current='page'] {

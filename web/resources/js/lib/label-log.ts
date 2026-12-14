@@ -33,6 +33,7 @@ const LABEL_AKSI: Record<string, string> = {
     barang_dititipkan: 'Barang dititipkan',
     scan_keluar: 'Scan keluar',
     barang_diambil: 'Barang titipan diambil',
+    aksi_pos_ditinjau: 'Aksi pos ditolak ditinjau',
 };
 
 export function labelAksi(kode: string): string {
