@@ -94,7 +94,8 @@ AC-nya.
 - [x] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
       kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75, D-82).
 - [x] Daftar aksi "perlu ditinjau" di web (OFF-02, D-83).
-- [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
+- [x] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web (D-85); retensi aksi
+      perangkat 6 bulan (D-84).
 - [ ] Notifikasi 6 minggu di dashboard (KED-05).
 - [ ] Riwayat penghuni kamar (KMR-02).
 - [ ] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai

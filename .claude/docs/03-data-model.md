@@ -156,8 +156,10 @@ Satu kedatangan aktif per santri: indeks unik parsial `(santri_id) WHERE waktu_k
 Tidak tumpang tindih: exclusion constraint pada `santri_id` dan `tstzrange(waktu_masuk,
 waktu_keluar)` (butuh ekstensi `btree_gist`). Urutan dan status kedatangan dihitung, tidak disimpan.
 
-**koreksi_kedatangan**: `kedatangan_id`, `kolom` enum `waktu_masuk`, `waktu_keluar`, `nilai_lama`,
-`nilai_baru` (timestamptz), `alasan` text, `oleh` FK pengguna. Permanen (D-35).
+**koreksi_kedatangan** (D-85): `id` uuid, `kedatangan_id`, `kolom` enum `waktu_masuk`, `waktu_keluar`,
+`nilai_lama`, `nilai_baru` (timestamptz, CHECK berbeda), `alasan` text (tidak kosong, paling panjang
+500 karakter), `oleh` FK pengguna, `created_at`, `updated_at`; indeks `(kedatangan_id, created_at)`.
+Satu baris per kolom yang berubah. Permanen (D-35).
 
 ## Penitipan
 
@@ -192,8 +194,10 @@ parsial `(loker_id) WHERE diambil_at IS NULL` untuk status loker (TTP-05); `upda
 `keterangan` text null (paling panjang 500 karakter, D-80). Perubahan barang ikut menggeser `updated_at` penitipannya, karena pos menarik
 barang bersama penitipan.
 
-**kejadian_penitipan**: `penitipan_id`, `jenis` enum `hilang`, `rusak`, `tidak_sesuai`,
-`keterangan` text, `dicatat_oleh` FK pengguna.
+**kejadian_penitipan** (D-85): `id` uuid (nanti bisa dibuat aplikasi pos), `penitipan_id`, `jenis` enum
+`hilang`, `rusak`, `tidak_sesuai`, `keterangan` text (tidak kosong, paling panjang 500 karakter),
+`dicatat_oleh` FK pengguna, `dicatat_at`, `created_at`, `updated_at`; indeks
+`(penitipan_id, dicatat_at)`. Permanen (D-35).
 
 ## Sinkronisasi
 
@@ -212,7 +216,10 @@ barang bersama penitipan.
 | ditinjau_oleh | uuid FK pengguna, null | Admin yang menandai aksi sudah ditinjau (D-83) |
 | ditinjau_at | timestamptz null | Waktu ditinjau |
 | catatan_tinjau | text null | Catatan wajib Admin, tidak kosong, paling panjang 500 karakter. CHECK: ketiga kolom tinjauan terisi tepat bila status `ditinjau` |
-| created_at, updated_at | timestamptz | Indeks `(status, created_at)` untuk daftar "perlu ditinjau" |
+| created_at, updated_at | timestamptz | Indeks `(status, created_at)` untuk daftar "perlu ditinjau" dan retensi |
+
+Retensi (D-84): aksi `diterima` dihapus 6 bulan setelah `created_at`, aksi `ditinjau` 6 bulan setelah
+`ditinjau_at`; aksi `ditolak` disimpan sampai ditinjau.
 
 Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa diproses ulang.
 

@@ -221,7 +221,8 @@ lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, b
 
 - Scheduler Laravel Rust (`schedule:run` lewat cron, atau `schedule:work`), harian pukul 02.00 WIB
   (`daily_at("19:00")`, karena scheduler memakai UTC) dengan `on_one_runner`: hapus log aktivitas
-  berumur lebih dari 6 bulan (LOG-03, D-56).
+  berumur lebih dari 6 bulan (LOG-03, D-56), dan hapus aksi perangkat yang melewati masa simpan
+  6 bulan (D-84).
 - Worker antrean (`queue:work`, dijaga process manager di produksi): impor dan laporan besar.
 - Kedaluwarsa izin tidak butuh job karena dihitung dari `kedaluwarsa_at`.
 
