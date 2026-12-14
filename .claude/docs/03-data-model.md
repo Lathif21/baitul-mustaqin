@@ -206,9 +206,12 @@ barang bersama penitipan.
 | jenis | text | Misalnya `scan_masuk`, `penitipan`, `scan_keluar`, `pengambilan` |
 | isi | jsonb | Data aksi |
 | terjadi_at | timestamptz | Waktu di perangkat |
-| status | enum `diterima`, `ditolak`, `ditinjau` | `ditinjau` = sudah ditangani Admin |
+| status | enum `diterima`, `ditolak`, `ditinjau` | `ditinjau` = sudah ditangani Admin (D-83) |
 | alasan_tolak | text null | Kode penolakan; CHECK kosong tepat bila `diterima` |
 | hasil | jsonb null | Balasan untuk perangkat, misalnya `jenis_barang_id` final (D-78) |
+| ditinjau_oleh | uuid FK pengguna, null | Admin yang menandai aksi sudah ditinjau (D-83) |
+| ditinjau_at | timestamptz null | Waktu ditinjau |
+| catatan_tinjau | text null | Catatan wajib Admin, tidak kosong, paling panjang 500 karakter. CHECK: ketiga kolom tinjauan terisi tepat bila status `ditinjau` |
 | created_at, updated_at | timestamptz | Indeks `(status, created_at)` untuk daftar "perlu ditinjau" |
 
 Aksi dengan `id` yang sudah ada dibalas dengan hasil yang tersimpan tanpa diproses ulang.

@@ -93,7 +93,7 @@ AC-nya.
       dan `scan_keluar` dengan pengambilan.
 - [x] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
       kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75, D-82).
-- [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
+- [x] Daftar aksi "perlu ditinjau" di web (OFF-02, D-83).
 - [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
 - [ ] Notifikasi 6 minggu di dashboard (KED-05).
 - [ ] Riwayat penghuni kamar (KMR-02).
