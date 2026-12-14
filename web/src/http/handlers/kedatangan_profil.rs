@@ -84,6 +84,7 @@ fn props_baris(
         "waktuKeluar": keluar.map(|waktu| waktu.to_string()),
         "lama": props_lama(kedatangan.lama_tinggal(sekarang)),
         "alasanKeluarAwal": kedatangan.alasan_keluar_awal,
+        "penitipanId": kedatangan.penitipan_id,
     }))
 }
 

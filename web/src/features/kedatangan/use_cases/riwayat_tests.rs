@@ -12,6 +12,7 @@ fn kedatangan(id: &str, masuk: u64) -> KedatanganTercatat {
         waktu_keluar: None,
         nomor_kamar: "A1".to_owned(),
         alasan_keluar_awal: None,
+        penitipan_id: None,
         penitipan: None,
     }
 }

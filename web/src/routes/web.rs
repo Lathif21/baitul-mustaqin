@@ -3,9 +3,10 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aksi_pos, akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri,
-    foto_santri, impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kelola_akun,
-    koreksi_alamat, lengkapi_nik, log, loker, pencocokan_kabkota, perangkat, pindah_domisili,
-    profil_santri, putuskan_duplikat, reset_password, santri_baru, simpan_impor, token_perangkat,
+    foto_santri, impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kejadian_penitipan,
+    kelola_akun, koreksi_alamat, koreksi_kedatangan, lengkapi_nik, log, loker, pencocokan_kabkota,
+    perangkat, pindah_domisili, profil_santri, putuskan_duplikat, reset_password, santri_baru,
+    simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -73,6 +74,7 @@ fn rute_pusat(route: &mut Router) {
     rute_santri_pusat(route);
     rute_kamar(route);
     rute_penitipan(route);
+    rute_kedatangan(route);
     route.get("/aksi-pos/{aksi}/tinjau", aksi_pos::edit);
     route.post("/aksi-pos/{aksi}/tinjau", aksi_pos::update);
 }
@@ -96,6 +98,17 @@ fn rute_penitipan(route: &mut Router) {
     route.post("/jenis-barang", jenis_barang::store);
     route.get("/jenis-barang/{jenis}/ubah", jenis_barang::edit);
     route.put("/jenis-barang/{jenis}", jenis_barang::update);
+}
+
+/// Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04), D-85.
+fn rute_kedatangan(route: &mut Router) {
+    route.get("/kedatangan/{kedatangan}/koreksi", koreksi_kedatangan::edit);
+    route.post(
+        "/kedatangan/{kedatangan}/koreksi",
+        koreksi_kedatangan::update,
+    );
+    route.get("/penitipan/{penitipan}/kejadian", kejadian_penitipan::index);
+    route.post("/penitipan/{penitipan}/kejadian", kejadian_penitipan::store);
 }
 
 /// Impor data lama (IMP-01 s.d. IMP-07).

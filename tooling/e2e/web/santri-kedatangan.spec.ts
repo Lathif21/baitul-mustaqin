@@ -88,6 +88,36 @@ function aksiMasuk(id: IdMasuk): Aksi[] {
     ];
 }
 
+/** Tanggal kemarin menurut WIB, sebagai isian DD-MM-YYYY. */
+function kemarinWib(): string {
+    const wib = new Date(Date.now() + 7 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000);
+    const duaDigit = (angka: number) => String(angka).padStart(2, '0');
+    return `${duaDigit(wib.getUTCDate())}-${duaDigit(wib.getUTCMonth() + 1)}-${wib.getUTCFullYear()}`;
+}
+
+async function koreksiMasukKeKemarin(page: Page): Promise<void> {
+    await page.getByRole('link', { name: 'Koreksi', exact: true }).click();
+    await page.getByLabel('Tanggal waktu masuk').fill(kemarinWib());
+    await page.getByRole('button', { name: 'Simpan koreksi' }).click();
+    await expect(page.getByText('Alasan koreksi wajib diisi.')).toBeVisible();
+    await page.getByLabel('Alasan koreksi').fill('Pos mencatat masuk terlambat sehari.');
+    await page.getByRole('button', { name: 'Simpan koreksi' }).click();
+    await expect(page.getByRole('status')).toHaveText('Kedatangan dikoreksi.');
+}
+
+async function catatKejadianHilang(page: Page): Promise<void> {
+    await page.getByRole('link', { name: 'Kejadian penitipan' }).click();
+    await page.getByLabel('Hilang').check();
+    await page.getByLabel('Keterangan').fill('Charger tidak ada di loker.');
+    await page.getByRole('button', { name: 'Catat kejadian' }).click();
+    await expect(page.getByRole('status')).toHaveText('Kejadian penitipan dicatat.');
+}
+
+/** Santri dari tes pertama, dipakai tes berikutnya dalam urutan yang sama. */
+let santriMasuk = '';
+
+test.describe.configure({ mode: 'serial' });
+
 test.describe('SAN-05 kedatangan di profil santri', () => {
     test('scan masuk dari pos tampil dengan kamar, loker, dan barang titipan', async ({ page }) => {
         await masukSebagaiAdmin(page);
@@ -98,6 +128,7 @@ test.describe('SAN-05 kedatangan di profil santri', () => {
         const status = await kirimAksi(pos, aksiMasuk(await idDariPos(pos, santriId)));
 
         expect(status).toEqual(['diterima', 'diterima']);
+        santriMasuk = santriId;
         await page.goto(`/santri/${santriId}`);
         await expect(page.getByRole('heading', { name: 'Sedang di pondok' })).toBeVisible();
         await expect(page.getByText(/Loker PA-001/)).toBeVisible();
@@ -106,5 +137,25 @@ test.describe('SAN-05 kedatangan di profil santri', () => {
         const baris = page.getByRole('row').filter({ hasText: 'Masih di pondok' });
         await expect(baris).toContainText('Ke-1');
         await expect(baris).toContainText(KAMAR);
+    });
+});
+
+test.describe('KED-04 dan TTP-04 koreksi dan kejadian di web', () => {
+    test('KED-04 dan TTP-04 Admin mengoreksi waktu masuk dan mencatat kejadian', async ({
+        page,
+    }) => {
+        await masukSebagaiAdmin(page);
+        await page.goto(`/santri/${santriMasuk}`);
+
+        await koreksiMasukKeKemarin(page);
+        await expect(page.getByText('(1 hari')).toBeVisible();
+        await page.getByRole('link', { name: 'Koreksi', exact: true }).click();
+        const koreksi = page.getByRole('row').filter({ hasText: 'Waktu masuk' });
+        await expect(koreksi).toContainText('Pos mencatat masuk terlambat sehari.');
+
+        await page.goto(`/santri/${santriMasuk}`);
+        await catatKejadianHilang(page);
+        const kejadian = page.getByRole('row').filter({ hasText: 'Hilang' });
+        await expect(kejadian).toContainText('Charger tidak ada di loker.');
     });
 });

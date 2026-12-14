@@ -1,6 +1,7 @@
 //! Domain kedatangan. Aturan pengecekan scan masuk dan keluar sebelum seminggu ada di crate
 //! `aturan`, sama dengan yang dipakai pos (D-49).
 
+mod koreksi;
 mod riwayat;
 mod scan_keluar;
 mod scan_masuk;
@@ -12,6 +13,10 @@ use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::santri::domain::JenisKelamin;
 
+pub use koreksi::{
+    ALASAN_KOREKSI_MAKS, AlasanKoreksi, AlasanTidakSah, GagalKoreksi, KedatanganUntukKoreksi,
+    KolomKoreksi, KoreksiBaru, KoreksiTercatat, PerubahanWaktu, WaktuKedatangan,
+};
 pub use riwayat::{
     BarangTercatat, KedatanganTercatat, LamaTinggal, PenitipanTercatat, RiwayatKedatangan,
     StatusKedatangan,
@@ -57,4 +62,35 @@ pub trait RepositoriRiwayatKedatangan {
         santri_id: &str,
         cakupan: &CakupanWilayah,
     ) -> impl Future<Output = Result<Vec<KedatanganTercatat>, GalatPenyimpanan>> + Send;
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum GagalSimpanKoreksi {
+    /// Rentang baru beririsan dengan kedatangan lain santri yang sama.
+    #[error("kedatangan tumpang tindih")]
+    TumpangTindih,
+    #[error(transparent)]
+    Penyimpanan(#[from] GalatPenyimpanan),
+}
+
+/// Koreksi kedatangan oleh Admin (KED-04). Hanya Admin yang memakainya, jadi tanpa cakupan.
+pub trait RepositoriKoreksiKedatangan {
+    /// Kedatangan santri yang belum dihapus.
+    fn temukan(
+        &self,
+        kedatangan_id: &str,
+    ) -> impl Future<Output = Result<Option<KedatanganUntukKoreksi>, GalatPenyimpanan>> + Send;
+
+    /// Koreksi kedatangan itu, terbaru lebih dulu.
+    fn riwayat_koreksi(
+        &self,
+        kedatangan_id: &str,
+    ) -> impl Future<Output = Result<Vec<KoreksiTercatat>, GalatPenyimpanan>> + Send;
+
+    /// Mengubah waktu kedatangan, menyimpan koreksinya, dan menggeser `updated_at` agar pos
+    /// menarik perubahan itu. Menolak rentang yang beririsan dengan kedatangan lain santri itu.
+    fn simpan(
+        &self,
+        koreksi: &KoreksiBaru,
+    ) -> impl Future<Output = Result<(), GagalSimpanKoreksi>> + Send;
 }

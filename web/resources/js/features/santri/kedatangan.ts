@@ -20,6 +20,7 @@ export type BarisKedatangan = {
     waktuKeluar: string | null;
     lama: Lama;
     alasanKeluarAwal: string | null;
+    penitipanId: string | null;
 };
 
 export type Kedatangan = {
@@ -29,4 +30,26 @@ export type Kedatangan = {
     status: string;
     aktif: DataKedatanganAktif | null;
     riwayat: BarisKedatangan[];
+};
+
+// KED-04, D-85: halaman koreksi kedatangan.
+export type KedatanganDikoreksi = {
+    id: string;
+    santri: { id: string; nama: string; nomor: string | null };
+    waktuMasuk: string;
+    waktuKeluar: string | null;
+};
+
+export type Koreksi = {
+    kolom: 'waktu_masuk' | 'waktu_keluar';
+    nilaiLama: string;
+    nilaiBaru: string;
+    alasan: string;
+    oleh: string | null;
+    waktu: string;
+};
+
+export const LABEL_KOLOM_KOREKSI: Record<Koreksi['kolom'], string> = {
+    waktu_masuk: 'Waktu masuk',
+    waktu_keluar: 'Waktu keluar',
 };

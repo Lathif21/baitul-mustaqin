@@ -13,6 +13,8 @@ pub struct KedatanganTercatat {
     pub waktu_keluar: Option<SystemTime>,
     pub nomor_kamar: String,
     pub alasan_keluar_awal: Option<String>,
+    /// Penitipan kedatangan ini, bila santri menitipkan barang (TTP-04).
+    pub penitipan_id: Option<String>,
     /// Hanya dimuat untuk kedatangan aktif.
     pub penitipan: Option<PenitipanTercatat>,
 }

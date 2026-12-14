@@ -44,7 +44,11 @@ defineProps<{ santriId: string; kedatangan: Kedatangan; bolehUbah: boolean }>();
             }}
         </Link>
         <KedatanganAktif v-if="kedatangan.aktif" :aktif="kedatangan.aktif" />
-        <RiwayatKedatangan v-if="kedatangan.riwayat.length > 0" :riwayat="kedatangan.riwayat" />
+        <RiwayatKedatangan
+            v-if="kedatangan.riwayat.length > 0"
+            :riwayat="kedatangan.riwayat"
+            :boleh-ubah="bolehUbah"
+        />
         <p v-else class="mt-2">Belum ada kedatangan di sistem.</p>
     </section>
 </template>

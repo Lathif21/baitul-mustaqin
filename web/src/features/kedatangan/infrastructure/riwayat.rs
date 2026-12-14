@@ -1,6 +1,6 @@
 //! Kedatangan santri untuk profil (SAN-05, D-82). Santri yang dihapus atau di luar cakupan lewat
-//! domisili terkini tidak punya kedatangan yang terbaca (D-55). Penitipan hanya dimuat untuk
-//! kedatangan aktif.
+//! domisili terkini tidak punya kedatangan yang terbaca (D-55). Isi penitipan hanya dimuat untuk
+//! kedatangan aktif; kedatangan lain membawa ID penitipannya saja (TTP-04).
 
 use laravel::db::{self, AnyRow};
 use laravel::time::Timestamp;
@@ -32,9 +32,12 @@ async fn muat(santri_id: &str, kabkota: Option<&str>) -> laravel::Result<Vec<Ked
     let mut hasil = Vec::new();
     for baris in pilih_kedatangan(santri_id, kabkota).await? {
         let mut kedatangan = baca_kedatangan(&baris)?;
-        let penitipan_id: Option<String> = baris.try_get("penitipan_id")?;
-        if let Some(penitipan_id) = penitipan_id {
-            kedatangan.penitipan = Some(baca_penitipan(&baris, &penitipan_id).await?);
+        if let Some(penitipan_id) = kedatangan
+            .penitipan_id
+            .as_deref()
+            .filter(|_| kedatangan.is_aktif())
+        {
+            kedatangan.penitipan = Some(baca_penitipan(&baris, penitipan_id).await?);
         }
         hasil.push(kedatangan);
     }
@@ -50,7 +53,7 @@ async fn pilih_kedatangan(santri_id: &str, kabkota: Option<&str>) -> laravel::Re
          JOIN santri s ON s.id = k.santri_id AND s.deleted_at IS NULL
          JOIN kamar km ON km.id = k.kamar_id
          LEFT JOIN domisili d ON d.santri_id = s.id AND d.berlaku_sampai IS NULL
-         LEFT JOIN penitipan p ON p.kedatangan_id = k.id AND k.waktu_keluar IS NULL
+         LEFT JOIN penitipan p ON p.kedatangan_id = k.id
          LEFT JOIN loker l ON l.id = p.loker_id
          WHERE k.santri_id = {santri_id}::uuid
            AND ({kabkota}::text IS NULL OR d.kode_kabkota = {kabkota})
@@ -68,6 +71,7 @@ fn baca_kedatangan(baris: &AnyRow) -> laravel::Result<KedatanganTercatat> {
         waktu_keluar: waktu_keluar.map(ke_waktu_sistem),
         nomor_kamar: baris.try_get("nomor_kamar")?,
         alasan_keluar_awal: baris.try_get("alasan_keluar_awal")?,
+        penitipan_id: baris.try_get("penitipan_id")?,
         penitipan: None,
     })
 }

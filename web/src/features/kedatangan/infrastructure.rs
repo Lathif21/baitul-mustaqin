@@ -1,6 +1,7 @@
 //! Kedatangan di PostgreSQL (D-78, D-79). Scan masuk juga menandai izin `dipakai` dan menggeser
 //! `updated_at` santri: keduanya bagian dari satu aksi, dan pos menarik santri yang berubah.
 
+mod koreksi;
 mod riwayat;
 
 use laravel::db::{self, AnyRow};
@@ -14,6 +15,7 @@ use crate::features::kedatangan::domain::{
 use crate::features::santri::domain::JenisKelamin;
 use crate::waktu::{ke_timestamp, ke_waktu_sistem};
 
+pub use koreksi::RepositoriKoreksiKedatanganDatabase;
 pub use riwayat::RepositoriRiwayatKedatanganDatabase;
 
 #[derive(Clone, Copy)]

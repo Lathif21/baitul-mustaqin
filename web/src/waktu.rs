@@ -4,7 +4,7 @@
 use std::time::{Duration, SystemTime};
 
 use laravel::time::Timestamp;
-use laravel::time::civil::Date;
+use laravel::time::civil::{Date, DateTime};
 use laravel::time::tz;
 
 use crate::bersama::Tanggal;
@@ -33,6 +33,13 @@ pub fn awal_hari_wib(tanggal: Date) -> laravel::Result<SystemTime> {
     Ok(ke_waktu_sistem(awal))
 }
 
+/// Isian `datetime-local` (`2026-12-01T08:30`) yang diketik dalam WIB; selain itu kosong.
+pub fn dari_menit_wib(teks: &str) -> Option<SystemTime> {
+    let lokal: DateTime = teks.trim().parse().ok()?;
+    let waktu = tz::offset(SELISIH_WIB_JAM).to_timestamp(lokal).ok()?;
+    Some(ke_waktu_sistem(waktu))
+}
+
 /// Tanggal kalender domain sebagai `date` untuk query.
 pub fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
     let tahun = i16::try_from(tanggal.tahun())?;
@@ -59,5 +66,16 @@ mod tests {
         let awal = ke_timestamp(awal_hari_wib(tanggal).unwrap()).unwrap();
 
         assert_eq!(awal.to_string(), "2026-12-05T17:00:00Z");
+    }
+
+    #[test]
+    fn ked_04_isian_menit_wib_menjadi_utc() {
+        let waktu = dari_menit_wib("2026-12-01T08:30").unwrap();
+
+        assert_eq!(
+            ke_timestamp(waktu).unwrap().to_string(),
+            "2026-12-01T01:30:00Z"
+        );
+        assert!(dari_menit_wib("kemarin").is_none());
     }
 }

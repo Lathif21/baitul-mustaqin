@@ -12,6 +12,7 @@ export {
     formatTanggalWaktu,
     formatWaktu,
     rapikanIsianTanggal,
+    tanggalJamWib,
     type HasilBacaTanggal,
     type Lama,
 } from './tanggal';

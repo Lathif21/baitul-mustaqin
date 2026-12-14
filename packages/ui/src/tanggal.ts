@@ -52,6 +52,16 @@ export function formatHariTanggal(waktu: string): string {
     return `${NAMA_HARI[jamWib(waktu).getUTCDay()]}, ${tanggalWib(waktu)}`;
 }
 
+/** Tanggal (YYYY-MM-DD) dan jam (HH:mm) WIB sebuah waktu, untuk mengisi formulir koreksi. */
+export function tanggalJamWib(waktu: string): { tanggal: string; jam: string } {
+    const wib = jamWib(waktu);
+    const bulan = duaDigit(wib.getUTCMonth() + 1);
+    return {
+        tanggal: `${wib.getUTCFullYear()}-${bulan}-${duaDigit(wib.getUTCDate())}`,
+        jam: `${duaDigit(wib.getUTCHours())}:${duaDigit(wib.getUTCMinutes())}`,
+    };
+}
+
 function tanggalWib(waktu: string): string {
     const wib = jamWib(waktu);
     const tanggal = `${duaDigit(wib.getUTCDate())}-${duaDigit(wib.getUTCMonth() + 1)}`;

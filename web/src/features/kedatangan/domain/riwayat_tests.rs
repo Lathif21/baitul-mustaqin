@@ -16,6 +16,7 @@ fn kedatangan(id: &str, masuk: u64, keluar: Option<u64>) -> KedatanganTercatat {
         waktu_keluar: keluar.map(pada),
         nomor_kamar: "A1".to_owned(),
         alasan_keluar_awal: None,
+        penitipan_id: None,
         penitipan: None,
     }
 }

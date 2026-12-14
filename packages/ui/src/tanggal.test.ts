@@ -7,6 +7,7 @@ import {
     formatTanggalWaktu,
     formatWaktu,
     rapikanIsianTanggal,
+    tanggalJamWib,
 } from './tanggal';
 
 describe('UI-02 format tanggal dan waktu WIB', () => {
@@ -80,5 +81,14 @@ describe('SAN-05 lama tinggal', () => {
 
     it('kurang dari satu jam', () => {
         expect(formatLama({ hari: 0, jam: 0 })).toBe('kurang dari 1 jam');
+    });
+});
+
+describe('KED-04 isian koreksi waktu', () => {
+    it('memecah waktu UTC menjadi tanggal dan jam WIB', () => {
+        expect(tanggalJamWib('2026-12-11T17:05:00Z')).toEqual({
+            tanggal: '2026-12-12',
+            jam: '00:05',
+        });
     });
 });

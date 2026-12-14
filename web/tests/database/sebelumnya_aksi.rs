@@ -34,7 +34,8 @@ fn daftar(sebelumnya: &Value, tabel: &str) -> Vec<Value> {
 
 async fn kosongkan() -> laravel::Result<()> {
     db::query!(
-        "TRUNCATE barang_titipan, penitipan, kedatangan, izin, domisili, kamar, loker,
+        "TRUNCATE kejadian_penitipan, koreksi_kedatangan, barang_titipan, penitipan, kedatangan,
+                  izin, domisili, kamar, loker,
                   jenis_barang_alias, jenis_barang"
     )
     .update()
