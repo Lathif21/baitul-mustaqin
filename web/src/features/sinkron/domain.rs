@@ -3,6 +3,7 @@
 mod aksi;
 mod cursor;
 mod penolakan;
+mod retensi;
 mod tarik;
 mod tinjauan;
 
@@ -12,6 +13,7 @@ pub use aksi::{
 };
 pub use cursor::{Cursor, CursorTidakSah};
 pub use penolakan::Penolakan;
+pub use retensi::{RepositoriRetensiAksi, UMUR_AKSI_BULAN};
 pub use tarik::{
     BATAS_HALAMAN, BarisTarik, HalamanTarik, JEDA_CURSOR, PermintaanTarik, SantriTunggal,
     SumberTarik, TabelTarik,

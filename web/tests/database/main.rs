@@ -25,6 +25,7 @@ mod pendaftaran_santri;
 mod penitipan;
 mod perangkat;
 mod profil_santri;
+mod retensi_aksi;
 mod santri;
 mod sebelumnya_aksi;
 mod simpan_impor;
