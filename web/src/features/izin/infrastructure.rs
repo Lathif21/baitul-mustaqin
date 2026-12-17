@@ -1,5 +1,6 @@
 //! Adaptor izin: PostgreSQL untuk izin, dan kedatangan sementara sampai Langkah 5.
 
+mod beranda;
 mod daftar_izin;
 mod santri_izin;
 

@@ -18,6 +18,8 @@ test.describe('D-68 ringkasan beranda Admin', () => {
 
         await page.getByRole('link', { name: 'Beranda' }).click();
         await expect(page.getByRole('heading', { name: 'Total santri' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Sedang di pondok' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Izin aktif' })).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Pendaftaran santri baru' })).toBeVisible();
         await expect(page.getByText(nomor)).toBeVisible();
         await expect(page.getByRole('heading', { name: 'Aktivitas terakhir' })).toBeVisible();
@@ -37,6 +39,8 @@ test.describe('D-68 ringkasan beranda DPD', () => {
 
         await masuk(page, 'dpd-beranda-e2e', PASSWORD_DPD);
         await expect(page.getByRole('heading', { name: 'Kecamatan terbanyak' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Sedang di pondok' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: /mencapai 6 minggu/ })).toHaveCount(0);
         await expect(page.getByRole('heading', { name: 'Aktivitas terakhir' })).toHaveCount(0);
     });
 });

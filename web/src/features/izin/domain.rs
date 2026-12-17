@@ -151,6 +151,16 @@ pub trait RepositoriIzin {
     ) -> impl Future<Output = Result<HalamanIzin, GalatPenyimpanan>> + Send;
 }
 
+/// Jumlah izin aktif untuk beranda (D-68), dalam cakupan lewat kab/kota DPD tempat izin dicatat.
+pub trait RepositoriBerandaIzin {
+    /// Izin berstatus aktif yang belum kedaluwarsa pada waktu baca, untuk santri yang belum
+    /// dihapus.
+    fn jumlah_aktif(
+        &self,
+        pembaca: &Pembaca<'_>,
+    ) -> impl Future<Output = Result<u64, GalatPenyimpanan>> + Send;
+}
+
 /// Port kedatangan santri. Sampai tabel kedatangan dibuat (Langkah 5), adaptornya menjawab tidak
 /// di pondok dan belum pernah keluar.
 pub trait PortKedatangan {

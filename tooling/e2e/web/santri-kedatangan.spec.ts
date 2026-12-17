@@ -88,16 +88,16 @@ function aksiMasuk(id: IdMasuk): Aksi[] {
     ];
 }
 
-/** Tanggal kemarin menurut WIB, sebagai isian DD-MM-YYYY. */
-function kemarinWib(): string {
-    const wib = new Date(Date.now() + 7 * 60 * 60 * 1000 - 24 * 60 * 60 * 1000);
+/** Tanggal WIB beberapa hari lalu, sebagai isian DD-MM-YYYY. */
+function tanggalWibLalu(hari: number): string {
+    const wib = new Date(Date.now() + 7 * 60 * 60 * 1000 - hari * 24 * 60 * 60 * 1000);
     const duaDigit = (angka: number) => String(angka).padStart(2, '0');
     return `${duaDigit(wib.getUTCDate())}-${duaDigit(wib.getUTCMonth() + 1)}-${wib.getUTCFullYear()}`;
 }
 
 async function koreksiMasukKeKemarin(page: Page): Promise<void> {
     await page.getByRole('link', { name: 'Koreksi', exact: true }).click();
-    await page.getByLabel('Tanggal waktu masuk').fill(kemarinWib());
+    await page.getByLabel('Tanggal waktu masuk').fill(tanggalWibLalu(1));
     await page.getByRole('button', { name: 'Simpan koreksi' }).click();
     await expect(page.getByText('Alasan koreksi wajib diisi.')).toBeVisible();
     await page.getByLabel('Alasan koreksi').fill('Pos mencatat masuk terlambat sehari.');
@@ -157,5 +157,25 @@ test.describe('KED-04 dan TTP-04 koreksi dan kejadian di web', () => {
         await catatKejadianHilang(page);
         const kejadian = page.getByRole('row').filter({ hasText: 'Hilang' });
         await expect(kejadian).toContainText('Charger tidak ada di loker.');
+    });
+});
+
+test.describe('KED-05 peringatan 6 minggu di beranda', () => {
+    test('Admin melihat santri yang hari ini mencapai 6 minggu', async ({ page }) => {
+        await masukSebagaiAdmin(page);
+        await page.goto(`/santri/${santriMasuk}`);
+        await page.getByRole('link', { name: 'Koreksi', exact: true }).click();
+        await page.getByLabel('Tanggal waktu masuk').fill(tanggalWibLalu(42));
+        await page.getByLabel('Alasan koreksi').fill('Uji peringatan 6 minggu.');
+        await page.getByRole('button', { name: 'Simpan koreksi' }).click();
+        await expect(page.getByRole('status')).toHaveText('Kedatangan dikoreksi.');
+
+        await page.getByRole('link', { name: 'Beranda' }).click();
+        const peringatan = page.getByRole('region', { name: /mencapai 6 minggu di pondok/ });
+        const baris = peringatan.getByRole('listitem').filter({ hasText: KAMAR });
+        await expect(baris).toContainText('Hari ini 6 minggu');
+        await baris.getByRole('link').click();
+        await expect(page).toHaveURL(`/santri/${santriMasuk}`);
+        await expect(page.getByRole('heading', { name: 'Sedang di pondok' })).toBeVisible();
     });
 });

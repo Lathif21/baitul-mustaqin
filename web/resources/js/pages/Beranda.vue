@@ -2,9 +2,11 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { formatHariTanggal } from '@baitul-mustaqin/ui';
 import {
+    BedDouble,
     CalendarPlus,
     ClipboardList,
     FileUp,
+    IdCard,
     Search,
     TriangleAlert,
     UserPlus,
@@ -16,15 +18,27 @@ import PintasanBeranda from '../components/PintasanBeranda.vue';
 import AktivitasTerakhir from '../features/beranda/AktivitasTerakhir.vue';
 import GrafikPendaftaran from '../features/beranda/GrafikPendaftaran.vue';
 import KartuAngka from '../features/beranda/KartuAngka.vue';
+import PeringatanEnamMinggu from '../features/beranda/PeringatanEnamMinggu.vue';
 import SantriBaruTerakhir from '../features/beranda/SantriBaruTerakhir.vue';
 import SebaranWilayah from '../features/beranda/SebaranWilayah.vue';
-import { type Aktivitas, type RingkasanBeranda, formatAngka } from '../features/beranda/ringkasan';
+import {
+    type Aktivitas,
+    type PeringatanEnamMinggu as BarisEnamMinggu,
+    type Pondok,
+    type RingkasanBeranda,
+    formatAngka,
+} from '../features/beranda/ringkasan';
 import LayoutUtama from '../layouts/LayoutUtama.vue';
 import type { PropsBersama } from '../lib/props-bersama';
 
 // Beranda (D-66, D-68): sapaan, ringkasan santri dalam wilayah pengguna, cari cepat, dan pintasan.
-// Aktivitas terakhir hanya dikirim untuk Admin.
-defineProps<{ ringkasan: RingkasanBeranda; aktivitas: Aktivitas[] | null }>();
+// Aktivitas terakhir dan peringatan 6 minggu (KED-05) hanya dikirim untuk Admin.
+defineProps<{
+    ringkasan: RingkasanBeranda;
+    pondok: Pondok;
+    peringatanEnamMinggu: BarisEnamMinggu[] | null;
+    aktivitas: Aktivitas[] | null;
+}>();
 
 const halaman = usePage<PropsBersama>();
 const pengguna = computed(() => halaman.props.pengguna);
@@ -58,6 +72,11 @@ function pilihTahun(tahun: number): void {
             <Link href="/aksi-pos" class="tautan">Lihat aksi pos ditolak</Link>
         </p>
 
+        <PeringatanEnamMinggu
+            v-if="peringatanEnamMinggu && peringatanEnamMinggu.length > 0"
+            :santri="peringatanEnamMinggu"
+        />
+
         <p v-if="ringkasan.total === 0" class="kotak-info">
             Belum ada santri di wilayah Anda. Santri yang didaftarkan atau diimpor akan dihitung di
             sini.
@@ -84,6 +103,20 @@ function pilihTahun(tahun: number): void {
                 <Link href="/santri?belum_lengkap=true" class="tautan inline-block">
                     Lihat santri yang datanya belum lengkap
                 </Link>
+            </KartuAngka>
+            <KartuAngka
+                judul="Sedang di pondok"
+                :nilai="pondok.sedangDiPondok"
+                keterangan="Santri dengan kedatangan aktif."
+                :ikon="BedDouble"
+            />
+            <KartuAngka
+                judul="Izin aktif"
+                :nilai="pondok.izinAktif"
+                keterangan="Izin DPD yang belum dipakai dan belum kedaluwarsa."
+                :ikon="IdCard"
+            >
+                <Link href="/izin?status=aktif" class="tautan inline-block">Lihat izin aktif</Link>
             </KartuAngka>
         </div>
 

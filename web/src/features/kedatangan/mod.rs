@@ -6,5 +6,7 @@ pub mod infrastructure;
 #[cfg(test)]
 pub mod memori;
 #[cfg(test)]
+pub mod memori_beranda;
+#[cfg(test)]
 pub mod memori_koreksi;
 pub mod use_cases;

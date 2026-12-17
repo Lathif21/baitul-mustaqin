@@ -1,5 +1,6 @@
-//! Beranda (D-66, D-68): ringkasan santri dalam cakupan pengguna (D-55), dan aktivitas terakhir
-//! untuk Admin saja. Query string hanya berisi tahun grafik.
+//! Beranda (D-66, D-68): ringkasan santri dan pondok dalam cakupan pengguna (D-55), lalu
+//! aktivitas terakhir dan peringatan 6 minggu (KED-05) untuk Admin saja. Query string hanya
+//! berisi tahun grafik.
 
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
@@ -8,6 +9,7 @@ use serde_json::{Value, json};
 
 use crate::bersama::Tanggal;
 use crate::features::akun::infrastructure::Pengguna;
+use crate::features::izin::domain::Pembaca;
 use crate::features::log::domain::{BarisLog, FilterLog};
 use crate::features::log::infrastructure::RepositoriLogDatabase;
 use crate::features::log::use_cases::LihatLog;
@@ -17,6 +19,7 @@ use crate::features::santri::domain::{
 use crate::features::santri::infrastructure::RepositoriRingkasanBerandaDatabase;
 use crate::features::santri::use_cases::{LihatRingkasanBeranda, PermintaanBeranda};
 use crate::http::cakupan::cakupan_untuk;
+use crate::http::handlers::beranda_pondok::{peringatan_untuk, props_pondok};
 use crate::waktu::{ke_timestamp, sekarang};
 
 /// Tahun yang tidak valid diabaikan; tahun di luar pilihan diganti tahun ini oleh use case.
@@ -31,20 +34,30 @@ pub async fn show(
     Query(pilihan): Query<PilihanBeranda>,
 ) -> laravel::Result<Page> {
     let cakupan = cakupan_untuk(&pengguna).await?;
-    let permintaan = PermintaanBeranda {
-        hari_ini: Tanggal::wib_pada(sekarang()),
-        tahun: pilihan.tahun,
+    let pembaca = Pembaca {
+        cakupan: &cakupan,
+        sekarang: sekarang(),
     };
-    let ringkasan = LihatRingkasanBeranda::new(RepositoriRingkasanBerandaDatabase)
-        .jalankan(&permintaan, &cakupan)
-        .await?;
     Ok(inertia::render(
         "Beranda",
         props! {
-            "ringkasan" => props_ringkasan(&ringkasan)?,
+            "ringkasan" => ringkasan_untuk(&pembaca, pilihan.tahun).await?,
+            "pondok" => props_pondok(&pembaca).await?,
+            "peringatanEnamMinggu" => peringatan_untuk(&pengguna, &pembaca).await?,
             "aktivitas" => aktivitas_untuk(&pengguna).await?,
         },
     ))
+}
+
+async fn ringkasan_untuk(pembaca: &Pembaca<'_>, tahun: Option<i32>) -> laravel::Result<Value> {
+    let permintaan = PermintaanBeranda {
+        hari_ini: Tanggal::wib_pada(pembaca.sekarang),
+        tahun,
+    };
+    let ringkasan = LihatRingkasanBeranda::new(RepositoriRingkasanBerandaDatabase)
+        .jalankan(&permintaan, pembaca.cakupan)
+        .await?;
+    props_ringkasan(&ringkasan)
 }
 
 /// Aktivitas hanya untuk Admin (D-68); DPD menerima `null`.

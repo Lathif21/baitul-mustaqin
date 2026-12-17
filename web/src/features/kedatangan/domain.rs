@@ -1,6 +1,7 @@
 //! Domain kedatangan. Aturan pengecekan scan masuk dan keluar sebelum seminggu ada di crate
 //! `aturan`, sama dengan yang dipakai pos (D-49).
 
+mod enam_minggu;
 mod koreksi;
 mod riwayat;
 mod scan_keluar;
@@ -13,6 +14,10 @@ use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::santri::domain::JenisKelamin;
 
+pub use enam_minggu::{
+    ENAM_MINGGU_HARI, KedatanganDiPondok, KedatanganEnamMinggu, PeringatanEnamMinggu,
+    peringatan_enam_minggu,
+};
 pub use koreksi::{
     ALASAN_KOREKSI_MAKS, AlasanKoreksi, AlasanTidakSah, GagalKoreksi, KedatanganUntukKoreksi,
     KolomKoreksi, KoreksiBaru, KoreksiTercatat, PerubahanWaktu, WaktuKedatangan,
@@ -93,4 +98,18 @@ pub trait RepositoriKoreksiKedatangan {
         &self,
         koreksi: &KoreksiBaru,
     ) -> impl Future<Output = Result<(), GagalSimpanKoreksi>> + Send;
+}
+
+/// Kedatangan aktif untuk beranda (KED-05, D-68): santri yang dihapus atau di luar cakupan lewat
+/// domisili terkini tidak terbaca (D-55).
+pub trait RepositoriBerandaKedatangan {
+    fn di_pondok(
+        &self,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<Vec<KedatanganDiPondok>, GalatPenyimpanan>> + Send;
+
+    fn jumlah_aktif(
+        &self,
+        cakupan: &CakupanWilayah,
+    ) -> impl Future<Output = Result<u64, GalatPenyimpanan>> + Send;
 }

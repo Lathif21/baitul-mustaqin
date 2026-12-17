@@ -1,8 +1,10 @@
+mod beranda;
 mod koreksi;
 mod riwayat;
 mod scan_keluar;
 mod scan_masuk;
 
+pub use beranda::{HitungKedatanganAktif, LihatPeringatanEnamMinggu};
 pub use koreksi::{
     GagalKoreksiKedatangan, IsianKoreksi, KoreksiKedatangan, LihatKoreksiKedatangan,
 };

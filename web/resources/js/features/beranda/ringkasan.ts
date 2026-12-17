@@ -23,6 +23,28 @@ export type RingkasanBeranda = {
     santriBaru: SantriBaru[];
 };
 
+/** Santri di pondok dan izin aktif dalam cakupan pengguna (D-68). */
+export type Pondok = { sedangDiPondok: number; izinAktif: number };
+
+/** Santri yang besok atau sudah mencapai 6 minggu di pondok (KED-05), hanya untuk Admin. */
+export type PeringatanEnamMinggu = {
+    santriId: string;
+    nomor: string | null;
+    nama: string;
+    kamar: string;
+    /** UTC (ISO 8601); ditampilkan dalam WIB. */
+    waktuMasuk: string;
+    peringatan: 'besok' | 'sudah';
+    lewatHari: number;
+};
+
+/** Label peringatan: H-1, hari H, atau berapa hari sudah terlewat. */
+export function labelEnamMinggu(baris: PeringatanEnamMinggu): string {
+    if (baris.peringatan === 'besok') return 'Besok 6 minggu';
+    if (baris.lewatHari === 0) return 'Hari ini 6 minggu';
+    return `Sudah 6 minggu · lewat ${formatAngka(baris.lewatHari)} hari`;
+}
+
 export type Aktivitas = { waktu: string; pelaku: string | null; aksi: string };
 
 export const NAMA_BULAN_PENDEK = [

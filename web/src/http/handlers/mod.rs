@@ -5,6 +5,7 @@ pub mod api_aksi;
 pub mod api_perangkat;
 pub mod api_sinkron;
 pub mod beranda;
+mod beranda_pondok;
 pub mod calon_duplikat;
 pub mod cari_santri;
 pub mod daftar_izin;

@@ -7,6 +7,7 @@ mod aksi_scan;
 mod akun;
 mod bantuan;
 mod beranda;
+mod beranda_kedatangan;
 mod calon_duplikat;
 mod cari_santri;
 mod dpd;

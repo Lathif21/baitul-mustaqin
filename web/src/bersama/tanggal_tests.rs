@@ -77,3 +77,21 @@ mod san_04_sehari_sebelumnya {
         );
     }
 }
+
+mod ked_05_selisih_hari {
+    use super::*;
+
+    fn tanggal(tahun: i32, bulan: u8, hari: u8) -> Tanggal {
+        Tanggal::dari(tahun, bulan, hari).unwrap()
+    }
+
+    #[test]
+    fn menghitung_hari_melewati_akhir_tahun_dan_februari_kabisat() {
+        assert_eq!(tanggal(2027, 12, 20).hari_sampai(tanggal(2028, 3, 1)), 72);
+    }
+
+    #[test]
+    fn tanggal_yang_lebih_awal_memberi_selisih_negatif() {
+        assert_eq!(tanggal(2026, 12, 17).hari_sampai(tanggal(2026, 12, 16)), -1);
+    }
+}
