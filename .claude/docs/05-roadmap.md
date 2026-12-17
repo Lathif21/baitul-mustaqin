@@ -96,7 +96,8 @@ AC-nya.
 - [x] Daftar aksi "perlu ditinjau" di web (OFF-02, D-83).
 - [x] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web (D-85); retensi aksi
       perangkat 6 bulan (D-84).
-- [ ] Notifikasi 6 minggu di dashboard (KED-05).
+- [x] Notifikasi 6 minggu di dashboard (KED-05), dengan kartu "Sedang di pondok" dan "Izin
+      aktif" yang ditunda D-68 (D-86).
 - [ ] Riwayat penghuni kamar (KMR-02).
 - [ ] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
       aturan.
