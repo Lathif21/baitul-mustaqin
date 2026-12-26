@@ -3,6 +3,7 @@
 
 mod enam_minggu;
 mod koreksi;
+mod penghuni;
 mod riwayat;
 mod scan_keluar;
 mod scan_masuk;
@@ -21,6 +22,10 @@ pub use enam_minggu::{
 pub use koreksi::{
     ALASAN_KOREKSI_MAKS, AlasanKoreksi, AlasanTidakSah, GagalKoreksi, KedatanganUntukKoreksi,
     KolomKoreksi, KoreksiBaru, KoreksiTercatat, PerubahanWaktu, WaktuKedatangan,
+};
+pub use penghuni::{
+    PenghuniKamar, PilihanRiwayat, PilihanTidakSah, RENTANG_PALING_PANJANG_HARI, RentangWaktu,
+    RepositoriPenghuniKamar,
 };
 pub use riwayat::{
     BarangTercatat, KedatanganTercatat, LamaTinggal, PenitipanTercatat, RiwayatKedatangan,

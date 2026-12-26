@@ -31,6 +31,7 @@ mod penitipan;
 mod perangkat;
 mod profil_santri;
 mod retensi_aksi;
+mod riwayat_kamar;
 mod santri;
 mod sebelumnya_aksi;
 mod simpan_impor;

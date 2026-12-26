@@ -95,3 +95,27 @@ mod ked_05_selisih_hari {
         assert_eq!(tanggal(2026, 12, 17).hari_sampai(tanggal(2026, 12, 16)), -1);
     }
 }
+
+mod kmr_02_batas_hari_wib {
+    use super::*;
+
+    fn tanggal(tahun: i32, bulan: u8, hari: u8) -> Tanggal {
+        Tanggal::dari(tahun, bulan, hari).unwrap()
+    }
+
+    #[test]
+    fn besok_melewati_akhir_tahun() {
+        assert_eq!(tanggal(2026, 12, 31).besok(), tanggal(2027, 1, 1));
+    }
+
+    #[test]
+    fn awal_hari_wib_adalah_pukul_17_utc_hari_sebelumnya() {
+        let awal = tanggal(2026, 12, 13).awal_hari_wib();
+
+        let detik = awal
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        assert_eq!(detik, 1_797_094_800);
+    }
+}

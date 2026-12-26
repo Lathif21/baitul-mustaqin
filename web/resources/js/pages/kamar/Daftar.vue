@@ -3,7 +3,8 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { type Kamar, labelJenisKamar } from '../../features/kamar/kamar';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
-// KMR-01: master kamar. Kamar tidak dihapus; kamar nonaktif tidak muncul saat scan masuk.
+// KMR-01: master kamar, dengan tautan riwayat penghuni (KMR-02). Kamar tidak dihapus; kamar
+// nonaktif tidak muncul saat scan masuk.
 defineProps<{ kamar: Kamar[] }>();
 
 function ubahStatus(kamar: Kamar): void {
@@ -42,6 +43,7 @@ function ubahStatus(kamar: Kamar): void {
                             >
                         </td>
                         <td class="space-x-3 text-right">
+                            <Link :href="`/kamar/${satu.id}/riwayat`" class="tautan">Riwayat</Link>
                             <Link :href="`/kamar/${satu.id}/ubah`" class="tautan">Ubah</Link>
                             <button type="button" class="tautan" @click="ubahStatus(satu)">
                                 {{ satu.aktif ? 'Nonaktifkan' : 'Aktifkan' }}

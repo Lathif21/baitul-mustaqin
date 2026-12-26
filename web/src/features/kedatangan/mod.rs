@@ -9,4 +9,6 @@ pub mod memori;
 pub mod memori_beranda;
 #[cfg(test)]
 pub mod memori_koreksi;
+#[cfg(test)]
+pub mod memori_penghuni;
 pub mod use_cases;

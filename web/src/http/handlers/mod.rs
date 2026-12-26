@@ -34,6 +34,7 @@ pub mod pindah_domisili;
 pub mod profil_santri;
 pub mod putuskan_duplikat;
 pub mod reset_password;
+pub mod riwayat_kamar;
 pub mod santri_baru;
 pub mod simpan_impor;
 pub mod token_perangkat;

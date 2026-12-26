@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { masukSebagaiAdmin } from './bantuan';
 
 /** Akhiran unik per jalan, karena database e2e tidak dikosongkan di antara jalan. */
@@ -22,6 +22,35 @@ test.describe('KMR-01 master kamar', () => {
         await expect(page.getByRole('status')).toHaveText('Kamar dinonaktifkan.');
         await expect(baris).toContainText('Nonaktif');
         await expect(baris.getByRole('button', { name: 'Aktifkan' })).toBeVisible();
+    });
+});
+
+async function tambahKamarPutra(page: Page, nomor: string): Promise<void> {
+    await page.goto('/kamar/baru');
+    await page.getByLabel('Nomor kamar').fill(nomor);
+    await page.getByLabel('Putra').check();
+    await page.getByRole('button', { name: 'Simpan' }).click();
+    await expect(page.getByRole('status')).toHaveText('Kamar ditambahkan.');
+}
+
+test.describe('KMR-02 riwayat penghuni kamar', () => {
+    test('Admin membuka riwayat kamar kosong dalam rentang tanggal', async ({ page }) => {
+        const nomor = `E2E-R-${AKHIRAN}`;
+        await masukSebagaiAdmin(page);
+        await tambahKamarPutra(page, nomor);
+
+        const baris = page.getByRole('row').filter({ hasText: nomor });
+        await baris.getByRole('link', { name: 'Riwayat' }).click();
+        await expect(
+            page.getByRole('heading', { name: `Riwayat penghuni kamar ${nomor}` }),
+        ).toBeVisible();
+        await page.getByLabel('Rentang tanggal').check();
+        await page.getByLabel('Dari tanggal').fill('01-12-2026');
+        await page.getByLabel('Sampai tanggal').fill('13-12-2026');
+        await page.getByRole('button', { name: 'Tampilkan' }).click();
+
+        await expect(page).toHaveURL(/mode=rentang&dari=2026-12-01&sampai=2026-12-13/);
+        await expect(page.getByText('Tidak ada penghuni pada waktu itu.')).toBeVisible();
     });
 });
 

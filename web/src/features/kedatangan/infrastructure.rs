@@ -3,6 +3,7 @@
 
 mod beranda;
 mod koreksi;
+mod penghuni;
 mod riwayat;
 
 use laravel::db::{self, AnyRow};
@@ -18,6 +19,7 @@ use crate::waktu::{ke_timestamp, ke_waktu_sistem};
 
 pub use beranda::RepositoriBerandaKedatanganDatabase;
 pub use koreksi::RepositoriKoreksiKedatanganDatabase;
+pub use penghuni::RepositoriPenghuniKamarDatabase;
 pub use riwayat::RepositoriRiwayatKedatanganDatabase;
 
 #[derive(Clone, Copy)]

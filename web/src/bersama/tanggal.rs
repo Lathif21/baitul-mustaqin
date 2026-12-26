@@ -67,6 +67,18 @@ impl Tanggal {
         hari_sejak_epoch(akhir) - hari_sejak_epoch(self)
     }
 
+    /// Tanggal besok dari tanggal ini, misalnya akhir rentang tanggal yang inklusif (KMR-02).
+    pub fn besok(self) -> Self {
+        dari_hari_sejak_epoch(hari_sejak_epoch(self) + 1)
+    }
+
+    /// Pukul 00.00 WIB pada tanggal ini. Tanggal sebelum 1970 menjadi awal epoch.
+    pub fn awal_hari_wib(self) -> SystemTime {
+        let hari = u64::try_from(hari_sejak_epoch(self)).unwrap_or_default();
+        let detik = (hari * DETIK_SEHARI).saturating_sub(SELISIH_WIB_DETIK);
+        SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(detik)
+    }
+
     /// Tanggal kemarin dari tanggal ini, misalnya akhir domisili lama saat pindah (SAN-04).
     pub fn sehari_sebelumnya(self) -> Self {
         match (self.bulan, self.hari) {
