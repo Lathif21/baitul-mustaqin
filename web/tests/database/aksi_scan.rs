@@ -16,8 +16,8 @@ use crate::perangkat::daftarkan as daftarkan_perangkat;
 use crate::sebelumnya_aksi::{Pencatat, siapkan as siapkan_sebelumnya};
 
 pub struct Siap {
-    token: String,
-    perangkat: String,
+    pub token: String,
+    pub perangkat: String,
     pub admin: Pengguna,
 }
 

@@ -1,6 +1,7 @@
 //! Tes adaptor database dan constraint PostgreSQL. Satu binary agar link cepat; setiap tes
 //! memakai salinan database sendiri yang di-rollback di akhir tes.
 
+mod aksi_penolakan;
 mod aksi_perangkat;
 mod aksi_pos;
 mod aksi_scan;
