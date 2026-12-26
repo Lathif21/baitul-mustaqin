@@ -1,8 +1,11 @@
-//! Adaptor izin: PostgreSQL untuk izin, dan kedatangan sementara sampai Langkah 5.
+//! Adaptor izin: PostgreSQL untuk izin dan kedatangan santri.
 
 mod beranda;
 mod daftar_izin;
+mod kedatangan;
 mod santri_izin;
+
+pub use kedatangan::KedatanganDatabase;
 
 use laravel::db::{self, AnyRow};
 use laravel::time::Timestamp;
@@ -10,8 +13,8 @@ use laravel::time::Timestamp;
 use crate::bersama::GalatPenyimpanan;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::izin::domain::{
-    FilterIzin, HalamanIzin, IzinBaru, IzinTersimpan, KeadaanKedatangan, Pembaca, Pembatalan,
-    PortKedatangan, RepositoriIzin, SantriIzin, StatusTersimpan,
+    FilterIzin, HalamanIzin, IzinBaru, IzinTersimpan, Pembaca, Pembatalan, RepositoriIzin,
+    SantriIzin, StatusTersimpan,
 };
 use crate::waktu::{ke_timestamp, ke_waktu_sistem};
 
@@ -56,16 +59,6 @@ impl RepositoriIzin for RepositoriIzinDatabase {
         daftar_izin::daftar(filter, cakupan, pembaca.sekarang)
             .await
             .map_err(GalatPenyimpanan::dari)
-    }
-}
-
-/// Tabel kedatangan baru dibuat di Langkah 5; sampai itu tidak ada santri yang di pondok atau
-/// pernah keluar dari pondok lewat sistem.
-pub struct KedatanganBelumAda;
-
-impl PortKedatangan for KedatanganBelumAda {
-    async fn keadaan(&self, _santri_id: &str) -> Result<KeadaanKedatangan, GalatPenyimpanan> {
-        Ok(KeadaanKedatangan::default())
     }
 }
 

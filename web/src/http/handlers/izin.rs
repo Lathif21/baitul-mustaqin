@@ -12,7 +12,7 @@ use crate::bersama::KodeKesalahan;
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::akun::infrastructure::Pengguna;
 use crate::features::izin::domain::{IzinAktif, IzinDitolak, Pembaca};
-use crate::features::izin::infrastructure::{KedatanganBelumAda, RepositoriIzinDatabase};
+use crate::features::izin::infrastructure::{KedatanganDatabase, RepositoriIzinDatabase};
 use crate::features::izin::use_cases::{
     BatalkanIzin, GagalBatalkanIzin, GagalTerbitkanIzin, Pelaku, PenerbitanSiap, SiapkanPenerbitan,
     TerbitkanIzin,
@@ -59,7 +59,7 @@ pub async fn store(
     };
     let terbitkan = TerbitkanIzin::new(
         RepositoriIzinDatabase,
-        KedatanganBelumAda,
+        KedatanganDatabase,
         RepositoriLogDatabase,
     );
     let hasil = db::transaction(async |_| Ok(terbitkan.jalankan(&santri_id, &pelaku).await?));
@@ -118,7 +118,7 @@ pub async fn penerbitan_atau_404(
     santri_id: &str,
     cakupan: &CakupanWilayah,
 ) -> laravel::Result<PenerbitanSiap> {
-    let siap = SiapkanPenerbitan::new(RepositoriIzinDatabase, KedatanganBelumAda)
+    let siap = SiapkanPenerbitan::new(RepositoriIzinDatabase, KedatanganDatabase)
         .jalankan(
             santri_id,
             &Pembaca {

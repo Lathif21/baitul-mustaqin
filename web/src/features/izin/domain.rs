@@ -161,8 +161,7 @@ pub trait RepositoriBerandaIzin {
     ) -> impl Future<Output = Result<u64, GalatPenyimpanan>> + Send;
 }
 
-/// Port kedatangan santri. Sampai tabel kedatangan dibuat (Langkah 5), adaptornya menjawab tidak
-/// di pondok dan belum pernah keluar.
+/// Port kedatangan santri: sedang di pondok dan scan keluar terakhir (D-73).
 pub trait PortKedatangan {
     fn keadaan(
         &self,
