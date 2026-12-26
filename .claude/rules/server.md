@@ -50,7 +50,8 @@ lines and holds no rules.
 ## Queues and scheduler
 
 - Jobs carry IDs, never personal data. A job is safe to run twice.
-- Import and large reports run as jobs with progress stored in the database; the scheduler runs the
+- Import runs as a job with progress stored in the database (large reports too, once OP-20 is
+  decided; reports download directly for now, D-88); the scheduler runs the
   daily log cleanup (LOG-03).
 
 ## API for pos

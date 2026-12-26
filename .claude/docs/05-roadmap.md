@@ -119,7 +119,7 @@ AC-nya.
 ## Langkah 7 · Kartu dan laporan
 
 - [ ] Template dan cetak kartu santri (KRT-01, KRT-02, OP-05, OP-06).
-- [ ] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04), termasuk ekspor
+- [x] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04, D-88), termasuk ekspor
       Excel riwayat penghuni kamar (KMR-02, D-87).
 
 ## Langkah 8 · Siap pakai
@@ -128,7 +128,8 @@ AC-nya.
 - [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk, komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
-- [ ] Panduan singkat untuk Admin dan DPD.
+- [ ] Panduan singkat untuk Admin dan DPD. Bagian web sudah ditulis di `docs/panduan-web.md`;
+      menyusul aplikasi pos dan cetak kartu.
 
 ## Setelah rilis
 

@@ -181,8 +181,9 @@ yang berlaku untuk keduanya.
 
 ## LAP · Laporan Excel
 
-[web] Rentang waktu: 1 minggu atau 1 bulan, kecuali disebut lain. File dibuat di antrean latar bila
-besar. Setiap ekspor tercatat di log.
+[web] Rentang waktu: 1 minggu atau 1 bulan, kecuali disebut lain. File diunduh langsung dari halaman
+`/laporan` (D-88); antrean latar untuk laporan besar masih usulan (OP-20). Setiap ekspor tercatat di
+log dengan nama laporan dan filter, tanpa nama.
 
 - **LAP-01** Laporan Pusat (Admin). Sheet "Rekap Wilayah": per kab/kota — provinsi, kab/kota, jumlah
   santri masuk, putra, putri, "Sering", diurutkan terbanyak, dengan baris total. Sheet "Daftar Santri

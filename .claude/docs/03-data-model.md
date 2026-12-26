@@ -257,7 +257,7 @@ untuk semua baris dengan teks sama, lewat `data_mentah.normal.kabkota_kunci` (IM
 | aksi | text | Kode stabil, misalnya `login_gagal`, `akun_dibuat` |
 | entitas | text null | Jenis entitas, misalnya `pengguna`; CHECK terisi bersama `entitas_id` |
 | entitas_id | uuid null | ID entitas yang terkena; login gagal menunjuk akun yang dicoba bila ada |
-| alasan | text null | Kode kesalahan atau alasan yang diketik, tanpa data pribadi |
+| alasan | text null | Kode kesalahan atau alasan yang diketik, tanpa data pribadi; untuk `laporan_diekspor` berisi nama laporan dan filter (kode wilayah, ID kamar, tanggal; D-88) |
 | sumber | text | CHECK `web` atau `pos` |
 | perangkat_id | uuid null | Hanya untuk `sumber = pos` (CHECK); FK ke `perangkat` (D-76) |
 | created_at | timestamptz | Waktu diterima server |

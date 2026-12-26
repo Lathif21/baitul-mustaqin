@@ -14,7 +14,7 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Aplikasi pos | Tauri 2: inti Rust, tampilan Vue 3 + TypeScript | Logika, database lokal, sinkron, dan cetak di Rust |
 | Database server | PostgreSQL | Ekstensi `btree_gist` untuk constraint kedatangan |
 | Database lokal | SQLite di aplikasi pos | |
-| Pekerjaan latar | Antrean Laravel Rust (driver database) dan scheduler | Impor, laporan besar, penghapusan log |
+| Pekerjaan latar | Antrean Laravel Rust (driver database) dan scheduler | Impor, laporan besar (OP-20), penghapusan log |
 | Autentikasi | Sesi Laravel Rust untuk web; token perangkat buatan sendiri (hash di database) untuk API pos | Laravel Rust belum punya pengganti Sanctum |
 | Tes | `cargo test` (Rust, termasuk `#[laravel::test]` dengan PostgreSQL), Vitest (Vue), Playwright (web), WebDriver Tauri (pos) | |
 
@@ -190,7 +190,8 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
 
 - Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `calamine`
   (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
-  perangkat, D-76) (terpasang); menyusul penulis `.xlsx` bertahap, pembuat QR code (SVG).
+  perangkat, D-76), `rust_xlsxwriter` (penulis `.xlsx` laporan, D-88), `qrcode` (QR code SVG untuk
+  kartu) (terpasang).
 - Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
   klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
@@ -223,7 +224,8 @@ lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, b
   (`daily_at("19:00")`, karena scheduler memakai UTC) dengan `on_one_runner`: hapus log aktivitas
   berumur lebih dari 6 bulan (LOG-03, D-56), dan hapus aksi perangkat yang melewati masa simpan
   6 bulan (D-84).
-- Worker antrean (`queue:work`, dijaga process manager di produksi): impor dan laporan besar.
+- Worker antrean (`queue:work`, dijaga process manager di produksi): impor; laporan besar menyusul
+  bila OP-20 diputuskan (laporan kini diunduh langsung, D-88).
 - Kedaluwarsa izin tidak butuh job karena dihitung dari `kedaluwarsa_at`.
 
 ## Integrasi
