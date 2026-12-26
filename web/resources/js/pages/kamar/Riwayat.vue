@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
 import { IsianTanggal, formatTanggalWaktu } from '@baitul-mustaqin/ui';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import type { ModeRiwayat, PenghuniKamar, PilihanRiwayat } from '../../features/kamar/riwayat';
 import IsianWaktuWib from '../../features/santri/IsianWaktuWib.vue';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
@@ -19,6 +19,16 @@ const isian = reactive({
     waktu: props.pilihan.waktu ?? '',
     dari: props.pilihan.dari ?? '',
     sampai: props.pilihan.sampai ?? '',
+});
+
+// LAP-04: unduh hasil yang sedang tampil, dengan pilihan yang sudah dibaca server.
+const tautanUnduh = computed(() => {
+    const { mode, waktu, dari, sampai } = props.pilihan;
+    const isian: Record<string, string> =
+        mode === 'waktu'
+            ? { mode, waktu: waktu ?? '' }
+            : { mode, dari: dari ?? '', sampai: sampai ?? '' };
+    return `/kamar/${props.kamar.id}/riwayat/ekspor?${new URLSearchParams(isian).toString()}`;
 });
 
 function tampilkan(): void {
@@ -54,7 +64,10 @@ function tampilkan(): void {
                 <IsianTanggal v-model="isian.sampai" label="Sampai tanggal" />
             </div>
             <p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p>
-            <button type="submit" class="tombol tombol-utama">Tampilkan</button>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" class="tombol tombol-utama">Tampilkan</button>
+                <a v-if="!galat" :href="tautanUnduh" class="tombol">Unduh Excel</a>
+            </div>
         </form>
         <p v-if="penghuni.length === 0 && !galat" class="teks-redup">
             Tidak ada penghuni pada waktu itu.

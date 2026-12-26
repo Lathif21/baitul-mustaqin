@@ -1,5 +1,5 @@
 //! KMR-02, D-87: riwayat penghuni kamar untuk Admin, pada waktu tertentu atau rentang tanggal WIB.
-//! Ekspor Excel menyusul bersama laporan (LAP-04).
+//! Ekspornya (LAP-04) memakai isian yang sama, lewat `laporan_kamar`.
 
 use std::time::SystemTime;
 
@@ -19,10 +19,10 @@ use crate::waktu::{ke_menit_wib, ke_tanggal, ke_timestamp, sekarang};
 /// Isian dari URL apa adanya, agar isian yang salah bisa dijelaskan di layar.
 #[laravel::query]
 pub struct IsianRiwayat {
-    mode: Option<String>,
-    waktu: Option<String>,
-    dari: Option<String>,
-    sampai: Option<String>,
+    pub(super) mode: Option<String>,
+    pub(super) waktu: Option<String>,
+    pub(super) dari: Option<String>,
+    pub(super) sampai: Option<String>,
 }
 
 pub async fn show(
@@ -45,7 +45,7 @@ pub async fn show(
 }
 
 /// Tanpa isian waktu, yang dipakai saat ini (penghuni sekarang).
-fn rapikan(
+pub(super) fn rapikan(
     mut isian: IsianRiwayat,
     sekarang: SystemTime,
 ) -> laravel::Result<(IsianRiwayat, Result<PilihanRiwayat, PilihanTidakSah>)> {
@@ -101,7 +101,7 @@ fn props_satu(penghuni: &PenghuniKamar) -> laravel::Result<Value> {
     }))
 }
 
-fn pesan_galat(alasan: PilihanTidakSah) -> &'static str {
+pub(super) fn pesan_galat(alasan: PilihanTidakSah) -> &'static str {
     match alasan {
         PilihanTidakSah::IsianTidakTerbaca => "Isi waktu dengan benar.",
         PilihanTidakSah::SampaiSebelumDari => "Tanggal sampai tidak boleh sebelum tanggal dari.",

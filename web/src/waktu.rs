@@ -47,6 +47,12 @@ pub fn ke_menit_wib(waktu: SystemTime) -> laravel::Result<String> {
     Ok(lokal.strftime("%Y-%m-%dT%H:%M").to_string())
 }
 
+/// Waktu untuk dibaca orang dalam WIB (`13-12-2026 08:15`, UI-02), misalnya di file laporan.
+pub fn ke_teks_wib(waktu: SystemTime) -> laravel::Result<String> {
+    let lokal = tz::offset(SELISIH_WIB_JAM).to_datetime(ke_timestamp(waktu)?);
+    Ok(lokal.strftime("%d-%m-%Y %H:%M").to_string())
+}
+
 /// Tanggal kalender domain sebagai `date` untuk query.
 pub fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
     let tahun = i16::try_from(tanggal.tahun())?;

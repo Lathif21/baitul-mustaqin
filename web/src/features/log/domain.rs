@@ -65,6 +65,8 @@ daftar_aksi! {
     AksiPosDitinjau => "aksi_pos_ditinjau",
     KedatanganDikoreksi => "kedatangan_dikoreksi",
     KejadianPenitipanDicatat => "kejadian_penitipan_dicatat",
+    KartuDicetak => "kartu_dicetak",
+    LaporanDiekspor => "laporan_diekspor",
 }
 
 impl Aksi {

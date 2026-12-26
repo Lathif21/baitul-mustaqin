@@ -6,6 +6,7 @@ import {
     BedDouble,
     CopyCheck,
     ClipboardCheck,
+    FileSpreadsheet,
     FileUp,
     House,
     KeyRound,
@@ -38,6 +39,7 @@ const menuSemua: ItemMenu[] = [
     { label: 'Izin', href: '/izin', ikon: BadgeCheck },
     { label: 'Calon duplikat', href: '/santri/duplikat', ikon: CopyCheck },
     { label: 'Aksi pos ditolak', href: '/aksi-pos', ikon: ClipboardCheck },
+    { label: 'Laporan', href: '/laporan', ikon: FileSpreadsheet },
 ];
 
 const menuAdmin: ItemMenu[] = [

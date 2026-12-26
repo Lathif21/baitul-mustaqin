@@ -4,9 +4,10 @@ use laravel::prelude::*;
 use crate::http::handlers::{
     aksi_pos, akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri,
     foto_santri, impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kejadian_penitipan,
-    kelola_akun, koreksi_alamat, koreksi_kedatangan, lengkapi_nik, log, loker, pencocokan_kabkota,
-    perangkat, pindah_domisili, profil_santri, putuskan_duplikat, reset_password, riwayat_kamar,
-    santri_baru, simpan_impor, token_perangkat,
+    kelola_akun, koreksi_alamat, koreksi_kedatangan, laporan, laporan_daerah, laporan_kamar,
+    laporan_penitipan, laporan_pusat, lengkapi_nik, log, loker, pencocokan_kabkota, perangkat,
+    pindah_domisili, profil_santri, putuskan_duplikat, reset_password, riwayat_kamar, santri_baru,
+    simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -23,6 +24,8 @@ pub fn routes(route: &mut Router) {
             route.post("/keluar", akun::keluar);
             rute_santri(route);
             rute_izin(route);
+            route.get("/laporan", laporan::index);
+            route.get("/laporan/daerah", laporan_daerah::ekspor);
             route.get("/aksi-pos", aksi_pos::index);
             route.middleware(hanya_admin).group(rute_pusat);
         });
@@ -75,8 +78,15 @@ fn rute_pusat(route: &mut Router) {
     rute_kamar(route);
     rute_penitipan(route);
     rute_kedatangan(route);
+    rute_laporan_pusat(route);
     route.get("/aksi-pos/{aksi}/tinjau", aksi_pos::edit);
     route.post("/aksi-pos/{aksi}/tinjau", aksi_pos::update);
+}
+
+/// Laporan khusus Admin (AUTH-04, D-88); Laporan Daerah ada di grup umum dengan cakupan (D-55).
+fn rute_laporan_pusat(route: &mut Router) {
+    route.get("/laporan/pusat", laporan_pusat::ekspor);
+    route.get("/laporan/penitipan", laporan_penitipan::ekspor);
 }
 
 /// Master kamar (KMR-01, D-77) dan riwayat penghuninya (KMR-02, D-87).
@@ -89,6 +99,7 @@ fn rute_kamar(route: &mut Router) {
     route.post("/kamar/{kamar}/nonaktifkan", kamar::nonaktifkan);
     route.post("/kamar/{kamar}/aktifkan", kamar::aktifkan);
     route.get("/kamar/{kamar}/riwayat", riwayat_kamar::show);
+    route.get("/kamar/{kamar}/riwayat/ekspor", laporan_kamar::ekspor);
 }
 
 /// Master loker dan jenis barang (TTP-05, D-77).
