@@ -98,8 +98,8 @@ AC-nya.
       perangkat 6 bulan (D-84).
 - [x] Notifikasi 6 minggu di dashboard (KED-05), dengan kartu "Sedang di pondok" dan "Izin
       aktif" yang ditunda D-68 (D-86).
-- [ ] Riwayat penghuni kamar (KMR-02).
-- [ ] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
+- [x] Riwayat penghuni kamar (KMR-02, D-87); ekspor Excel di Langkah 7 (LAP-04).
+- [x] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
       aturan.
 
 ## Langkah 6 · Aplikasi pos
@@ -119,7 +119,8 @@ AC-nya.
 ## Langkah 7 · Kartu dan laporan
 
 - [ ] Template dan cetak kartu santri (KRT-01, KRT-02, OP-05, OP-06).
-- [ ] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04).
+- [ ] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04), termasuk ekspor
+      Excel riwayat penghuni kamar (KMR-02, D-87).
 
 ## Langkah 8 · Siap pakai
 

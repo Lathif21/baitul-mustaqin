@@ -129,7 +129,7 @@ yang berlaku untuk keduanya.
   muncul di pilihan scan masuk.
 - **KMR-02** [web] Riwayat penghuni: pilih kamar + tanggal & jam:menit → santri yang kedatangannya
   aktif pada waktu itu; atau pilih kamar + rentang → semua penghuni beserta waktu masuk dan keluar.
-  AC: hasil bisa diekspor ke Excel.
+  AC: hasil bisa diekspor ke Excel (dibangun bersama LAP-04, D-87).
 
 ## TTP · Penitipan dan loker
 
@@ -196,7 +196,7 @@ besar. Setiap ekspor tercatat di log.
 - **LAP-03** Laporan Penitipan (Admin). Sheet "Status Loker": semua loker, status, nomor santri dan
   nama pemakai. Sheet "Riwayat Penitipan" (dengan rentang): nomor santri, nama, loker, barang, waktu
   titip, waktu ambil, cara ambil, kejadian.
-- **LAP-04** Riwayat Kamar diekspor sesuai KMR-02.
+- **LAP-04** Riwayat Kamar diekspor sesuai KMR-02 (D-87).
 
 ## LOG · Log aktivitas
 
