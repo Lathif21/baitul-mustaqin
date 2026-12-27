@@ -133,8 +133,8 @@ AC-nya.
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
       D-96), komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
-- [ ] Panduan singkat untuk Admin dan DPD. Bagian web sudah ditulis di `docs/panduan-web.md`;
-      menyusul aplikasi pos.
+- [x] Panduan singkat untuk Admin dan DPD: web di `docs/panduan-web.md`, aplikasi pos di
+      `docs/panduan-pos.md`.
 
 ## Setelah rilis
 
