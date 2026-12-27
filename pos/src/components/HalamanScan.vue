@@ -8,8 +8,10 @@ import { NotifikasiScan } from '@baitul-mustaqin/ui';
 import FormScanKeluar from './FormScanKeluar.vue';
 import FormScanMasuk from './FormScanMasuk.vue';
 import PilihMode, { type ModeScan } from './PilihMode.vue';
+import TombolCetakUlang from './TombolCetakUlang.vue';
 import { notifikasiSantri, notifikasiScan, type Notifikasi } from '../lib/hasil-scan';
 import {
+    cetakTandaTerima,
     periksaScanKeluar,
     periksaScanMasuk,
     pesanDari,
@@ -30,6 +32,8 @@ const mode = ref<ModeScan>('masuk');
 const sibuk = ref(false);
 const notifikasi = ref<Notifikasi | null>(null);
 const masuk = ref<{ santri: RingkasanSantri; pilihan: PilihanMasuk } | null>(null);
+/** Santri yang tanda terimanya baru dicetak, untuk tombol cetak ulang. */
+const cetakUlang = ref<string | null>(null);
 const keluar = ref<{ santri: RingkasanSantri; pilihan: PilihanKeluar } | null>(null);
 const formKeluar = useTemplateRef<InstanceType<typeof FormScanKeluar>>('formKeluar');
 
@@ -52,6 +56,7 @@ async function proses(): Promise<void> {
     isi.value = '';
     if (sibuk.value || dipindai.trim() === '') return;
     sibuk.value = true;
+    cetakUlang.value = null;
     try {
         await tangani(await pindai(dipindai));
     } catch (galat) {
@@ -84,12 +89,25 @@ async function kartuSantri(santri: RingkasanSantri): Promise<void> {
     }
 }
 
-function selesaiMasuk(hasil: HasilCatatMasuk): void {
-    const nama = masuk.value?.santri.nama ?? '';
+async function selesaiMasuk(hasil: HasilCatatMasuk): Promise<void> {
+    const santri = masuk.value?.santri;
     masuk.value = null;
-    const titipan = hasil.kode_tanda_terima ? `Tanda terima ${hasil.kode_tanda_terima}` : '';
-    tampilkan({ nada: 'berhasil', judul: `Scan masuk tercatat: ${nama}`, pesan: titipan });
+    const judul = `Scan masuk tercatat: ${santri?.nama ?? ''}`;
+    const kode = hasil.kode_tanda_terima;
+    const pesan = santri && kode ? await cetakSetelahMasuk(santri.id, kode) : undefined;
+    tampilkan({ nada: 'berhasil', judul, pesan });
     fokuskan();
+}
+
+/** Tanda terima langsung dicetak tanpa dialog (OP-12); gagal cetak tidak membatalkan scan. */
+async function cetakSetelahMasuk(santriId: string, kode: string): Promise<string> {
+    cetakUlang.value = santriId;
+    try {
+        await cetakTandaTerima(santriId);
+        return `Tanda terima ${kode} dicetak.`;
+    } catch (galat) {
+        return `Tanda terima ${kode} belum tercetak: ${pesanDari(galat, 'printer gagal.')}`;
+    }
 }
 
 async function bukaKeluar(santri: RingkasanSantri): Promise<void> {
@@ -149,6 +167,7 @@ onMounted(async () => {
             :judul="notifikasi.judul"
             :pesan="notifikasi.pesan"
         />
+        <TombolCetakUlang v-if="cetakUlang" :key="cetakUlang" :santri-id="cetakUlang" />
         <FormScanMasuk
             v-if="masuk"
             :key="masuk.santri.id"

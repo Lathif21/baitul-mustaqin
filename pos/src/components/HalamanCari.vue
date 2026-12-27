@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Pencarian santri offline (SAN-03): nomor santri, atau sebagian nama dengan tanggal lahir.
-// Santri yang dipilih dikirim ke halaman scan seperti kartunya dipindai.
+// Santri yang dipilih dikirim ke halaman scan seperti kartunya dipindai; santri dengan penitipan
+// aktif bisa dicetak ulang tanda terimanya (TTP-02).
 import { ref } from 'vue';
 import { IsianTanggal } from '@baitul-mustaqin/ui';
+import TombolCetakUlang from './TombolCetakUlang.vue';
 import { keteranganSantri } from '../lib/hasil-scan';
 import { cariSantri, pesanDari, type HasilCari, type RingkasanSantri } from '../lib/perintah';
 
@@ -44,11 +46,16 @@ async function cari(): Promise<void> {
         <template v-else-if="hasil">
             <p v-if="hasil.santri.length === 0" role="status">Tidak ada santri yang cocok.</p>
             <ul v-else class="flex flex-col gap-2" aria-label="Hasil pencarian">
-                <li v-for="santri in hasil.santri" :key="santri.id" class="kartu flex items-center">
+                <li
+                    v-for="santri in hasil.santri"
+                    :key="santri.id"
+                    class="kartu flex flex-wrap items-center gap-3"
+                >
                     <div class="flex-1">
                         <p class="font-semibold">{{ santri.nama }}</p>
                         <p class="teks-redup">{{ keteranganSantri(santri) }}</p>
                     </div>
+                    <TombolCetakUlang v-if="santri.is_penitipan_aktif" :santri-id="santri.id" />
                     <button
                         type="button"
                         class="tombol tombol-garis"

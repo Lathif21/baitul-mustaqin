@@ -138,7 +138,7 @@ yang berlaku untuk keduanya.
   dengan jenis bernama sama (tanpa membedakan huruf besar/kecil) saat sinkron; sistem menyarankan
   loker kosong sejenis, atau, jika semua terisi, loker sejenis dengan penitipan aktif paling sedikit
   (D-30, aturan bersama).
-- **TTP-02** [pos] Tanda terima tercetak di printer struk (OP-12): nomor santri, nama, loker, daftar
+- **TTP-02** [pos] Tanda terima tercetak di printer struk (D-96): nomor santri, nama, loker, daftar
   barang, waktu titip, dan QR berisi kode tanda terima (`TT-` + kode unik, berbeda dari isi QR
   kartu). AC: bisa dicetak ulang dari aplikasi pos selama penitipan masih aktif.
 - **TTP-03** [pos] Pengambilan barang saat scan keluar: scan QR tanda terima, cocokkan dengan santri,

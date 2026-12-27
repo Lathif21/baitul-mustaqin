@@ -17,6 +17,7 @@ impl RepositoriSantri for SantriCocok {
             nama: "Santri Uji".to_owned(),
             jenis_kelamin: "L".to_owned(),
             tanggal_lahir: None,
+            is_penitipan_aktif: false,
         });
         Ok(santri.collect())
     }

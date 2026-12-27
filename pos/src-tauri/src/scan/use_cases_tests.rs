@@ -28,6 +28,7 @@ fn santri_uji() -> RingkasanSantri {
         nama: "Santri Uji".to_owned(),
         jenis_kelamin: "L".to_owned(),
         tanggal_lahir: Some("2001-01-20".to_owned()),
+        is_penitipan_aktif: false,
     }
 }
 

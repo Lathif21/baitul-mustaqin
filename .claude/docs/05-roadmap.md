@@ -113,7 +113,7 @@ AC-nya.
       penolakan scan masuk memakai notifikasi yang sama di tugas scan masuk.
 - [x] Pencarian santri offline (SAN-03, D-91).
 - [x] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01, D-94).
-- [ ] Cetak tanda terima (TTP-02, OP-12).
+- [x] Cetak tanda terima (TTP-02, D-96).
 - [x] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01, D-95).
 - [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
       online dan offline lalu sinkron.
@@ -129,7 +129,8 @@ AC-nya.
 
 - [ ] Installer dan pembaruan otomatis aplikasi pos (OP-14, OP-15).
 - [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
-- [ ] Uji perangkat nyata: scanner, printer kartu, printer struk, komputer pos.
+- [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
+      D-96), komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
 - [ ] Panduan singkat untuk Admin dan DPD. Bagian web sudah ditulis di `docs/panduan-web.md`;
       menyusul aplikasi pos.

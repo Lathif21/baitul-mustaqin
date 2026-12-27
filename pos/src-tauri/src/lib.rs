@@ -9,6 +9,7 @@ pub mod penyimpanan;
 pub mod santri;
 pub mod scan;
 pub mod sinkron;
+pub mod tanda_terima;
 #[cfg(test)]
 mod tes;
 
@@ -41,6 +42,7 @@ fn perintah() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
         kedatangan::commands::periksa_scan_keluar,
         kedatangan::commands::cocokkan_pengambilan,
         kedatangan::commands::catat_scan_keluar,
+        tanda_terima::commands::cetak_tanda_terima,
         akun::commands::masuk,
         akun::commands::keluar,
         akun::commands::sesi_saat_ini,

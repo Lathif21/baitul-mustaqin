@@ -180,8 +180,8 @@ santri, validasi NIK, izin, impor, laporan.
 
 - **Scanner QR**: 2D/imager USB dalam mode keyboard yang mengirim Enter di akhir. Halaman scan
   aplikasi pos menjaga fokus pada input scan.
-- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Usulan OP-12: Rust mengirim
-  perintah ESC/POS langsung lewat USB tanpa dialog; dialog cetak webview sebagai cadangan.
+- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Rust mengirim perintah ESC/POS
+  tanpa dialog ke printer yang dibagikan di Windows dengan nama `STRUK` (D-96).
 - **Printer kartu PVC**: dari web lewat dialog cetak browser, ukuran CR80 (85,6 × 54 mm) via CSS
   `@page`. Desain final menyusul (KRT-02).
 - **Komputer pos**: Windows 10/11 64-bit (OP-14), enkripsi disk aktif (OP-16).
@@ -198,7 +198,8 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   kartu) (terpasang).
 - Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); `jiff`, `serde_json`,
   `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
-  D-93, D-94); menyusul updater dan pengiriman ESC/POS ke printer USB.
+  D-93, D-94); menyusul updater. ESC/POS
+  ke printer struk tanpa dependensi tambahan (printer berbagi Windows, D-96).
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
 
 ## Lingkungan

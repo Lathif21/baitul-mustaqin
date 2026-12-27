@@ -12,6 +12,8 @@ export type RingkasanSantri = {
     nama: string;
     jenis_kelamin: 'L' | 'P';
     tanggal_lahir: string | null;
+    /** Tanda terimanya bisa dicetak ulang (TTP-02). */
+    is_penitipan_aktif: boolean;
 };
 
 export type HasilCari = { santri: RingkasanSantri[]; ada_lainnya: boolean };
@@ -125,6 +127,11 @@ export function cocokkanPengambilan(
 /** KED-02, TTP-03: catat scan keluar beserta pengambilan barang. */
 export function catatScanKeluar(permintaan: PermintaanScanKeluar): Promise<HasilCatatKeluar> {
     return invoke<HasilCatatKeluar>('catat_scan_keluar', { permintaan });
+}
+
+/** TTP-02: cetak (ulang) tanda terima penitipan aktif santri ke printer struk. */
+export function cetakTandaTerima(santriId: string): Promise<void> {
+    return invoke<void>('cetak_tanda_terima', { santriId });
 }
 
 /** Sesi Admin di pos (AUTH-06); `is_offline` bila login memakai salinan lokal (OP-13). */

@@ -108,6 +108,8 @@ pub struct RingkasanSantri {
     pub nama: String,
     pub jenis_kelamin: String,
     pub tanggal_lahir: Option<String>,
+    /// Tanda terimanya bisa dicetak ulang (TTP-02).
+    pub is_penitipan_aktif: bool,
 }
 
 /// Isi tidak ditampilkan di Debug: berisi nama (PRIV-01).

@@ -8,12 +8,17 @@ use rusqlite::{Connection, Params, Row, params};
 use super::domain::{KataKunciSantri, RepositoriSantri, RingkasanSantri};
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
-const CARI_NOMOR: &str = "SELECT id, nomor_santri, nama, jenis_kelamin, tanggal_lahir
-     FROM santri_ringkas WHERE nomor_santri = ?1";
+/// Kolom ringkasan; kolom terakhir menandai penitipan aktif, untuk cetak ulang tanda terima
+/// (TTP-02).
+const KOLOM: &str = "SELECT s.id, s.nomor_santri, s.nama, s.jenis_kelamin, s.tanggal_lahir,
+     EXISTS (SELECT 1 FROM penitipan_aktif p JOIN kedatangan_aktif k ON k.id = p.kedatangan_id
+             WHERE k.santri_id = s.id)
+     FROM santri_ringkas s";
 
-const CARI_NAMA: &str = "SELECT id, nomor_santri, nama, jenis_kelamin, tanggal_lahir
-     FROM santri_ringkas WHERE tanggal_lahir = ?1 AND lower(nama) LIKE ?2 ESCAPE '\\'
-     ORDER BY lower(nama), id LIMIT ?3";
+const CARI_NOMOR: &str = "WHERE s.nomor_santri = ?1";
+
+const CARI_NAMA: &str = "WHERE s.tanggal_lahir = ?1 AND lower(s.nama) LIKE ?2 ESCAPE '\\'
+     ORDER BY lower(s.nama), s.id LIMIT ?3";
 
 pub struct RepositoriSantriSqlite<'a> {
     pub database: &'a Mutex<Connection>,
@@ -48,7 +53,7 @@ fn baca(
     sql: &str,
     nilai: impl Params,
 ) -> Result<Vec<RingkasanSantri>, GalatPenyimpanan> {
-    let mut perintah = koneksi.prepare(sql)?;
+    let mut perintah = koneksi.prepare(&format!("{KOLOM} {sql}"))?;
     let baris = perintah.query_map(nilai, ringkasan)?;
     Ok(baris.collect::<Result<_, _>>()?)
 }
@@ -69,6 +74,7 @@ fn ringkasan(baris: &Row<'_>) -> rusqlite::Result<RingkasanSantri> {
         nama: baris.get(2)?,
         jenis_kelamin: baris.get(3)?,
         tanggal_lahir: baris.get(4)?,
+        is_penitipan_aktif: baris.get(5)?,
     })
 }
 
