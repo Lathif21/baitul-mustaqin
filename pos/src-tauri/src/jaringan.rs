@@ -9,6 +9,9 @@ use ureq::Agent;
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 
 const LAYANAN_KEYRING: &str = "id.baitulmustaqin.pos";
+/// Mengganti nama layanan Credential Manager; tes e2e memakai nama sendiri agar token perangkat
+/// asli tidak tertimpa.
+const VARIABEL_LAYANAN_KEYRING: &str = "POS_KEYRING_LAYANAN";
 const AKUN_KEYRING: &str = "token_perangkat";
 const BATAS_WAKTU: Duration = Duration::from_secs(20);
 
@@ -153,6 +156,8 @@ pub fn baca_token() -> Result<String, GalatToken> {
 }
 
 fn entri() -> Result<keyring::Entry, GalatToken> {
-    keyring::Entry::new(LAYANAN_KEYRING, AKUN_KEYRING)
+    let layanan = std::env::var(VARIABEL_LAYANAN_KEYRING);
+    let layanan = layanan.as_deref().unwrap_or(LAYANAN_KEYRING);
+    keyring::Entry::new(layanan, AKUN_KEYRING)
         .map_err(|galat| GalatToken::Keyring(galat.to_string()))
 }

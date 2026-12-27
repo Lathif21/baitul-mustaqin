@@ -56,7 +56,7 @@ fn perintah() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
 
 /// Membuka database lokal di folder data aplikasi sebelum jendela pertama dipakai.
 fn siapkan_keadaan(app: &mut App) -> Result<(), Box<dyn Error>> {
-    let folder = app.path().app_data_dir()?;
+    let folder = aplikasi::folder_data(app.handle())?;
     std::fs::create_dir_all(&folder)?;
     let koneksi = penyimpanan::infrastructure::buka(&folder.join(NAMA_DATABASE))?;
     app.manage(KeadaanAplikasi {

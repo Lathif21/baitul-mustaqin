@@ -107,7 +107,7 @@ pub fn klien_server(database: &Mutex<rusqlite::Connection>) -> Result<KlienServe
 }
 
 fn folder_foto(app: &AppHandle) -> Result<std::path::PathBuf, GagalSinkron> {
-    let data = app.path().app_data_dir();
+    let data = crate::aplikasi::folder_data(app);
     let data = data.map_err(|galat| GagalSinkron::Foto(galat.to_string()))?;
     Ok(data.join(FOLDER_FOTO))
 }

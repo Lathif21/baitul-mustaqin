@@ -2,12 +2,25 @@
 
 pub mod commands;
 
+use std::path::PathBuf;
 use std::sync::Mutex;
 
 use rusqlite::Connection;
 use serde::Serialize;
+use tauri::{AppHandle, Manager};
 
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
+
+/// Mengganti folder data; tes e2e memakai folder sementara agar data pos asli tidak tersentuh.
+const VARIABEL_FOLDER_DATA: &str = "POS_FOLDER_DATA";
+
+/// Folder database lokal dan foto: `POS_FOLDER_DATA` bila diisi, selain itu folder data aplikasi.
+pub fn folder_data(app: &AppHandle) -> tauri::Result<PathBuf> {
+    match std::env::var_os(VARIABEL_FOLDER_DATA) {
+        Some(folder) => Ok(PathBuf::from(folder)),
+        None => app.path().app_data_dir(),
+    }
+}
 
 /// Satu koneksi database lokal untuk seluruh aplikasi; WAL menjaga pembacaan tetap cepat.
 pub struct KeadaanAplikasi {
