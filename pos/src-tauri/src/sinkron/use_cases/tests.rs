@@ -21,6 +21,7 @@ fn aksi(id: &str, isi: Value) -> AksiAntre {
         terjadi_at: "2026-12-13T01:15:20Z".to_owned(),
         pengguna_id: "0193f3a0-0000-7000-8000-0000000000a1".to_owned(),
         isi,
+        santri_id: None,
     }
 }
 
@@ -136,6 +137,22 @@ mod off_02_kirim_antrean {
             *server.santri_diminta.lock().unwrap(),
             vec![SANTRI.to_owned()]
         );
+        assert_eq!(lokal.keadaan().santri_dihapus, vec![SANTRI.to_owned()]);
+    }
+
+    #[test]
+    fn santri_diambil_dari_kolom_antrean_walau_kedatangan_lokal_sudah_hilang() {
+        let mut server = ServerPalsu::default();
+        server
+            .tolak
+            .insert("a1".to_owned(), "kedatangan_sudah_keluar".to_owned());
+        let lokal = LokalMemori::default();
+        let mut aksi = aksi("a1", json!({ "kedatangan_id": "k1" }));
+        aksi.santri_id = Some(SANTRI.to_owned());
+        lokal.keadaan().antrean = vec![aksi];
+
+        putaran(&server, &lokal).unwrap();
+
         assert_eq!(lokal.keadaan().santri_dihapus, vec![SANTRI.to_owned()]);
     }
 }

@@ -93,7 +93,7 @@ where
     }
 
     async fn santri_terdampak(&self, aksi: &AksiAntre) -> Result<Option<String>, GagalSinkron> {
-        if let Some(santri_id) = santri_aksi(&aksi.isi) {
+        if let Some(santri_id) = aksi.santri_id.as_deref().or_else(|| santri_aksi(&aksi.isi)) {
             return Ok(Some(santri_id.to_owned()));
         }
         let Some(kedatangan_id) = aksi.isi["kedatangan_id"].as_str() else {

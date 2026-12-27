@@ -66,8 +66,9 @@ mod off_02_antrean {
             .lock()
             .unwrap()
             .execute(
-                "INSERT INTO antrean_aksi (id, jenis, terjadi_at, pengguna_id, isi)
-                 VALUES (?1, 'scan_masuk', '2026-12-13T01:15:20Z', 'u1', '{\"santri_id\":\"s1\"}')",
+                "INSERT INTO antrean_aksi (id, jenis, terjadi_at, pengguna_id, isi, santri_id)
+                 VALUES (?1, 'scan_masuk', '2026-12-13T01:15:20Z', 'u1',
+                         '{\"santri_id\":\"s1\"}', 's1')",
                 [id],
             )
             .unwrap();
@@ -88,6 +89,7 @@ mod off_02_antrean {
         let id: Vec<_> = aksi.iter().map(|satu| satu.id.as_str()).collect();
         assert_eq!(id, ["a1", "a2"]);
         assert_eq!(aksi[0].isi["santri_id"], "s1");
+        assert_eq!(aksi[0].santri_id.as_deref(), Some("s1"));
         assert_eq!(selesaikan(lokal.jumlah_antrean()).unwrap(), 3);
     }
 

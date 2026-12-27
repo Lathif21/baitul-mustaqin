@@ -6,9 +6,10 @@ use std::path::Path;
 use rusqlite::Connection;
 
 /// Urutan migrasi; versi skema = jumlah migrasi yang sudah dijalankan.
-const MIGRASI: [&str; 2] = [
+const MIGRASI: [&str; 3] = [
     include_str!("../../migrations/0001_buat_tabel_lokal.sql"),
     include_str!("../../migrations/0002_pengaturan_perangkat.sql"),
+    include_str!("../../migrations/0003_santri_id_antrean_aksi.sql"),
 ];
 
 #[derive(Debug, thiserror::Error)]

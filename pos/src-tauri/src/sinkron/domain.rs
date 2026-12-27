@@ -78,6 +78,8 @@ pub struct AksiAntre {
     pub terjadi_at: String,
     pub pengguna_id: String,
     pub isi: Value,
+    /// Hanya untuk perangkat: santri yang perlu ditarik ulang bila aksi ditolak. Tidak dikirim.
+    pub santri_id: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

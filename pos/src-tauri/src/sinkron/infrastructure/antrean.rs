@@ -11,7 +11,8 @@ use crate::sinkron::port::PenyimpananAntrean;
 
 type HasilLokal<T> = Result<T, GalatPenyimpanan>;
 
-const BACA_ANTREAN: &str = "SELECT id, jenis, terjadi_at, pengguna_id, isi FROM antrean_aksi
+const BACA_ANTREAN: &str = "SELECT id, jenis, terjadi_at, pengguna_id, isi, santri_id
+     FROM antrean_aksi
      ORDER BY urutan LIMIT ?1";
 
 const PINDAH_KE_TINJAUAN: &str =
@@ -89,6 +90,7 @@ fn baca_aksi(baris: &Row<'_>) -> rusqlite::Result<AksiAntre> {
         terjadi_at: baris.get(2)?,
         pengguna_id: baris.get(3)?,
         isi: serde_json::from_str(&isi).unwrap_or(Value::Null),
+        santri_id: baris.get(5)?,
     })
 }
 
