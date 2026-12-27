@@ -1,7 +1,7 @@
 # Panduan singkat aplikasi web Baitul Mustaqin
 
 Untuk Admin pusat dan pengurus DPD. Panduan ini membahas aplikasi web saja; aplikasi pos (scan di
-pos pusat) dan cetak kartu santri menyusul.
+pos pusat) menyusul.
 
 ## 1. Masuk dan keluar
 
@@ -114,6 +114,10 @@ yang aman, jangan dikirim ke grup umum, dan hapus bila sudah tidak dipakai.
   (paling panjang 31 hari), dan bisa diunduh dengan **Unduh Excel**.
 - **Loker** dan **Jenis barang**: melihat status loker putra/putri, serta menambah atau mengganti
   nama jenis barang titipan.
+- **Kartu santri**: dari profil santri, buka **Kartu santri** untuk melihat pratinjau, lalu tekan
+  **Cetak** dan pilih printer kartu di dialog cetak. Kartu baru bisa dicetak bila santri sudah
+  punya foto dan nomor santri; bila belum, alasannya tampil di halaman. Setiap cetak tercatat di
+  log.
 - **Koreksi kedatangan**: dari riwayat kedatangan di profil, tekan **Koreksi** untuk membetulkan
   waktu masuk atau keluar. Alasan wajib diisi; nilai lama tetap tersimpan.
 - **Kejadian penitipan**: catat barang yang hilang, rusak, atau tidak sesuai dengan **Catat
