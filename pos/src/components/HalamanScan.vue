@@ -41,9 +41,12 @@ function fokuskan(): void {
     void nextTick(() => isian.value?.focus());
 }
 
-/** Fokus kembali ke isian scan bila hilang ke luar, tetapi Tab ke tombol lain tetap bisa. */
+/**
+ * Fokus kembali ke isian scan bila hilang ke luar, tetapi Tab ke tombol lain tetap bisa. Selama
+ * formulir masuk atau keluar terbuka, fokus dibiarkan agar Admin bisa mengetik (alasan keluar).
+ */
 function jagaFokus(event: FocusEvent): void {
-    if (event.relatedTarget === null && masuk.value === null) fokuskan();
+    if (event.relatedTarget === null && masuk.value === null && keluar.value === null) fokuskan();
 }
 
 function tampilkan(baru: Notifikasi): void {
