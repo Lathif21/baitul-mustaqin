@@ -1,6 +1,6 @@
 // Menjalankan satu grup pemeriksaan untuk semua bahasa: `statis`, `unit`, atau `format`.
 // `npm run verify` = statis + unit; dijalankan dari root lewat skrip di package.json root.
-// Rust memakai workspace Cargo di root (web sekarang, pos menyusul di Langkah 6).
+// Rust memakai workspace Cargo di root (web, pos, crates/aturan).
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { envDenganCargo } from './lingkungan.mjs';
@@ -8,6 +8,7 @@ import { envDenganCargo } from './lingkungan.mjs';
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const TOOLING = resolve(ROOT, 'tooling');
 const WEB = resolve(ROOT, 'web');
+const POS = resolve(ROOT, 'pos');
 const UI = resolve(ROOT, 'packages', 'ui');
 
 /** @typedef {{ nama: string, perintah: string, folder: string }} Langkah */
@@ -18,9 +19,11 @@ const langkah = (nama, perintah, folder = ROOT) => ({ nama, perintah, folder });
 const STATIS = [
     langkah('Format dan lint tooling (Vite+)', 'npx vp check', TOOLING),
     langkah('Format dan lint web (Vite+)', 'npx vp check', WEB),
+    langkah('Format dan lint pos (Vite+)', 'npx vp check', POS),
     langkah('Format dan lint packages/ui (Vite+)', 'npx vp check', UI),
     langkah('Tipe tooling (tsc)', 'npx tsc --noEmit', TOOLING),
     langkah('Tipe web (vue-tsc)', 'npx vue-tsc --noEmit', WEB),
+    langkah('Tipe pos (vue-tsc)', 'npx vue-tsc --noEmit', POS),
     langkah('Tipe packages/ui (vue-tsc)', 'npx vue-tsc --noEmit', UI),
     langkah('Format Rust (rustfmt)', 'cargo fmt --check'),
     langkah('Lint dan batas kode Rust (Clippy)', 'cargo clippy --all-targets -- -D warnings'),
@@ -35,6 +38,7 @@ const UNIT = [
 const FORMAT = [
     langkah('Format tooling (oxfmt)', 'npx vp fmt', TOOLING),
     langkah('Format web (oxfmt)', 'npx vp fmt', WEB),
+    langkah('Format pos (oxfmt)', 'npx vp fmt', POS),
     langkah('Format packages/ui (oxfmt)', 'npx vp fmt', UI),
     langkah('Format Rust (rustfmt)', 'cargo fmt'),
 ];

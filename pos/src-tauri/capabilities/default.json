@@ -1,0 +1,7 @@
+{
+    "$schema": "../gen/schemas/desktop-schema.json",
+    "identifier": "default",
+    "description": "Jendela utama hanya memanggil perintah aplikasi pos sendiri.",
+    "windows": ["main"],
+    "permissions": ["core:default"]
+}

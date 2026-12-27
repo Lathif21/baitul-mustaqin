@@ -4,6 +4,7 @@
     "type": "module",
     "workspaces": [
         "web",
+        "pos",
         "packages/*",
         "tooling"
     ],
