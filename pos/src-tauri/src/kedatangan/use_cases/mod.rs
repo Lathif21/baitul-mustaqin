@@ -2,21 +2,27 @@
 
 mod catat;
 mod jenis_barang;
+mod keluar;
 mod periksa;
 
 pub use catat::{CatatScanMasuk, HasilCatatMasuk, PermintaanScanMasuk};
 pub use jenis_barang::TambahJenisBarang;
+pub use keluar::{
+    CatatScanKeluar, HasilCatatKeluar, PeriksaScanKeluar, PermintaanScanKeluar, PilihanKeluar,
+};
 pub use periksa::{PeriksaScanMasuk, PilihanMasuk};
 
 use jiff::Timestamp;
 
-use super::domain::{IzinLokal, KeadaanSantriLokal, PenolakanMasuk};
+use super::domain::{IzinLokal, KeadaanSantriLokal, PenolakanKeluar, PenolakanMasuk};
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalKedatangan {
     #[error("{0}")]
     Ditolak(#[from] PenolakanMasuk),
+    #[error("{0}")]
+    DitolakKeluar(#[from] PenolakanKeluar),
     #[error(transparent)]
     Penyimpanan(#[from] GalatPenyimpanan),
 }
@@ -37,6 +43,8 @@ fn periksa_aturan(
     Ok((keadaan, izin))
 }
 
+#[cfg(test)]
+mod keluar_tests;
 #[cfg(test)]
 mod memori;
 #[cfg(test)]

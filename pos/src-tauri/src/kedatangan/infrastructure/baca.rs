@@ -66,7 +66,7 @@ pub fn jenis_barang(koneksi: &Connection) -> Result<Vec<JenisBarang>, GalatPenyi
     semua(koneksi.prepare(JENIS_BARANG)?, [], baris)
 }
 
-fn semua<T>(
+pub(super) fn semua<T>(
     mut perintah: Statement<'_>,
     nilai: impl Params,
     baris: impl FnMut(&Row<'_>) -> rusqlite::Result<T>,
@@ -111,7 +111,7 @@ fn jenis_kelamin(baris: &Row<'_>, kolom: usize) -> rusqlite::Result<JenisKelamin
 }
 
 /// Waktu tersimpan sebagai teks RFC 3339 (D-90).
-fn waktu(baris: &Row<'_>, kolom: usize) -> rusqlite::Result<Option<Timestamp>> {
+pub(super) fn waktu(baris: &Row<'_>, kolom: usize) -> rusqlite::Result<Option<Timestamp>> {
     let Some(teks) = baris.get::<_, Option<String>>(kolom)? else {
         return Ok(None);
     };

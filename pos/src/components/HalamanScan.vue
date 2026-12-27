@@ -1,17 +1,22 @@
 <script setup lang="ts">
 // Halaman scan (UI-01, UI-03): mode Masuk/Keluar dipilih dengan tombol atau F1/F2, fokus selalu di
 // isian scan, Enter mengakhiri scan, dan isian diabaikan selama hasil sebelumnya diproses. Kartu
-// santri di mode Masuk langsung diperiksa aturan scan masuk (KED-01).
+// santri di mode Masuk langsung diperiksa aturan scan masuk (KED-01); di mode Keluar membuka scan
+// keluar (KED-02), dan scan berikutnya menjadi bukti pengambilan barang (TTP-03).
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { NotifikasiScan } from '@baitul-mustaqin/ui';
+import FormScanKeluar from './FormScanKeluar.vue';
 import FormScanMasuk from './FormScanMasuk.vue';
 import PilihMode, { type ModeScan } from './PilihMode.vue';
 import { notifikasiSantri, notifikasiScan, type Notifikasi } from '../lib/hasil-scan';
 import {
+    periksaScanKeluar,
     periksaScanMasuk,
     pesanDari,
     pindai,
     type HasilCatatMasuk,
+    type HasilScan,
+    type PilihanKeluar,
     type PilihanMasuk,
     type RingkasanSantri,
 } from '../lib/perintah';
@@ -25,6 +30,8 @@ const mode = ref<ModeScan>('masuk');
 const sibuk = ref(false);
 const notifikasi = ref<Notifikasi | null>(null);
 const masuk = ref<{ santri: RingkasanSantri; pilihan: PilihanMasuk } | null>(null);
+const keluar = ref<{ santri: RingkasanSantri; pilihan: PilihanKeluar } | null>(null);
+const formKeluar = useTemplateRef<InstanceType<typeof FormScanKeluar>>('formKeluar');
 
 function fokuskan(): void {
     void nextTick(() => isian.value?.focus());
@@ -46,9 +53,7 @@ async function proses(): Promise<void> {
     if (sibuk.value || dipindai.trim() === '') return;
     sibuk.value = true;
     try {
-        const hasil = await pindai(dipindai);
-        if (hasil.jenis === 'kartu_santri') await kartuSantri(hasil.santri);
-        else tampilkan(notifikasiScan(hasil));
+        await tangani(await pindai(dipindai));
     } catch (galat) {
         tampilkan({ nada: 'ditolak', judul: pesanDari(galat, 'Scan gagal diproses.') });
     } finally {
@@ -57,11 +62,20 @@ async function proses(): Promise<void> {
     }
 }
 
+async function tangani(hasil: HasilScan): Promise<void> {
+    if (formKeluar.value) tampilkan(await formKeluar.value.terimaScan(hasil));
+    else if (hasil.jenis === 'kartu_santri') await kartuSantri(hasil.santri);
+    else if (hasil.jenis === 'tanda_terima' && mode.value === 'keluar') {
+        tampilkan({
+            nada: 'info',
+            judul: 'Scan kartu santri dulu',
+            pesan: 'Lalu tanda terimanya.',
+        });
+    } else tampilkan(notifikasiScan(hasil));
+}
+
 async function kartuSantri(santri: RingkasanSantri): Promise<void> {
-    if (mode.value === 'keluar') {
-        tampilkan({ nada: 'info', judul: santri.nama, pesan: 'Scan keluar belum tersedia.' });
-        return;
-    }
+    if (mode.value === 'keluar') return bukaKeluar(santri);
     try {
         masuk.value = { santri, pilihan: await periksaScanMasuk(santri.id) };
         tampilkan(notifikasiSantri(santri));
@@ -78,8 +92,25 @@ function selesaiMasuk(hasil: HasilCatatMasuk): void {
     fokuskan();
 }
 
-function batalMasuk(): void {
+async function bukaKeluar(santri: RingkasanSantri): Promise<void> {
+    try {
+        keluar.value = { santri, pilihan: await periksaScanKeluar(santri.id) };
+        tampilkan(notifikasiSantri(santri));
+    } catch (galat) {
+        tampilkan({ nada: 'ditolak', judul: santri.nama, pesan: pesanDari(galat, 'Ditolak.') });
+    }
+}
+
+function selesaiKeluar(): void {
+    const nama = keluar.value?.santri.nama ?? '';
+    keluar.value = null;
+    tampilkan({ nada: 'berhasil', judul: `Scan keluar tercatat: ${nama}` });
+    fokuskan();
+}
+
+function batal(): void {
     masuk.value = null;
+    keluar.value = null;
     notifikasi.value = null;
     fokuskan();
 }
@@ -93,7 +124,11 @@ onMounted(async () => {
 <template>
     <section class="flex flex-col gap-6" aria-labelledby="judul-scan">
         <h2 id="judul-scan" class="judul-halaman">Scan</h2>
-        <PilihMode v-model="mode" :disabled="masuk !== null" @dipilih="fokuskan" />
+        <PilihMode
+            v-model="mode"
+            :disabled="masuk !== null || keluar !== null"
+            @dipilih="fokuskan"
+        />
         <div class="flex flex-col gap-1 font-semibold">
             <label for="isian-scan">Scan kartu santri atau tanda terima</label>
             <input
@@ -120,7 +155,16 @@ onMounted(async () => {
             :santri="masuk.santri"
             :pilihan="masuk.pilihan"
             @selesai="selesaiMasuk"
-            @batal="batalMasuk"
+            @batal="batal"
+        />
+        <FormScanKeluar
+            v-if="keluar"
+            ref="formKeluar"
+            :key="keluar.santri.id"
+            :santri="keluar.santri"
+            :pilihan="keluar.pilihan"
+            @selesai="selesaiKeluar"
+            @batal="batal"
         />
     </section>
 </template>

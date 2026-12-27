@@ -1,9 +1,9 @@
-//! Pesan Indonesia untuk penolakan scan masuk (KED-01, UI-03), dibuat di tepi seperti rust.md
-//! minta. Aksi lanjutan (koreksi di web) disebut di pesannya.
+//! Pesan Indonesia untuk penolakan scan masuk dan keluar (KED-01, KED-02, UI-03),
+//! dibuat di tepi seperti rust.md minta. Aksi lanjutan (koreksi di web) disebut di pesannya.
 
 use aturan::scan_masuk::PenolakanScanMasuk;
 
-use super::domain::PenolakanMasuk;
+use super::domain::{PenolakanKeluar, PenolakanMasuk};
 use super::use_cases::GagalKedatangan;
 use crate::aplikasi::PesanGalat;
 
@@ -13,6 +13,10 @@ impl From<GagalKedatangan> for PesanGalat {
             GagalKedatangan::Ditolak(penolakan) => Self {
                 kode: penolakan.kode(),
                 pesan: pesan_penolakan(penolakan),
+            },
+            GagalKedatangan::DitolakKeluar(penolakan) => Self {
+                kode: penolakan.kode(),
+                pesan: pesan_keluar(penolakan).to_owned(),
             },
             GagalKedatangan::Penyimpanan(galat) => galat.into(),
         }
@@ -52,6 +56,23 @@ fn pesan_aturan(penolakan: PenolakanScanMasuk) -> String {
         ),
         PenolakanScanMasuk::NikBelumValid => {
             "NIK santri belum valid. Lengkapi NIK di web.".to_owned()
+        }
+    }
+}
+
+fn pesan_keluar(penolakan: PenolakanKeluar) -> &'static str {
+    match penolakan {
+        PenolakanKeluar::KedatanganTidakAktif => "Santri tidak sedang di pondok.",
+        PenolakanKeluar::WaktuKeluarTidakSah => {
+            "Waktu keluar harus setelah waktu masuk. Periksa jam perangkat."
+        }
+        PenolakanKeluar::AlasanKeluarAwalWajib => "Keluar sebelum seminggu: isi alasannya.",
+        PenolakanKeluar::AlasanTerlaluPanjang => "Alasan paling panjang 500 karakter.",
+        PenolakanKeluar::BarangBelumDikembalikan => {
+            "Kembalikan barang titipan dulu: scan tanda terima, atau pilih tanda terima hilang."
+        }
+        PenolakanKeluar::PenitipanTidakSesuai => {
+            "Tanda terima atau kartu ini bukan milik santri tersebut."
         }
     }
 }

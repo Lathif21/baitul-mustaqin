@@ -114,7 +114,7 @@ AC-nya.
 - [x] Pencarian santri offline (SAN-03, D-91).
 - [x] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01, D-94).
 - [ ] Cetak tanda terima (TTP-02, OP-12).
-- [ ] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01).
+- [x] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01, D-95).
 - [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
       online dan offline lalu sinkron.
 

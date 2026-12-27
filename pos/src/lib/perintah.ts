@@ -84,6 +84,49 @@ export function tambahJenisBarang(nama: string): Promise<JenisBarang> {
     return invoke<JenisBarang>('tambah_jenis_barang', { nama });
 }
 
+export type BarangLokal = { jenis: string; jumlah: number; keterangan: string | null };
+
+export type PenitipanLokal = { id: string; loker_kode: string; barang: BarangLokal[] };
+
+export type PilihanKeluar = {
+    kedatangan_id: string;
+    kamar_nomor: string;
+    waktu_masuk: string;
+    is_keluar_sebelum_seminggu: boolean;
+    penitipan: PenitipanLokal | null;
+};
+
+/** Bukti barang dikembalikan; kode tanda terima tanpa awalan TT- (D-28). */
+export type KonfirmasiPengambilan =
+    | { cara: 'tanda_terima'; kode: string }
+    | { cara: 'kartu_santri'; santri_id: string };
+
+export type PermintaanScanKeluar = {
+    santri_id: string;
+    alasan_keluar_awal: string | null;
+    pengambilan: KonfirmasiPengambilan | null;
+};
+
+export type HasilCatatKeluar = { kedatangan_id: string };
+
+/** KED-02: kedatangan aktif santri beserta penitipannya. */
+export function periksaScanKeluar(santriId: string): Promise<PilihanKeluar> {
+    return invoke<PilihanKeluar>('periksa_scan_keluar', { santriId });
+}
+
+/** TTP-03: cocokkan tanda terima atau kartu santri dengan penitipan santri ini. */
+export function cocokkanPengambilan(
+    santriId: string,
+    konfirmasi: KonfirmasiPengambilan,
+): Promise<void> {
+    return invoke<void>('cocokkan_pengambilan', { santriId, konfirmasi });
+}
+
+/** KED-02, TTP-03: catat scan keluar beserta pengambilan barang. */
+export function catatScanKeluar(permintaan: PermintaanScanKeluar): Promise<HasilCatatKeluar> {
+    return invoke<HasilCatatKeluar>('catat_scan_keluar', { permintaan });
+}
+
 /** Sesi Admin di pos (AUTH-06); `is_offline` bila login memakai salinan lokal (OP-13). */
 export type InfoSesi = { nama_tampilan: string; berakhir_at: string; is_offline: boolean };
 

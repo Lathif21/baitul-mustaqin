@@ -134,6 +134,19 @@ mod off_02_tulis_scan_masuk {
     }
 
     #[test]
+    fn antrean_mencatat_santri_untuk_ditarik_ulang_bila_ditolak() {
+        let database = database();
+
+        simpan(&database, rekaman(None)).unwrap();
+
+        let koneksi = database.lock().unwrap();
+        let santri_id: Option<String> = koneksi
+            .query_row("SELECT santri_id FROM antrean_aksi", [], |b| b.get(0))
+            .unwrap();
+        assert_eq!(santri_id, Some(rekaman(None).santri_id));
+    }
+
+    #[test]
     fn isi_aksi_sama_bentuknya_dengan_fixture_kontrak() {
         let fixture: Value =
             serde_json::from_str(include_str!("../../../../../fixtures/aksi/scan_masuk.json"))

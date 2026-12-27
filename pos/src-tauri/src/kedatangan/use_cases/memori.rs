@@ -4,8 +4,9 @@ use std::cell::Cell;
 use std::sync::Mutex;
 
 use crate::kedatangan::domain::{
-    JenisBarang, JenisKelamin, Kamar, KeadaanSantriLokal, LokerLokal, PembuatId,
-    PenyimpananKedatangan, RekamanJenisBarangBaru, RekamanScanMasuk,
+    JenisBarang, JenisKelamin, Kamar, KeadaanSantriLokal, KedatanganAktifLokal, LokerLokal,
+    PembuatId, PenyimpananKedatangan, PenyimpananKeluar, RekamanJenisBarangBaru, RekamanScanKeluar,
+    RekamanScanMasuk,
 };
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
@@ -18,6 +19,8 @@ pub struct PenyimpananMemori {
     pub jenis_barang: Mutex<Vec<JenisBarang>>,
     pub scan_masuk: Mutex<Vec<RekamanScanMasuk>>,
     pub jenis_barang_baru: Mutex<Vec<RekamanJenisBarangBaru>>,
+    pub kedatangan: Vec<KedatanganAktifLokal>,
+    pub scan_keluar: Mutex<Vec<RekamanScanKeluar>>,
 }
 
 fn sejenis<T: Clone>(daftar: &[(JenisKelamin, T)], jenis_kelamin: JenisKelamin) -> Vec<T> {
@@ -69,6 +72,27 @@ impl PenyimpananKedatangan for &PenyimpananMemori {
             .unwrap()
             .push(rekaman.jenis.clone());
         self.jenis_barang_baru.lock().unwrap().push(rekaman.clone());
+        Ok(())
+    }
+}
+
+impl PenyimpananKeluar for &PenyimpananMemori {
+    async fn kedatangan_aktif(
+        &self,
+        santri_id: &str,
+    ) -> Result<Option<KedatanganAktifLokal>, GalatPenyimpanan> {
+        Ok(self
+            .kedatangan
+            .iter()
+            .find(|k| k.santri_id == santri_id)
+            .cloned())
+    }
+
+    async fn simpan_scan_keluar(
+        &self,
+        rekaman: &RekamanScanKeluar,
+    ) -> Result<(), GalatPenyimpanan> {
+        self.scan_keluar.lock().unwrap().push(rekaman.clone());
         Ok(())
     }
 }

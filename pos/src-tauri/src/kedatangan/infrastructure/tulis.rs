@@ -8,12 +8,14 @@ use crate::kedatangan::domain::{RekamanJenisBarangBaru, RekamanPenitipan, Rekama
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
 /// Satu baris `antrean_aksi`.
-struct Aksi<'a> {
-    id: &'a str,
-    jenis: &'a str,
-    terjadi_at: String,
-    pengguna_id: &'a str,
-    isi: Value,
+pub(super) struct Aksi<'a> {
+    pub id: &'a str,
+    pub jenis: &'a str,
+    pub terjadi_at: String,
+    pub pengguna_id: &'a str,
+    /// Hanya di perangkat: santri yang ditarik ulang bila aksi ditolak.
+    pub santri_id: Option<&'a str>,
+    pub isi: Value,
 }
 
 pub fn scan_masuk(koneksi: &mut Connection, r: &RekamanScanMasuk) -> Result<(), GalatPenyimpanan> {
@@ -43,6 +45,7 @@ pub fn jenis_barang_baru(
             jenis: "jenis_barang_baru",
             terjadi_at: r.terjadi_at.to_string(),
             pengguna_id: &r.pengguna_id,
+            santri_id: None,
             isi: json!({ "jenis_barang_id": id, "nama": nama }),
         },
     )?;
@@ -108,15 +111,16 @@ fn tulis_barang(tx: &Transaction<'_>, p: &RekamanPenitipan) -> Result<(), GalatP
     Ok(())
 }
 
-fn antrekan(tx: &Transaction<'_>, aksi: &Aksi<'_>) -> Result<(), GalatPenyimpanan> {
+pub(super) fn antrekan(tx: &Transaction<'_>, aksi: &Aksi<'_>) -> Result<(), GalatPenyimpanan> {
     tx.execute(
-        "INSERT INTO antrean_aksi (id, jenis, terjadi_at, pengguna_id, isi)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
+        "INSERT INTO antrean_aksi (id, jenis, terjadi_at, pengguna_id, santri_id, isi)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         params![
             aksi.id,
             aksi.jenis,
             aksi.terjadi_at,
             aksi.pengguna_id,
+            aksi.santri_id,
             aksi.isi.to_string()
         ],
     )?;
@@ -129,6 +133,7 @@ fn aksi_scan_masuk(r: &RekamanScanMasuk) -> Aksi<'_> {
         jenis: "scan_masuk",
         terjadi_at: r.terjadi_at.to_string(),
         pengguna_id: &r.pengguna_id,
+        santri_id: Some(&r.santri_id),
         isi: json!({ "kedatangan_id": r.kedatangan_id, "santri_id": r.santri_id,
                      "izin_id": r.izin_id, "kamar_id": r.kamar_id,
                      "penitipan": r.penitipan.as_ref().map(isi_penitipan) }),

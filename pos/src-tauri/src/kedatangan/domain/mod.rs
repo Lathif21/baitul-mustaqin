@@ -2,6 +2,7 @@
 //! `aturan` (OFF-05); modul ini menyiapkan keadaan lokal santri dan menyusun aksi `scan_masuk`
 //! sesuai kontrak `fixtures/aksi/scan_masuk.json` (D-79).
 
+mod keluar;
 mod penitipan;
 mod santri;
 
@@ -12,6 +13,11 @@ use serde::Serialize;
 
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
+pub use keluar::{
+    BarangLokal, CaraAmbil, IsianKeluar, KedatanganAktifLokal, KeluarSah, KonfirmasiPengambilan,
+    PengambilanSah, PenitipanLokal, PenolakanKeluar, PenyimpananKeluar, RekamanScanKeluar,
+    periksa_keluar, periksa_pengambilan,
+};
 pub use penitipan::{
     BarangDititipkan, PANJANG_KETERANGAN_MAKS, PermintaanPenitipan, kode_tanda_terima,
     periksa_penitipan,
@@ -102,9 +108,14 @@ impl KonteksPos {
 
     /// Waktu kedatangan dibulatkan ke awal menit, sama dengan server (D-79).
     pub fn awal_menit(&self) -> Timestamp {
-        let detik = self.waktu.as_second();
-        Timestamp::from_second(detik - detik.rem_euclid(60)).unwrap_or(self.waktu)
+        awal_menit(self.waktu)
     }
+}
+
+/// Waktu kedatangan dibulatkan ke awal menit, sama dengan server (D-79).
+pub fn awal_menit(waktu: Timestamp) -> Timestamp {
+    let detik = waktu.as_second();
+    Timestamp::from_second(detik - detik.rem_euclid(60)).unwrap_or(waktu)
 }
 
 /// Satu scan masuk yang siap ditulis: tabel lokal dan antrean aksi dalam satu transaksi.

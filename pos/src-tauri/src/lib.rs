@@ -25,23 +25,31 @@ const NAMA_DATABASE: &str = "pos.sqlite3";
 pub fn jalankan() -> tauri::Result<()> {
     tauri::Builder::default()
         .setup(siapkan_keadaan)
-        .invoke_handler(tauri::generate_handler![
-            aplikasi::commands::status_aplikasi,
-            santri::commands::cari_santri,
-            scan::commands::pindai,
-            kedatangan::commands::periksa_scan_masuk,
-            kedatangan::commands::catat_scan_masuk,
-            kedatangan::commands::tambah_jenis_barang,
-            akun::commands::masuk,
-            akun::commands::keluar,
-            akun::commands::sesi_saat_ini,
-            sinkron::commands::status_sinkron,
-            sinkron::commands::pasang_perangkat,
-            sinkron::commands::sinkronkan_sekarang,
-            sinkron::commands::daftar_perlu_ditinjau,
-            sinkron::commands::sudah_ditinjau,
-        ])
+        .invoke_handler(perintah())
         .run(tauri::generate_context!())
+}
+
+/// Semua perintah Tauri yang boleh dipanggil tampilan.
+fn perintah() -> impl Fn(tauri::ipc::Invoke) -> bool + Send + Sync + 'static {
+    tauri::generate_handler![
+        aplikasi::commands::status_aplikasi,
+        santri::commands::cari_santri,
+        scan::commands::pindai,
+        kedatangan::commands::periksa_scan_masuk,
+        kedatangan::commands::catat_scan_masuk,
+        kedatangan::commands::tambah_jenis_barang,
+        kedatangan::commands::periksa_scan_keluar,
+        kedatangan::commands::cocokkan_pengambilan,
+        kedatangan::commands::catat_scan_keluar,
+        akun::commands::masuk,
+        akun::commands::keluar,
+        akun::commands::sesi_saat_ini,
+        sinkron::commands::status_sinkron,
+        sinkron::commands::pasang_perangkat,
+        sinkron::commands::sinkronkan_sekarang,
+        sinkron::commands::daftar_perlu_ditinjau,
+        sinkron::commands::sudah_ditinjau,
+    ]
 }
 
 /// Membuka database lokal di folder data aplikasi sebelum jendela pertama dipakai.

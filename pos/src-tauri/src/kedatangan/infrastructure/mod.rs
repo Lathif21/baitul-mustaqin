@@ -1,7 +1,9 @@
-//! Adaptor SQLite untuk scan masuk, dan pembuat ID UUIDv7 perangkat.
+//! Adaptor SQLite untuk scan masuk dan keluar, dan pembuat ID UUIDv7 perangkat.
 
 mod baca;
+mod baca_keluar;
 mod tulis;
+mod tulis_keluar;
 
 use std::sync::{Mutex, MutexGuard};
 
@@ -9,8 +11,9 @@ use rusqlite::Connection;
 use uuid::Uuid;
 
 use super::domain::{
-    JenisBarang, JenisKelamin, Kamar, KeadaanSantriLokal, LokerLokal, PembuatId,
-    PenyimpananKedatangan, RekamanJenisBarangBaru, RekamanScanMasuk, kode_tanda_terima,
+    JenisBarang, JenisKelamin, Kamar, KeadaanSantriLokal, KedatanganAktifLokal, LokerLokal,
+    PembuatId, PenyimpananKedatangan, PenyimpananKeluar, RekamanJenisBarangBaru, RekamanScanKeluar,
+    RekamanScanMasuk, kode_tanda_terima,
 };
 use crate::penyimpanan::infrastructure::GalatPenyimpanan;
 
@@ -59,6 +62,22 @@ impl PenyimpananKedatangan for PenyimpananKedatanganSqlite<'_> {
     }
 }
 
+impl PenyimpananKeluar for PenyimpananKedatanganSqlite<'_> {
+    async fn kedatangan_aktif(
+        &self,
+        santri_id: &str,
+    ) -> Result<Option<KedatanganAktifLokal>, GalatPenyimpanan> {
+        baca_keluar::kedatangan_aktif(&*self.koneksi()?, santri_id)
+    }
+
+    async fn simpan_scan_keluar(
+        &self,
+        rekaman: &RekamanScanKeluar,
+    ) -> Result<(), GalatPenyimpanan> {
+        tulis_keluar::scan_keluar(&mut *self.koneksi()?, rekaman)
+    }
+}
+
 /// UUIDv7 untuk ID aksi dan entitas buatan perangkat (03-data-model); kode tanda terima dari
 /// 62 bit acaknya.
 pub struct PembuatIdUuid;
@@ -74,5 +93,7 @@ impl PembuatId for PembuatIdUuid {
     }
 }
 
+#[cfg(test)]
+mod keluar_tests;
 #[cfg(test)]
 mod tests;
