@@ -32,12 +32,14 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
 | Vitest / Playwright | 5.1.1 / 1.65.2 |
 | PostgreSQL | 18.7 |
-| Tauri | Belum dipasang; menyusul di Langkah 6 |
+| Tauri | 2.13 (rusqlite 0.43 bundled, D-90) |
 
 Toolchain Rust di Windows: `stable-x86_64-pc-windows-msvc` butuh Visual Studio Build Tools (C++),
 yang memerlukan persetujuan administrator. Sampai terpasang, PC pengembangan memakai
-`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Tauri di Langkah 6
-memakai MSVC. CI memakai Linux.
+`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Di gnullvm, `tauri dev`
+(debug) butuh `WebView2Loader.dll` disalin dari `~/.cargo/build/baitul-mustaqin/debug/` ke
+`target/debug/` (hanya untuk dev; MSVC menautkannya statis). CI memakai Linux dengan WebKitGTK
+(`libwebkit2gtk-4.1-dev`, `librsvg2-dev`) agar crate pos ikut ter-build.
 
 ## Struktur repositori
 
@@ -192,8 +194,9 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
   perangkat, D-76), `rust_xlsxwriter` (penulis `.xlsx` laporan, D-88), `qrcode` (QR code SVG untuk
   kartu) (terpasang).
-- Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
-  klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
+- Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); menyusul klien HTTP,
+  UUIDv7, hash argon2 untuk login offline, penyimpanan kredensial OS, updater, dan pengiriman ESC/POS
+  ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
 
 ## Lingkungan

@@ -267,8 +267,10 @@ Indeks: `waktu` (penghapusan dan urutan), (`pengguna_id`, `waktu`), (`aksi`, `wa
 
 ## Database lokal aplikasi pos (SQLite)
 
-Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/`. ID dan nama kolom sama dengan
-tabel server agar pemetaan sinkron sederhana.
+Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/` (pertama:
+`0001_buat_tabel_lokal`, D-90). ID dan nama kolom sama dengan API tarik (misalnya
+`jumlah_kedatangan_sistem`, `keluar_terakhir_at`) agar pemetaan sinkron sederhana. Tabel STRICT;
+waktu disimpan sebagai teks RFC 3339 UTC.
 
 | Tabel | Isi |
 | --- | --- |

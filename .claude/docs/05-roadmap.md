@@ -104,8 +104,8 @@ AC-nya.
 
 ## Langkah 6 · Aplikasi pos
 
-- [ ] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi.
-- [ ] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
+- [x] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi (D-90).
+- [x] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
 - [ ] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13).
 - [ ] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06).
 - [ ] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03).
