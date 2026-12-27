@@ -1,10 +1,13 @@
 //! Inti Rust aplikasi pos (Tauri 2). Tampilan Vue hanya memanggil perintah di `*/commands.rs`;
 //! aturan bisnis ada di Rust dan di crate `aturan` yang sama dengan server (D-49, OFF-05).
 
+pub mod akun;
 pub mod aplikasi;
+pub mod jaringan;
 pub mod penyimpanan;
 pub mod santri;
 pub mod scan;
+pub mod sinkron;
 #[cfg(test)]
 mod tes;
 
@@ -25,6 +28,14 @@ pub fn jalankan() -> tauri::Result<()> {
             aplikasi::commands::status_aplikasi,
             santri::commands::cari_santri,
             scan::commands::pindai,
+            akun::commands::masuk,
+            akun::commands::keluar,
+            akun::commands::sesi_saat_ini,
+            sinkron::commands::status_sinkron,
+            sinkron::commands::pasang_perangkat,
+            sinkron::commands::sinkronkan_sekarang,
+            sinkron::commands::daftar_perlu_ditinjau,
+            sinkron::commands::sudah_ditinjau,
         ])
         .run(tauri::generate_context!())
 }
@@ -37,5 +48,8 @@ fn siapkan_keadaan(app: &mut App) -> Result<(), Box<dyn Error>> {
     app.manage(KeadaanAplikasi {
         database: Mutex::new(koneksi),
     });
+    app.manage(akun::KeadaanAkun::default());
+    app.manage(sinkron::KeadaanSinkron::default());
+    sinkron::mulai_latar(app.handle().clone());
     Ok(())
 }

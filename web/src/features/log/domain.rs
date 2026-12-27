@@ -120,6 +120,16 @@ impl KonteksAksi {
         }
     }
 
+    /// Login di aplikasi pos sebelum pelakunya diketahui (AUTH-06): sumber pos dan perangkatnya.
+    pub fn tamu_pos(waktu: SystemTime, perangkat_id: &str) -> Self {
+        Self {
+            waktu,
+            pengguna_id: None,
+            sumber: Sumber::Pos,
+            perangkat_id: Some(perangkat_id.to_owned()),
+        }
+    }
+
     /// Konteks yang sama atas nama pengguna lain, misalnya akun yang baru saja login.
     pub fn oleh(&self, pengguna_id: String) -> Self {
         Self {

@@ -43,3 +43,93 @@ export function isPesanGalat(nilai: unknown): nilai is PesanGalat {
 export function pesanDari(galat: unknown, cadangan: string): string {
     return isPesanGalat(galat) ? galat.pesan : cadangan;
 }
+
+export type Kamar = { id: string; nomor: string };
+export type LokerLokal = { id: string; kode: string; penitipan_aktif: number };
+export type JenisBarang = { id: string; nama: string };
+
+export type PilihanMasuk = {
+    kamar: Kamar[];
+    loker: LokerLokal[];
+    saran_loker_id: string | null;
+    jenis_barang: JenisBarang[];
+};
+
+export type BarangDititipkan = {
+    jenis_barang_id: string;
+    jumlah: number;
+    keterangan: string | null;
+};
+
+export type PermintaanScanMasuk = {
+    santri_id: string;
+    kamar_id: string;
+    penitipan: { loker_id: string; barang: BarangDititipkan[] } | null;
+};
+
+export type HasilCatatMasuk = { kedatangan_id: string; kode_tanda_terima: string | null };
+
+/** KED-01: periksa aturan scan masuk lalu ambil pilihan kamar, loker, dan jenis barang. */
+export function periksaScanMasuk(santriId: string): Promise<PilihanMasuk> {
+    return invoke<PilihanMasuk>('periksa_scan_masuk', { santriId });
+}
+
+/** KED-01, TTP-01: catat scan masuk beserta penitipannya (bila ada). */
+export function catatScanMasuk(permintaan: PermintaanScanMasuk): Promise<HasilCatatMasuk> {
+    return invoke<HasilCatatMasuk>('catat_scan_masuk', { permintaan });
+}
+
+/** TTP-01: jenis barang baru dari dropdown, juga saat offline. */
+export function tambahJenisBarang(nama: string): Promise<JenisBarang> {
+    return invoke<JenisBarang>('tambah_jenis_barang', { nama });
+}
+
+/** Sesi Admin di pos (AUTH-06); `is_offline` bila login memakai salinan lokal (OP-13). */
+export type InfoSesi = { nama_tampilan: string; berakhir_at: string; is_offline: boolean };
+
+export function masuk(username: string, password: string): Promise<InfoSesi> {
+    return invoke<InfoSesi>('masuk', { username, password });
+}
+
+export function keluar(): Promise<void> {
+    return invoke<void>('keluar');
+}
+
+export function sesiSaatIni(): Promise<InfoSesi | null> {
+    return invoke<InfoSesi | null>('sesi_saat_ini');
+}
+
+/** Indikator sinkron (OFF-03); `nama_perangkat` kosong berarti perangkat belum dipasang. */
+export type StatusSinkron = {
+    nama_perangkat: string | null;
+    is_online: boolean;
+    kode_galat: string | null;
+    jumlah_antrean: number;
+    jumlah_perlu_ditinjau: number;
+    sinkron_terakhir_at: string | null;
+};
+
+export type RingkasanSinkron = { diterima: number; ditolak: number };
+
+export type AksiDitolak = { id: string; jenis: string; terjadi_at: string; kode: string };
+
+export function statusSinkron(): Promise<StatusSinkron> {
+    return invoke<StatusSinkron>('status_sinkron');
+}
+
+/** D-93: token diperiksa ke server, disimpan di Windows, lalu data ditarik penuh. */
+export function pasangPerangkat(alamatServer: string, token: string): Promise<RingkasanSinkron> {
+    return invoke<RingkasanSinkron>('pasang_perangkat', { alamatServer, token });
+}
+
+export function sinkronkanSekarang(): Promise<RingkasanSinkron> {
+    return invoke<RingkasanSinkron>('sinkronkan_sekarang');
+}
+
+export function daftarPerluDitinjau(): Promise<AksiDitolak[]> {
+    return invoke<AksiDitolak[]>('daftar_perlu_ditinjau');
+}
+
+export function sudahDitinjau(aksiId: string): Promise<void> {
+    return invoke<void>('sudah_ditinjau', { aksiId });
+}

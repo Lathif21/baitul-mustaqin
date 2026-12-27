@@ -2,6 +2,7 @@ pub mod aksi_pos;
 pub mod akun;
 pub mod akun_baru;
 pub mod api_aksi;
+pub mod api_masuk;
 pub mod api_perangkat;
 pub mod api_sinkron;
 pub mod beranda;

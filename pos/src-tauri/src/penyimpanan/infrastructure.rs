@@ -6,7 +6,10 @@ use std::path::Path;
 use rusqlite::Connection;
 
 /// Urutan migrasi; versi skema = jumlah migrasi yang sudah dijalankan.
-const MIGRASI: [&str; 1] = [include_str!("../../migrations/0001_buat_tabel_lokal.sql")];
+const MIGRASI: [&str; 2] = [
+    include_str!("../../migrations/0001_buat_tabel_lokal.sql"),
+    include_str!("../../migrations/0002_pengaturan_perangkat.sql"),
+];
 
 #[derive(Debug, thiserror::Error)]
 pub enum GalatPenyimpanan {

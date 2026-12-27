@@ -19,16 +19,20 @@ fn isi_master(koneksi: &Connection) {
 mod migrasi {
     use super::*;
 
+    fn versi_terakhir() -> u32 {
+        u32::try_from(MIGRASI.len()).unwrap()
+    }
+
     #[test]
     fn database_baru_mendapat_versi_skema_terakhir() {
-        assert_eq!(versi_skema(&database_baru()).unwrap(), 1);
+        assert_eq!(versi_skema(&database_baru()).unwrap(), versi_terakhir());
     }
 
     #[test]
     fn migrasi_tidak_dijalankan_dua_kali() {
         let koneksi = siapkan(database_baru()).unwrap();
 
-        assert_eq!(versi_skema(&koneksi).unwrap(), 1);
+        assert_eq!(versi_skema(&koneksi).unwrap(), versi_terakhir());
     }
 
     #[test]

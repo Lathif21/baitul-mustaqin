@@ -6,6 +6,7 @@ mod aksi_perangkat;
 mod aksi_pos;
 mod aksi_scan;
 mod akun;
+mod api_masuk;
 mod bantuan;
 mod beranda;
 mod beranda_kedatangan;
