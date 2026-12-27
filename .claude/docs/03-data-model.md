@@ -268,7 +268,7 @@ Indeks: `waktu` (penghapusan dan urutan), (`pengguna_id`, `waktu`), (`aksi`, `wa
 ## Database lokal aplikasi pos (SQLite)
 
 Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/` (pertama:
-`0001_buat_tabel_lokal`, D-90). ID dan nama kolom sama dengan API tarik (misalnya
+`0001_buat_tabel_lokal`, D-90; `0002_pengaturan_perangkat`, D-93). ID dan nama kolom sama dengan API tarik (misalnya
 `jumlah_kedatangan_sistem`, `keluar_terakhir_at`) agar pemetaan sinkron sederhana. Tabel STRICT;
 waktu disimpan sebagai teks RFC 3339 UTC.
 
@@ -282,5 +282,6 @@ waktu disimpan sebagai teks RFC 3339 UTC.
 | `kamar`, `loker`, `jenis_barang` | master data; alias jenis barang dari server langsung diterapkan ke ID final, tanpa tabel alias (D-92) |
 | `antrean_aksi` | aksi perangkat berurutan yang belum diterima server |
 | `perlu_ditinjau` | aksi yang ditolak server beserta alasannya |
-| `sesi_lokal` | hash verifikasi login offline per akun dan batas berlakunya (OP-13) |
+| `sesi_lokal` | per akun Admin: username, nama tampilan, hash argon2id untuk login offline, batas berlaku 7 hari, jumlah gagal, dan kunci 15 menit (OP-13, D-93) |
+| `pengaturan_perangkat` | satu baris: alamat server, ID dan nama perangkat, waktu sinkron terakhir; token perangkat tidak di sini, melainkan di Windows Credential Manager (D-93) |
 | `status_sinkron` | cursor `updated_at` terakhir per tabel |

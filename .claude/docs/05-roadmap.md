@@ -106,12 +106,13 @@ AC-nya.
 
 - [x] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi (D-90).
 - [x] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
-- [ ] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13).
-- [ ] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06).
+- [x] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13, D-93).
+- [x] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06,
+      D-93).
 - [x] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03, D-91); kode
       penolakan scan masuk memakai notifikasi yang sama di tugas scan masuk.
 - [x] Pencarian santri offline (SAN-03, D-91).
-- [ ] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01).
+- [x] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01, D-94).
 - [ ] Cetak tanda terima (TTP-02, OP-12).
 - [ ] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01).
 - [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,

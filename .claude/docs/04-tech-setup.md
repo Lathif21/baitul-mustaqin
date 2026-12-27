@@ -169,7 +169,9 @@ santri, validasi NIK, izin, impor, laporan.
   perangkat (AUTH-05, D-76). `GET /tarik/{tabel}?cursor=` (cursor `<mikrodetik>_<uuid>`, 1000 baris,
   baris yang berubah kurang dari 5 detik lalu ditahan), `GET /santri/{id}`, `GET /santri/{id}/foto`,
   `POST /aksi` (`{ "aksi": [...] }`, paling banyak 50; balasan `{ "hasil": [{ id, status, kode?,
-  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`).
+  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`), `GET /perangkat`
+  (D-76), dan `POST /masuk` (login Admin di pos, balasan `{ pengguna_id, nama_tampilan }` atau 422
+  `kredensial_salah`/`akun_terkunci`, D-93).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
   Jenis aksi: `jenis_barang_baru` (D-78), `scan_masuk` dan `scan_keluar` (D-79).
@@ -194,9 +196,9 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
   perangkat, D-76), `rust_xlsxwriter` (penulis `.xlsx` laporan, D-88), `qrcode` (QR code SVG untuk
   kartu) (terpasang).
-- Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); menyusul klien HTTP,
-  UUIDv7, hash argon2 untuk login offline, penyimpanan kredensial OS, updater, dan pengiriman ESC/POS
-  ke printer USB.
+- Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); `jiff`, `serde_json`,
+  `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
+  D-93, D-94); menyusul updater dan pengiriman ESC/POS ke printer USB.
 - JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
 
 ## Lingkungan
