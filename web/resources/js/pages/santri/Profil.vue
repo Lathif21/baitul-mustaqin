@@ -12,7 +12,7 @@ import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 // SAN-05, D-63: profil santri dengan data D-14, kedatangan, dan riwayat domisili, serta tautan
 // pindah domisili dan koreksi alamat (SAN-04), pengisian kedatangan sebelumnya (SAN-06), dan izin
-// (IZN-01, IZN-02).
+// (IZN-01, IZN-02), serta tautan kartu santri untuk Admin (KRT-01, OP-06).
 const props = defineProps<{
     santri: {
         id: string;
@@ -34,6 +34,7 @@ const props = defineProps<{
         riwayatDomisili: BarisRiwayat[];
     };
     bolehUbahKedatangan: boolean;
+    bolehCetakKartu: boolean;
     izin: Izin;
 }>();
 
@@ -106,6 +107,13 @@ const data = computed(() => props.santri.dataDiri);
                         class="tombol tombol-garis tombol-kecil"
                     >
                         Koreksi alamat
+                    </Link>
+                    <Link
+                        v-if="bolehCetakKartu"
+                        :href="`/santri/${santri.id}/kartu`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
+                        Kartu santri
                     </Link>
                 </nav>
             </div>

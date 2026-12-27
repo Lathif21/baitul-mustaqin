@@ -17,6 +17,7 @@ mod impor_ulang;
 mod izin;
 mod izin_kedatangan;
 mod kamar;
+mod kartu;
 mod kedatangan_profil;
 mod kejadian_penitipan;
 mod kelola_akun;

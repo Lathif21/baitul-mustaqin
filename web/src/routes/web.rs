@@ -3,11 +3,11 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aksi_pos, akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri,
-    foto_santri, impor, izin, jenis_barang, kamar, kedatangan_sebelumnya, kejadian_penitipan,
-    kelola_akun, koreksi_alamat, koreksi_kedatangan, laporan, laporan_daerah, laporan_kamar,
-    laporan_penitipan, laporan_pusat, lengkapi_nik, log, loker, pencocokan_kabkota, perangkat,
-    pindah_domisili, profil_santri, putuskan_duplikat, reset_password, riwayat_kamar, santri_baru,
-    simpan_impor, token_perangkat,
+    foto_santri, impor, izin, jenis_barang, kamar, kartu_santri, kedatangan_sebelumnya,
+    kejadian_penitipan, kelola_akun, koreksi_alamat, koreksi_kedatangan, laporan, laporan_daerah,
+    laporan_kamar, laporan_penitipan, laporan_pusat, lengkapi_nik, log, loker, pencocokan_kabkota,
+    perangkat, pindah_domisili, profil_santri, putuskan_duplikat, reset_password, riwayat_kamar,
+    santri_baru, simpan_impor, token_perangkat,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -147,8 +147,11 @@ fn rute_perangkat(route: &mut Router) {
     );
 }
 
-/// Kedatangan sebelumnya (SAN-06) dan keputusan calon duplikat (SAN-07), khusus Admin.
+/// Kedatangan sebelumnya (SAN-06), keputusan calon duplikat (SAN-07), dan kartu santri (KRT-01,
+/// OP-06), khusus Admin.
 fn rute_santri_pusat(route: &mut Router) {
+    route.get("/santri/{santri}/kartu", kartu_santri::show);
+    route.post("/santri/{santri}/kartu/cetak", kartu_santri::cetak);
     let kedatangan = "/santri/{santri}/kedatangan-sebelumnya";
     route.get(kedatangan, kedatangan_sebelumnya::edit);
     route.post(kedatangan, kedatangan_sebelumnya::update);

@@ -27,3 +27,4 @@ export {
     type Ruang,
     type Ukuran,
 } from './bingkai-foto';
+export { ukuranAlamat, type UkuranAlamat } from './ukuran-alamat';
