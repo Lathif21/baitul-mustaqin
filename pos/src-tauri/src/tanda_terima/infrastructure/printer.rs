@@ -4,7 +4,7 @@
 
 use std::fs::OpenOptions;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::escpos::susun;
 use crate::tanda_terima::domain::{DataTandaTerima, GalatPrinter, PrinterStruk};
@@ -25,9 +25,18 @@ impl PrinterBerbagi {
 }
 
 impl PrinterStruk for PrinterBerbagi {
+    /// Printer berbagi yang mati atau lambat bisa menahan penulisan, jadi ditulis di utas blocking
+    /// agar jendela tidak membeku.
     async fn cetak(&self, data: &DataTandaTerima) -> Result<(), GalatPrinter> {
-        let mut printer = OpenOptions::new().write(true).open(&self.jalur)?;
-        printer.write_all(&susun(data))?;
-        Ok(printer.flush()?)
+        let (jalur, struk) = (self.jalur.clone(), susun(data));
+        tauri::async_runtime::spawn_blocking(move || tulis(&jalur, &struk))
+            .await
+            .map_err(|galat| GalatPrinter(std::io::Error::other(galat.to_string())))?
     }
+}
+
+fn tulis(jalur: &Path, struk: &[u8]) -> Result<(), GalatPrinter> {
+    let mut printer = OpenOptions::new().write(true).open(jalur)?;
+    printer.write_all(struk)?;
+    Ok(printer.flush()?)
 }
