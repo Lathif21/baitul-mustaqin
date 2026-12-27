@@ -200,7 +200,9 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
   D-93, D-94); menyusul updater. ESC/POS
   ke printer struk tanpa dependensi tambahan (printer berbagi Windows, D-96).
-- JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
+- JavaScript: Vitest, Playwright, WebdriverIO 10 dan `edgedriver` untuk tes e2e pos (terpasang,
+  D-97; `tauri-driver` dipasang per komputer), pembuat QR untuk pratinjau bila perlu, crop foto
+  (atau canvas).
 
 ## Lingkungan
 
