@@ -274,12 +274,12 @@ waktu disimpan sebagai teks RFC 3339 UTC.
 
 | Tabel | Isi |
 | --- | --- |
-| `santri_ringkas` | id, nomor santri, nama, jenis kelamin, tanggal lahir, status NIK, jumlah kedatangan sebelumnya, jumlah kedatangan di sistem, waktu keluar terakhir |
+| `santri_ringkas` | id, nomor santri, nama, jenis kelamin, tanggal lahir, status NIK (tanpa NIK, D-91), jumlah kedatangan sebelumnya, jumlah kedatangan di sistem, waktu keluar terakhir |
 | `foto_santri` | id santri, file foto; hanya santri dengan izin aktif atau kedatangan aktif (PRIV-06) |
 | `izin_aktif` | id, santri, kedaluwarsa |
 | `kedatangan_aktif` | kedatangan yang belum keluar, termasuk yang dibuat lokal |
 | `penitipan_aktif`, `barang_titipan` | penitipan yang belum diambil beserta barangnya |
-| `kamar`, `loker`, `jenis_barang` | master data |
+| `kamar`, `loker`, `jenis_barang` | master data; alias jenis barang dari server langsung diterapkan ke ID final, tanpa tabel alias (D-92) |
 | `antrean_aksi` | aksi perangkat berurutan yang belum diterima server |
 | `perlu_ditinjau` | aksi yang ditolak server beserta alasannya |
 | `sesi_lokal` | hash verifikasi login offline per akun dan batas berlakunya (OP-13) |
