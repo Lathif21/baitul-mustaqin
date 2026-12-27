@@ -4,6 +4,7 @@
 pub mod akun;
 pub mod aplikasi;
 pub mod jaringan;
+pub mod kedatangan;
 pub mod penyimpanan;
 pub mod santri;
 pub mod scan;
@@ -28,6 +29,9 @@ pub fn jalankan() -> tauri::Result<()> {
             aplikasi::commands::status_aplikasi,
             santri::commands::cari_santri,
             scan::commands::pindai,
+            kedatangan::commands::periksa_scan_masuk,
+            kedatangan::commands::catat_scan_masuk,
+            kedatangan::commands::tambah_jenis_barang,
             akun::commands::masuk,
             akun::commands::keluar,
             akun::commands::sesi_saat_ini,
