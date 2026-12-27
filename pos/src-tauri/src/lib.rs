@@ -3,7 +3,10 @@
 
 pub mod aplikasi;
 pub mod penyimpanan;
+pub mod santri;
 pub mod scan;
+#[cfg(test)]
+mod tes;
 
 use std::error::Error;
 use std::sync::Mutex;
@@ -20,7 +23,8 @@ pub fn jalankan() -> tauri::Result<()> {
         .setup(siapkan_keadaan)
         .invoke_handler(tauri::generate_handler![
             aplikasi::commands::status_aplikasi,
-            scan::commands::bedakan_isi_scan,
+            santri::commands::cari_santri,
+            scan::commands::pindai,
         ])
         .run(tauri::generate_context!())
 }

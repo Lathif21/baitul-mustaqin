@@ -14,6 +14,9 @@ pub enum GalatPenyimpanan {
     Sqlite(#[from] rusqlite::Error),
     #[error("database lokal versi {0} lebih baru dari aplikasi ini")]
     SkemaLebihBaru(u32),
+    /// Kunci koneksi rusak karena perintah lain panik saat memegangnya.
+    #[error("koneksi database lokal terkunci")]
+    Terkunci,
 }
 
 /// Membuka (atau membuat) database di `path`, lalu menyiapkan skemanya.

@@ -26,10 +26,16 @@ impl From<GalatPenyimpanan> for PesanGalat {
         let kode = match galat {
             GalatPenyimpanan::Sqlite(_) => "database_lokal_gagal",
             GalatPenyimpanan::SkemaLebihBaru(_) => "database_lokal_lebih_baru",
+            GalatPenyimpanan::Terkunci => "database_lokal_terkunci",
         };
-        Self {
-            kode,
-            pesan: format!("Database lokal tidak bisa dipakai: {galat}."),
-        }
+        let pesan = match galat {
+            GalatPenyimpanan::Terkunci => {
+                "Database lokal sedang bermasalah. Tutup lalu buka lagi aplikasi.".to_owned()
+            }
+            GalatPenyimpanan::Sqlite(_) | GalatPenyimpanan::SkemaLebihBaru(_) => {
+                format!("Database lokal tidak bisa dipakai: {galat}.")
+            }
+        };
+        Self { kode, pesan }
     }
 }
