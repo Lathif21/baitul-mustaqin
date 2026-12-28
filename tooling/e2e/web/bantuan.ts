@@ -21,6 +21,12 @@ export async function masukSebagaiAdmin(page: Page): Promise<void> {
     await page.waitForURL((alamat) => alamat.pathname === '/');
 }
 
+/** Menunggu logout selesai; tanpa ini `/masuk` bisa terbuka saat sesi lama masih aktif. */
+export async function keluar(page: Page): Promise<void> {
+    await page.getByRole('button', { name: 'Keluar' }).click();
+    await page.waitForURL((alamat) => alamat.pathname === '/masuk');
+}
+
 export const PASSWORD_DPD = 'password-dpd-sintetis';
 
 /** Dijalankan dari halaman Kelola akun oleh Admin yang sudah masuk. */
