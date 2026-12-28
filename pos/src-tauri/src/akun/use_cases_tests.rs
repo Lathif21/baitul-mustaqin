@@ -36,6 +36,14 @@ impl RepositoriSesiLokal for &SesiLokalMemori {
         isi.insert(sesi.username.clone(), sesi.clone());
         Ok(())
     }
+
+    async fn hapus_kedaluwarsa(&self, sekarang: Timestamp) -> Result<(), GalatPenyimpanan> {
+        self.0
+            .lock()
+            .unwrap()
+            .retain(|_, sesi| sesi.berlaku_sampai > sekarang);
+        Ok(())
+    }
 }
 
 /// Hash palsu yang bisa dibaca: "hash:" + password.
@@ -167,5 +175,26 @@ mod op_13_login_offline {
 
         assert!(matches!(kelima, Err(GagalMasukPos::Terkunci)));
         assert!(matches!(benar, Err(GagalMasukPos::Terkunci)));
+    }
+}
+
+mod priv_retensi_sesi_lokal {
+    use super::*;
+
+    #[test]
+    fn salinan_yang_lewat_tujuh_hari_dihapus_saat_ada_yang_masuk() {
+        let lokal = SesiLokalMemori::default();
+        masuk(Ok(admin()), &lokal, ("admin.pos", "rahasia", SATU)).unwrap();
+        let lain = AdminServer {
+            pengguna_id: "p2".to_owned(),
+            nama_tampilan: "Admin Lain".to_owned(),
+        };
+
+        let delapan_hari = "2026-12-21T01:00:00Z";
+        masuk(Ok(lain), &lokal, ("admin.lain", "rahasia", delapan_hari)).unwrap();
+
+        let isi = lokal.0.lock().unwrap();
+        assert!(!isi.contains_key("admin.pos"));
+        assert!(isi.contains_key("admin.lain"));
     }
 }

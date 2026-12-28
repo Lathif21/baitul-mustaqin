@@ -282,6 +282,6 @@ waktu disimpan sebagai teks RFC 3339 UTC.
 | `kamar`, `loker`, `jenis_barang` | master data; alias jenis barang dari server langsung diterapkan ke ID final, tanpa tabel alias (D-92) |
 | `antrean_aksi` | aksi perangkat berurutan yang belum diterima server; kolom lokal `santri_id` (boleh kosong, tidak dikirim) menunjuk santri yang ditarik ulang bila aksi ditolak (D-93) |
 | `perlu_ditinjau` | aksi yang ditolak server beserta alasannya |
-| `sesi_lokal` | per akun Admin: username, nama tampilan, hash argon2id untuk login offline, batas berlaku 7 hari, jumlah gagal, dan kunci 15 menit (OP-13, D-93) |
+| `sesi_lokal` | per akun Admin: username, nama tampilan, hash argon2id untuk login offline, batas berlaku 7 hari, jumlah gagal, dan kunci 15 menit (OP-13, D-93); baris yang lewat batas berlaku dihapus pada percobaan login berikutnya |
 | `pengaturan_perangkat` | satu baris: alamat server, ID dan nama perangkat, waktu sinkron terakhir; token perangkat tidak di sini, melainkan di Windows Credential Manager (D-93) |
 | `status_sinkron` | cursor `updated_at` terakhir per tabel |

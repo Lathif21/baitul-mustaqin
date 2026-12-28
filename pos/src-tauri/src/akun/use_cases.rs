@@ -22,6 +22,9 @@ impl<S: ServerMasuk, R: RepositoriSesiLokal, H: PembuatHash> MasukPos<S, R, H> {
     }
 
     pub async fn jalankan(&self, percobaan: &PercobaanMasuk) -> Result<SesiPos, GagalMasukPos> {
+        self.sesi_lokal
+            .hapus_kedaluwarsa(percobaan.sekarang)
+            .await?;
         let jawaban = self
             .server
             .masuk(&percobaan.username, &percobaan.password)

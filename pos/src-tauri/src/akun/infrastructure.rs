@@ -68,6 +68,10 @@ const SIMPAN_SESI: &str = "INSERT INTO sesi_lokal (pengguna_id, username, nama_t
 const HAPUS_USERNAME_LAIN: &str =
     "DELETE FROM sesi_lokal WHERE username = ?1 AND pengguna_id <> ?2";
 
+/// Dibandingkan sebagai waktu, bukan teks, agar pecahan detik tidak mengacaukan urutan.
+const HAPUS_KEDALUWARSA: &str =
+    "DELETE FROM sesi_lokal WHERE julianday(berlaku_sampai) <= julianday(?1)";
+
 pub struct RepositoriSesiLokalSqlite<'a> {
     pub database: &'a Mutex<Connection>,
 }
@@ -92,6 +96,15 @@ impl RepositoriSesiLokal for RepositoriSesiLokalSqlite<'_> {
         let lama = params![sesi.username, sesi.pengguna_id];
         koneksi.execute(HAPUS_USERNAME_LAIN, lama)?;
         tulis_sesi(&koneksi, sesi)
+    }
+
+    async fn hapus_kedaluwarsa(&self, sekarang: Timestamp) -> Result<(), GalatPenyimpanan> {
+        let koneksi = self
+            .database
+            .lock()
+            .map_err(|_| GalatPenyimpanan::Terkunci)?;
+        koneksi.execute(HAPUS_KEDALUWARSA, params![sekarang.to_string()])?;
+        Ok(())
     }
 }
 
