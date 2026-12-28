@@ -117,6 +117,13 @@ const data = computed(() => props.santri.dataDiri);
                         Ubah data
                     </Link>
                     <Link
+                        v-if="bolehUbahData"
+                        :href="`/santri/${santri.id}/hapus`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
+                        Hapus data pribadi
+                    </Link>
+                    <Link
                         v-if="bolehCetakKartu"
                         :href="`/santri/${santri.id}/kartu`"
                         class="tombol tombol-garis tombol-kecil"

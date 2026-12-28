@@ -1,6 +1,7 @@
 mod calon_duplikat;
 mod foto;
 mod gabung_santri;
+mod hapus_santri;
 mod kedatangan_sebelumnya;
 mod lengkapi_nik;
 mod pencarian_santri;
@@ -20,6 +21,7 @@ use crate::waktu::ke_date;
 
 pub use calon_duplikat::RepositoriCalonDuplikatDatabase;
 pub use foto::PenyimpanFotoDisk;
+pub use hapus_santri::RepositoriHapusSantriDatabase;
 pub use kedatangan_sebelumnya::RepositoriKedatanganSebelumnyaDatabase;
 pub use lengkapi_nik::RepositoriLengkapiNikDatabase;
 pub use repositori_domisili::RepositoriDomisiliDatabase;

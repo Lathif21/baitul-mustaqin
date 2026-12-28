@@ -4,6 +4,7 @@ mod buat_nomor_santri;
 mod cari_santri;
 mod daftarkan_santri;
 mod galat_nik;
+mod hapus_data_pribadi;
 mod lengkapi_nik;
 mod lihat_foto_santri;
 mod lihat_ringkasan_beranda;
@@ -18,6 +19,7 @@ pub use cari_santri::{CariSantri, DaftarSantri, LihatProfilSantri};
 pub use daftarkan_santri::{
     DaftarkanSantri, GagalDaftarkanSantri, HasilPendaftaran, Pendaftar, PortPendaftaran,
 };
+pub use hapus_data_pribadi::{GagalHapusSantri, HapusDataPribadi, HasilHapusSantri};
 pub use lengkapi_nik::{
     GagalLengkapiNik, IsianLengkapiNik, LengkapiNik, LihatSantriUntukNik, PortLengkapiNik,
 };

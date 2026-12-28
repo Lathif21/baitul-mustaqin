@@ -3,6 +3,7 @@ import { masukSebagaiAdmin } from './bantuan';
 import {
     DONOMULYO,
     bukaProfil,
+    cari,
     daftarkanSantri,
     isiDataSantri,
     nikUji,
@@ -70,5 +71,26 @@ test.describe('D-100 ubah data santri', () => {
 
         await expect(page.getByRole('status')).toHaveText('Data santri tersimpan.');
         await expect(page.getByText('Santri Sintetis Koreksi').first()).toBeVisible();
+    });
+});
+
+test.describe('D-101 hapus data pribadi santri', () => {
+    test('Admin menghapus data atas permintaan dan santri tidak ditemukan lagi', async ({
+        page,
+    }) => {
+        await masukSebagaiAdmin(page);
+        const nomor = await daftarkanSantri(page, nikUji(504));
+        await bukaProfil(page, nomor);
+
+        await page.getByRole('link', { name: 'Hapus data pribadi' }).click();
+        const tombol = page.getByRole('button', { name: 'Hapus data pribadi' });
+        await expect(tombol).toBeDisabled();
+        await page.getByLabel('Santri meminta datanya dihapus').check();
+        await tombol.click();
+
+        await expect(page.getByRole('status')).toHaveText('Data pribadi santri dihapus.');
+        await page.goto('/santri/cari');
+        await cari(page, nomor);
+        await expect(page.getByText('Tidak ada santri yang cocok')).toBeVisible();
     });
 });

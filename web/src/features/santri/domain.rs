@@ -5,6 +5,7 @@
 mod calon_duplikat;
 mod domisili;
 mod foto;
+mod hapus_data;
 mod jenis_kelamin;
 mod kedatangan_sebelumnya;
 mod kontak;
@@ -33,6 +34,7 @@ pub use domisili::{
 pub use foto::{
     FotoTidakSah, TINGGI_FOTO_MAKS, TINGGI_FOTO_MIN, UkuranGambar, periksa_foto, ukuran_gambar,
 };
+pub use hapus_data::{PenghalangHapus, RepositoriHapusSantri, SantriUntukHapus, periksa_hapus};
 pub use jenis_kelamin::JenisKelamin;
 pub use kedatangan_sebelumnya::batas_wajar;
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};

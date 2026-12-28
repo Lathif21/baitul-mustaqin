@@ -13,6 +13,7 @@ mod beranda_kedatangan;
 mod calon_duplikat;
 mod cari_santri;
 mod dpd;
+mod hapus_santri;
 mod impor;
 mod impor_ulang;
 mod izin;

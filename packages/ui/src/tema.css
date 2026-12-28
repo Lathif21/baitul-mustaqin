@@ -87,6 +87,11 @@
         @apply bg-utama text-white hover:bg-utama-gelap;
     }
 
+    /* Aksi yang tidak bisa dibatalkan, misalnya hapus data pribadi (D-101). */
+    .tombol-bahaya {
+        @apply bg-bahaya text-white hover:bg-[#991b1b];
+    }
+
     .tombol-garis {
         @apply border-[1.5px] border-garis-tegas bg-white text-teks hover:border-utama hover:text-utama-gelap;
     }

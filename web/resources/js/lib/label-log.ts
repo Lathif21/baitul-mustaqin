@@ -9,6 +9,7 @@ const LABEL_AKSI: Record<string, string> = {
     password_direset: 'Password direset',
     santri_dibuat: 'Santri didaftarkan',
     santri_diubah: 'Data santri diubah',
+    data_santri_dihapus: 'Data pribadi santri dihapus',
     domisili_dipindah: 'Domisili dipindah',
     alamat_dikoreksi: 'Alamat dikoreksi',
     kedatangan_sebelumnya_diubah: 'Kedatangan sebelumnya diubah',

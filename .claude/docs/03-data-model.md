@@ -87,7 +87,8 @@ token disimpan di tabel ini.
 | perlu_cek_kedatangan | boolean | IMP-05 / OP-09; dihapus saat Admin menyimpan jumlah kedatangan sebelumnya (D-63) |
 | persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02; CHECK keduanya terisi atau keduanya null |
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
-| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`); santri yang digabung (D-72) |
+| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`); santri yang digabung (D-72) atau yang data pribadinya dihapus (D-101) |
+| data_pribadi_dihapus_at | timestamptz null | Data pribadi dihapus atas permintaan (D-101); CHECK hanya terisi bila `deleted_at` terisi |
 
 Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `tanggal_lahir` untuk pencarian sebagian nama
 (D-61); `dpd_pendaftar_id`; `btrim(nomor_lama)` parsial untuk santri aktif ber-nomor lama

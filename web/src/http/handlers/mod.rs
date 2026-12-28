@@ -14,6 +14,7 @@ pub mod daftar_izin;
 pub mod daftar_santri;
 pub mod domisili_santri;
 pub mod foto_santri;
+pub mod hapus_santri;
 pub mod impor;
 mod isi_aksi;
 pub mod izin;
