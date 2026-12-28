@@ -130,7 +130,7 @@ AC-nya.
 
 - [x] Installer dan pembaruan otomatis aplikasi pos (D-98); uji manual menunggu kunci tanda
       tangan dari pemilik proyek (`docs/rilis-pos.md`).
-- [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, D-99):
+- [x] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, D-99):
       ubah data santri (D-100), hapus data pribadi atas permintaan (D-101), peringatan
       BitLocker di pos (D-99).
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
