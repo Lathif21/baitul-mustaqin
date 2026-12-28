@@ -30,6 +30,7 @@ mod lengkapi_nik;
 mod log;
 mod nik;
 mod nik_15_digit;
+mod pembaruan;
 mod pencocokan_kabkota;
 mod pendaftaran_santri;
 mod penitipan;
