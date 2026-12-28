@@ -199,3 +199,10 @@ export function periksaPembaruan(): Promise<StatusPembaruan> {
 export function pasangPembaruan(): Promise<void> {
     return invoke<void>('plugin:pembaruan|pasang');
 }
+
+export type StatusBitLocker = 'aktif' | 'tidak_aktif' | 'tidak_diketahui';
+
+/** D-99: status BitLocker drive folder data pos; bila tak terbaca menjadi `tidak_diketahui`. */
+export function statusBitLocker(): Promise<StatusBitLocker> {
+    return invoke<StatusBitLocker>('plugin:enkripsi|status_bitlocker');
+}
