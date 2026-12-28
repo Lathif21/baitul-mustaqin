@@ -18,4 +18,6 @@ pub mod memori_kedatangan;
 pub mod memori_lengkapi_nik;
 #[cfg(test)]
 pub mod memori_santri_lama;
+#[cfg(test)]
+pub mod memori_ubah_santri;
 pub mod use_cases;

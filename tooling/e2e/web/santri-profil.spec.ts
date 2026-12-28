@@ -57,3 +57,18 @@ test.describe('NIK-02 NIK unik', () => {
         await expect(page.getByText(nomor)).toBeVisible();
     });
 });
+
+test.describe('D-100 ubah data santri', () => {
+    test('Admin mengoreksi nama dan profil memakai nama baru', async ({ page }) => {
+        await masukSebagaiAdmin(page);
+        const nomor = await daftarkanSantri(page, nikUji(503));
+        await bukaProfil(page, nomor);
+
+        await page.getByRole('link', { name: 'Ubah data' }).click();
+        await page.getByLabel('Nama').fill('Santri Sintetis Koreksi');
+        await page.getByRole('button', { name: 'Simpan' }).click();
+
+        await expect(page.getByRole('status')).toHaveText('Data santri tersimpan.');
+        await expect(page.getByText('Santri Sintetis Koreksi').first()).toBeVisible();
+    });
+});

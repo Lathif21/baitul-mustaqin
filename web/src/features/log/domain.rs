@@ -37,6 +37,7 @@ daftar_aksi! {
     AkunDiaktifkan => "akun_diaktifkan",
     PasswordDireset => "password_direset",
     SantriDibuat => "santri_dibuat",
+    SantriDiubah => "santri_diubah",
     DomisiliDipindah => "domisili_dipindah",
     AlamatDikoreksi => "alamat_dikoreksi",
     KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",

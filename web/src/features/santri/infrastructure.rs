@@ -10,6 +10,7 @@ mod repositori_santri;
 mod repositori_santri_lama;
 mod ringkasan_beranda;
 mod santri_lama_sama;
+mod ubah_santri;
 
 use laravel::db;
 
@@ -25,6 +26,7 @@ pub use repositori_domisili::RepositoriDomisiliDatabase;
 pub use repositori_santri::RepositoriSantriDatabase;
 pub use repositori_santri_lama::RepositoriSantriLamaDatabase;
 pub use ringkasan_beranda::RepositoriRingkasanBerandaDatabase;
+pub use ubah_santri::RepositoriUbahSantriDatabase;
 
 use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};
 

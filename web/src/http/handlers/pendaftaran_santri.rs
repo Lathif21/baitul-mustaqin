@@ -96,6 +96,9 @@ fn pesan(kode: &str) -> &'static str {
         "rt_tidak_valid" => "RT berupa 1–3 angka.",
         "rw_tidak_valid" => "RW berupa 1–3 angka.",
         "persetujuan_wajib" => "Persetujuan santri wajib dicatat.",
+        "jenis_kelamin_saat_kedatangan_aktif" => {
+            "Jenis kelamin tidak bisa diubah selama santri masih di pondok."
+        }
         "tanggal_pindah_di_masa_depan" => "Tanggal pindah tidak boleh setelah hari ini.",
         "tanggal_pindah_sebelum_domisili_lama" => {
             "Tanggal pindah harus setelah domisili lama mulai berlaku."

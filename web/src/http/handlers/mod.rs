@@ -47,3 +47,4 @@ pub mod riwayat_kamar;
 pub mod santri_baru;
 pub mod simpan_impor;
 pub mod token_perangkat;
+pub mod ubah_santri;

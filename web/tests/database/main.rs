@@ -44,4 +44,5 @@ mod simpan_impor;
 mod sinkron;
 mod tampilan;
 mod ubah_domisili;
+mod ubah_santri;
 mod wilayah;
