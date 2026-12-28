@@ -8,6 +8,7 @@ import HalamanTinjauan from './components/HalamanTinjauan.vue';
 import IndikatorSinkron from './components/IndikatorSinkron.vue';
 import LayarMasuk from './components/LayarMasuk.vue';
 import LayarPasang from './components/LayarPasang.vue';
+import SpandukPembaruan from './components/SpandukPembaruan.vue';
 import {
     keluar,
     pesanDari,
@@ -97,6 +98,7 @@ onUnmounted(() => clearInterval(pengulang));
         </header>
         <p v-if="galat" class="pesan-galat" role="alert">{{ galat }}</p>
         <IndikatorSinkron v-if="sinkron?.nama_perangkat" :status="sinkron" @berubah="segarkan" />
+        <SpandukPembaruan v-if="sinkron?.nama_perangkat" />
         <main class="flex-1">
             <template v-if="sinkron && !sinkron.nama_perangkat">
                 <LayarPasang @terpasang="segarkan" />

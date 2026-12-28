@@ -183,3 +183,19 @@ export function daftarPerluDitinjau(): Promise<AksiDitolak[]> {
 export function sudahDitinjau(aksiId: string): Promise<void> {
     return invoke<void>('sudah_ditinjau', { aksiId });
 }
+
+export type InfoPembaruan = { versi: string; catatan: string };
+export type StatusPembaruan =
+    | ({ status: 'tersedia' } & InfoPembaruan)
+    | { status: 'terbaru' }
+    | { status: 'tidak_diperiksa' };
+
+/** D-98: perintah plugin `pembaruan` di dalam aplikasi; offline menjadi `tidak_diperiksa`. */
+export function periksaPembaruan(): Promise<StatusPembaruan> {
+    return invoke<StatusPembaruan>('plugin:pembaruan|periksa');
+}
+
+/** Sinkron sekali, lalu memasang; di Windows aplikasi ditutup dan dibuka lagi oleh installer. */
+export function pasangPembaruan(): Promise<void> {
+    return invoke<void>('plugin:pembaruan|pasang');
+}

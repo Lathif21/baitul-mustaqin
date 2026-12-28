@@ -36,6 +36,9 @@ ureq = { version = "3.6", default-features = false, features = ["native-tls", "j
 # Hash verifikasi login offline pos (OP-13) dan token perangkat di Windows Credential Manager.
 argon2 = "0.6"
 keyring = { version = "3.6", default-features = false, features = ["windows-native"] }
+# Pembaruan otomatis pos dari server sendiri (OP-15, D-98): TLS sistem operasi seperti ureq; tanpa
+# zip karena installer NSIS dikirim apa adanya.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
