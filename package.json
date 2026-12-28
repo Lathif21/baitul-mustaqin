@@ -15,6 +15,7 @@
         "format": "node tooling/scripts/jalankan.mjs format",
         "test:e2e": "npm run build -w web && npm run e2e -w tooling",
         "test:e2e:pos": "npm run e2e:pos -w tooling",
+        "rilis:pos": "node tooling/scripts/rilis-pos.mjs",
         "test:e2e:pasang": "npm exec -w tooling -- playwright install chromium",
         "hooks:install": "git config core.hooksPath .githooks"
     },

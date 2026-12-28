@@ -121,6 +121,7 @@ dalam transaksi lain ia menjadi savepoint.
 | `Laporan` | Pembuat file Excel | web | LAP |
 | `Log` | Pencatatan dan penghapusan 6 bulan | web, pos | LOG |
 | `Sinkron` | API pos: tarik data, terima aksi perangkat | web, pos | OFF |
+| `Pembaruan` | Rilis pos di server, cek dan pasang pembaruan di pos | web, pos | OP-15 |
 
 ### Aplikasi pos (Tauri)
 
@@ -171,7 +172,10 @@ santri, validasi NIK, izin, impor, laporan.
   `POST /aksi` (`{ "aksi": [...] }`, paling banyak 50; balasan `{ "hasil": [{ id, status, kode?,
   hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`), `GET /perangkat`
   (D-76), dan `POST /masuk` (login Admin di pos, balasan `{ pengguna_id, nama_tampilan }` atau 422
-  `kredensial_salah`/`akun_terkunci`, D-93).
+  `kredensial_salah`/`akun_terkunci`, D-93), `GET /pembaruan/{target}/{arch}/{versi}` (manifest
+  updater Tauri `{ version, notes, url, signature }`, atau 204 bila tidak ada versi lebih baru) dan
+  `GET /pembaruan/unduh/{versi}` (installer dari disk privat `pos-rilis/<versi>/`; versi yang bukan
+  `MAYOR.MINOR.PATCH` dibalas 404, D-98).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
   Jenis aksi: `jenis_barang_baru` (D-78), `scan_masuk` dan `scan_keluar` (D-79).
@@ -184,7 +188,7 @@ santri, validasi NIK, izin, impor, laporan.
   tanpa dialog ke printer yang dibagikan di Windows dengan nama `STRUK` (D-96).
 - **Printer kartu PVC**: dari web lewat dialog cetak browser, ukuran CR80 (85,6 × 54 mm) via CSS
   `@page`. Desain final menyusul (KRT-02).
-- **Komputer pos**: Windows 10/11 64-bit (D-98), enkripsi disk aktif (OP-16).
+- **Komputer pos**: Windows 10/11 64-bit (D-98), BitLocker aktif (D-99).
 
 ## Dependensi yang dibutuhkan
 
@@ -198,7 +202,8 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   kartu) (terpasang).
 - Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); `jiff`, `serde_json`,
   `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
-  D-93, D-94); menyusul updater. ESC/POS
+  D-93, D-94); `tauri-plugin-updater` (`native-tls`, tanpa fitur bawaan) untuk pembaruan dari
+  server sendiri (D-98, terpasang). ESC/POS
   ke printer struk tanpa dependensi tambahan (printer berbagi Windows, D-96).
 - JavaScript: Vitest, Playwright, WebdriverIO 10 dan `edgedriver` untuk tes e2e pos (terpasang,
   D-97; `tauri-driver` dipasang per komputer), pembuat QR untuk pratinjau bila perlu, crop foto

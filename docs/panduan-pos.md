@@ -104,7 +104,17 @@ di web sebelum catatan pos terkirim. Catatan itu muncul di **Perlu ditinjau** de
 1. Beri tahu Admin pusat. Tinjau di web pada menu **Aksi pos ditolak** dan perbaiki datanya.
 2. Setelah itu tekan **Sudah ditinjau di web** di pos.
 
-## 7. Menjaga data pribadi
+## 7. Pembaruan aplikasi
+
+Bila ada versi baru, muncul kotak **Pembaruan <versi> tersedia** di bawah status sinkron. Aplikasi
+memeriksanya saat dibuka dan setiap 6 jam, dan tidak pernah memasang sendiri.
+
+1. Tunggu sampai tidak ada santri yang sedang dilayani.
+2. Tekan **Pasang sekarang**. Aplikasi menyinkronkan antrean, lalu tertutup dan terbuka lagi dalam
+   versi baru (versi tertulis di bagian bawah layar). Data dan antrean tetap ada.
+3. Bila muncul pesan bahwa installer tidak sah, jangan coba lagi; beri tahu Admin pusat.
+
+## 8. Menjaga data pribadi
 
 - Jangan meninggalkan pos dalam keadaan masuk; tekan **Keluar** bila pergi.
 - Jangan memotret layar atau tanda terima santri lain.
