@@ -128,7 +128,7 @@ AC-nya.
 
 ## Langkah 8 · Siap pakai
 
-- [ ] Installer dan pembaruan otomatis aplikasi pos (OP-14, OP-15).
+- [ ] Installer dan pembaruan otomatis aplikasi pos (D-98).
 - [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
       D-96), komputer pos.
@@ -146,7 +146,7 @@ AC-nya.
 | --- | --- |
 | Daftar kamar | Langkah 5 |
 | Spesifikasi scanner dan printer struk | Langkah 6 |
-| Sistem operasi komputer pos (OP-14) | Langkah 6 |
+| Sistem operasi komputer pos (D-98) | Langkah 6 |
 | Desain final kartu (putra dan putri) | Langkah 7 |
 | Data santri 2017–2026, jika ada | Langkah 8 |
 | PKS Dukcapil | Setelah rilis |

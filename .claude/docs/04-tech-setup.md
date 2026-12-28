@@ -184,7 +184,7 @@ santri, validasi NIK, izin, impor, laporan.
   tanpa dialog ke printer yang dibagikan di Windows dengan nama `STRUK` (D-96).
 - **Printer kartu PVC**: dari web lewat dialog cetak browser, ukuran CR80 (85,6 × 54 mm) via CSS
   `@page`. Desain final menyusul (KRT-02).
-- **Komputer pos**: Windows 10/11 64-bit (OP-14), enkripsi disk aktif (OP-16).
+- **Komputer pos**: Windows 10/11 64-bit (D-98), enkripsi disk aktif (OP-16).
 
 ## Dependensi yang dibutuhkan
 
