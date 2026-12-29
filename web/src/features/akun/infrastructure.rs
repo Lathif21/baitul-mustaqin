@@ -4,7 +4,7 @@ use laravel::model::model;
 use laravel::prelude::*;
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
-use laravel::{cache, db};
+use laravel::{cache, db, hash};
 use serde::{Deserialize, Serialize};
 
 use crate::bersama::GalatPenyimpanan;
@@ -88,11 +88,60 @@ impl PemeriksaKredensial for KredensialFormulir<'_> {
     }
 
     async fn cari_id(&self, username: &Username) -> Result<Option<String>, GalatPenyimpanan> {
-        let username = username.nilai();
-        db::query!("SELECT id::text FROM pengguna WHERE username = {username}")
-            .scalar::<String>()
+        cari_id_pengguna(username).await
+    }
+}
+
+async fn cari_id_pengguna(username: &Username) -> Result<Option<String>, GalatPenyimpanan> {
+    let username = username.nilai();
+    db::query!("SELECT id::text FROM pengguna WHERE username = {username}")
+        .scalar::<String>()
+        .await
+        .map_err(GalatPenyimpanan::dari)
+}
+
+/// Login aplikasi pos (AUTH-06): rute API tidak punya sesi maupun guard, jadi password diperiksa
+/// langsung dengan hash bcrypt. Hanya Admin aktif yang dianggap akun yang boleh masuk; akun DPD
+/// dengan password benar diperlakukan seperti password salah agar role tidak bisa ditebak (D-53).
+pub struct KredensialAdminPos<'a> {
+    pub password: &'a Password,
+}
+
+/// Pengguna yang lolos pemeriksaan password lewat `KredensialAdminPos`.
+pub struct AdminPos(pub Pengguna);
+
+impl AkunMasuk for AdminPos {
+    fn id(&self) -> String {
+        self.0.id.to_string()
+    }
+
+    fn is_aktif(&self) -> bool {
+        self.0.aktif && self.0.is_admin()
+    }
+}
+
+impl PemeriksaKredensial for KredensialAdminPos<'_> {
+    type Akun = AdminPos;
+
+    async fn periksa(&self, username: &Username) -> Result<Option<AdminPos>, GalatPenyimpanan> {
+        let akun = Pengguna::query()
+            .filter(Pengguna::username.eq(username.nilai()))
+            .first()
             .await
-            .map_err(GalatPenyimpanan::dari)
+            .map_err(GalatPenyimpanan::dari)?;
+        let Some(akun) = akun else {
+            // Waktu jawaban setara dengan akun yang ada, agar keberadaan akun tidak bisa ditebak.
+            hash::make(self.password)
+                .await
+                .map_err(GalatPenyimpanan::dari)?;
+            return Ok(None);
+        };
+        let cocok = hash::check(self.password, &akun.password).await;
+        Ok(cocok.then_some(AdminPos(akun)))
+    }
+
+    async fn cari_id(&self, username: &Username) -> Result<Option<String>, GalatPenyimpanan> {
+        cari_id_pengguna(username).await
     }
 }
 

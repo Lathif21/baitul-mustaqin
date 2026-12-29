@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+@import '@baitul-mustaqin/ui/tema.css';
+
+@source '.';
+@source '../../packages/ui/src';
+
+@source not '../src-tauri';

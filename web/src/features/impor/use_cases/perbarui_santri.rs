@@ -6,7 +6,8 @@ use crate::features::impor::domain::{
     BarisNormal, HasilSimpan, RepositoriSimpanImpor, TandaLama, susun_santri,
 };
 use crate::features::santri::domain::{
-    GagalSimpanSantri, RepositoriSantriLama, RepositoriUrutanNomor, SantriLamaAda,
+    GagalSimpanSantri, RepositoriKunciDihapus, RepositoriSantriLama, RepositoriUrutanNomor,
+    SantriLamaAda,
 };
 use crate::features::wilayah::domain::RepositoriWilayah;
 
@@ -18,13 +19,14 @@ struct Pelengkapan<'a> {
     ada: &'a SantriLamaAda,
 }
 
-impl<W, R, D, S, I> SimpanBarisLama<W, R, D, S, I>
+impl<W, R, D, S, I, K> SimpanBarisLama<W, R, D, S, I, K>
 where
     W: RepositoriWilayah,
     R: RepositoriUrutanNomor,
     D: RepositoriDpd,
     S: RepositoriSantriLama,
     I: RepositoriSimpanImpor,
+    K: RepositoriKunciDihapus,
 {
     pub(super) async fn perbarui(
         &self,

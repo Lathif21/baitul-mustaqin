@@ -95,3 +95,95 @@ async fn lap_03_loker_terisi_dan_penitipan_dengan_barang(app: Application) -> la
     assert_eq!(jumlah.iter().sum::<u32>(), 3);
     Ok(())
 }
+
+/// Data pribadi dihapus atas permintaan (D-101): baris santri dikosongkan dan dihapus lunak.
+async fn hapus_data_pribadi() -> laravel::Result<()> {
+    laravel::db::query!(
+        "UPDATE santri SET nama = 'Data dihapus', deleted_at = now(),
+             data_pribadi_dihapus_at = now()"
+    )
+    .update()
+    .await?;
+    Ok(())
+}
+
+/// Santri digabung ke santri lain (D-72): hanya dihapus lunak.
+async fn gabungkan() -> laravel::Result<()> {
+    laravel::db::query!("UPDATE santri SET deleted_at = now()")
+        .update()
+        .await?;
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_102_laporan_pusat_menghitung_santri_dihapus_tanpa_nomor(
+    app: Application,
+) -> laravel::Result<()> {
+    santri_masuk(&app).await?;
+    hapus_data_pribadi().await?;
+
+    let isi = RepositoriLaporanPusatDatabase
+        .kedatangan(&minggu(2026, 12, 10)?.rentang())
+        .await?;
+
+    assert_eq!(isi.len(), 1);
+    assert_eq!(
+        (isi[0].nomor_santri.as_deref(), isi[0].nama.as_str()),
+        (None, "Data dihapus")
+    );
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_102_laporan_daerah_menghitung_santri_dihapus_tanpa_nomor(
+    app: Application,
+) -> laravel::Result<()> {
+    santri_masuk(&app).await?;
+    hapus_data_pribadi().await?;
+
+    let semua = santri_3507(None).await?;
+    let dalam = santri_3507(Some(minggu(2026, 12, 10)?.rentang())).await?;
+
+    assert_eq!((semua.len(), dalam.len()), (1, 1));
+    assert!(semua[0].nomor_santri.is_none() && dalam[0].nomor_santri.is_none());
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_102_laporan_penitipan_menghitung_santri_dihapus_tanpa_nomor(
+    app: Application,
+) -> laravel::Result<()> {
+    santri_masuk(&app).await?;
+    hapus_data_pribadi().await?;
+    let repositori = RepositoriLaporanPenitipanDatabase;
+
+    let loker = repositori.loker().await?;
+    let penitipan = repositori
+        .penitipan(&minggu(2026, 12, 10)?.rentang())
+        .await?;
+
+    let pemakai = loker[0]
+        .pemakai
+        .as_ref()
+        .map(|satu| satu.nomor_santri.clone());
+    assert_eq!(pemakai, Some(None));
+    assert_eq!(penitipan.len(), 1);
+    assert!(penitipan[0].nomor_santri.is_none());
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_102_santri_digabung_tetap_tidak_dihitung(app: Application) -> laravel::Result<()> {
+    santri_masuk(&app).await?;
+    gabungkan().await?;
+    let rentang = minggu(2026, 12, 10)?.rentang();
+
+    let pusat = RepositoriLaporanPusatDatabase.kedatangan(&rentang).await?;
+    let daerah = santri_3507(None).await?;
+    let penitipan = RepositoriLaporanPenitipanDatabase
+        .penitipan(&rentang)
+        .await?;
+
+    assert!(pusat.is_empty() && daerah.is_empty() && penitipan.is_empty());
+    Ok(())
+}

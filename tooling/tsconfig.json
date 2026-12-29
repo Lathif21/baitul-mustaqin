@@ -4,7 +4,7 @@
         "module": "ESNext",
         "moduleResolution": "bundler",
         "lib": ["ESNext"],
-        "types": ["node"],
+        "types": ["node", "mocha", "@wdio/globals/types", "@wdio/mocha-framework"],
         "strict": true,
         "noEmit": true,
         "isolatedModules": true,

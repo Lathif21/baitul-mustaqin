@@ -1,0 +1,7 @@
+{
+    "$schema": "../gen/schemas/desktop-schema.json",
+    "identifier": "default",
+    "description": "Jendela utama hanya memanggil perintah aplikasi pos sendiri, termasuk plugin fitur di dalam aplikasi (pembaruan, D-98; enkripsi, D-99). Perintah updater Tauri tidak dibuka untuk tampilan.",
+    "windows": ["main"],
+    "permissions": ["core:default", "pembaruan:default", "enkripsi:default"]
+}

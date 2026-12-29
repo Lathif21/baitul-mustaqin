@@ -25,12 +25,14 @@ impl RepositoriLaporanPusat for RepositoriLaporanPusatDatabase {
 async fn kedatangan(rentang: &RentangWaktu) -> laravel::Result<Vec<KedatanganPusat>> {
     let (awal, akhir) = (ke_timestamp(rentang.awal)?, ke_timestamp(rentang.akhir)?);
     let baris = db::query!(
-        "SELECT s.nomor_santri, s.nama, s.jenis_kelamin, s.jumlah_kedatangan_sebelumnya,
+        "SELECT CASE WHEN s.data_pribadi_dihapus_at IS NULL THEN s.nomor_santri END nomor_santri,
+                s.nama, s.jenis_kelamin, s.jumlah_kedatangan_sebelumnya,
                 kab.nama AS nama_kabkota, prov.nama AS nama_provinsi, k.waktu_masuk,
                 k.waktu_keluar, km.nomor AS nomor_kamar, (SELECT count(*) FROM kedatangan semua
                  WHERE semua.santri_id = k.santri_id AND semua.waktu_masuk <= k.waktu_masuk)
                  AS ke_di_sistem
-         FROM kedatangan k JOIN santri s ON s.id = k.santri_id AND s.deleted_at IS NULL
+         FROM kedatangan k JOIN santri s ON s.id = k.santri_id
+           AND (s.deleted_at IS NULL OR s.data_pribadi_dihapus_at IS NOT NULL)
          JOIN domisili d ON d.id = k.domisili_id JOIN wilayah kab ON kab.kode = d.kode_kabkota
          JOIN wilayah prov ON prov.kode = kab.kode_induk JOIN kamar km ON km.id = k.kamar_id
          WHERE k.waktu_masuk >= {awal} AND k.waktu_masuk < {akhir}

@@ -3,6 +3,7 @@
 // tidak boleh mengimpor Inertia atau API Tauri.
 export { default as IsianPilihan } from './IsianPilihan.vue';
 export { default as IsianTanggal } from './IsianTanggal.vue';
+export { default as NotifikasiScan } from './NotifikasiScan.vue';
 export type { Pilihan } from './pilihan';
 export {
     bacaTanggal,
@@ -27,3 +28,9 @@ export {
     type Ruang,
     type Ukuran,
 } from './bingkai-foto';
+export { ukuranAlamat, type UkuranAlamat } from './ukuran-alamat';
+export {
+    tampilanNotifikasi,
+    type NadaNotifikasi,
+    type TampilanNotifikasi,
+} from './notifikasi-scan';

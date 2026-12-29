@@ -1,7 +1,9 @@
 mod calon_duplikat;
 mod foto;
 mod gabung_santri;
+mod hapus_santri;
 mod kedatangan_sebelumnya;
+mod kunci_dihapus;
 mod lengkapi_nik;
 mod pencarian_santri;
 mod profil_santri;
@@ -10,6 +12,7 @@ mod repositori_santri;
 mod repositori_santri_lama;
 mod ringkasan_beranda;
 mod santri_lama_sama;
+mod ubah_santri;
 
 use laravel::db;
 
@@ -19,12 +22,15 @@ use crate::waktu::ke_date;
 
 pub use calon_duplikat::RepositoriCalonDuplikatDatabase;
 pub use foto::PenyimpanFotoDisk;
+pub use hapus_santri::RepositoriHapusSantriDatabase;
 pub use kedatangan_sebelumnya::RepositoriKedatanganSebelumnyaDatabase;
+pub use kunci_dihapus::RepositoriKunciDihapusDatabase;
 pub use lengkapi_nik::RepositoriLengkapiNikDatabase;
 pub use repositori_domisili::RepositoriDomisiliDatabase;
 pub use repositori_santri::RepositoriSantriDatabase;
 pub use repositori_santri_lama::RepositoriSantriLamaDatabase;
 pub use ringkasan_beranda::RepositoriRingkasanBerandaDatabase;
+pub use ubah_santri::RepositoriUbahSantriDatabase;
 
 use super::domain::{GagalAmbilUrutan, RepositoriUrutanNomor};
 

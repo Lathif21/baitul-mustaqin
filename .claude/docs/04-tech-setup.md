@@ -32,12 +32,14 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
 | Vitest / Playwright | 5.1.1 / 1.65.2 |
 | PostgreSQL | 18.7 |
-| Tauri | Belum dipasang; menyusul di Langkah 6 |
+| Tauri | 2.13 (rusqlite 0.43 bundled, D-90) |
 
 Toolchain Rust di Windows: `stable-x86_64-pc-windows-msvc` butuh Visual Studio Build Tools (C++),
 yang memerlukan persetujuan administrator. Sampai terpasang, PC pengembangan memakai
-`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Tauri di Langkah 6
-memakai MSVC. CI memakai Linux.
+`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Di gnullvm, `tauri dev`
+(debug) butuh `WebView2Loader.dll` disalin dari `~/.cargo/build/baitul-mustaqin/debug/` ke
+`target/debug/` (hanya untuk dev; MSVC menautkannya statis). CI memakai Linux dengan WebKitGTK
+(`libwebkit2gtk-4.1-dev`, `librsvg2-dev`) agar crate pos ikut ter-build.
 
 ## Struktur repositori
 
@@ -119,6 +121,7 @@ dalam transaksi lain ia menjadi savepoint.
 | `Laporan` | Pembuat file Excel | web | LAP |
 | `Log` | Pencatatan dan penghapusan 6 bulan | web, pos | LOG |
 | `Sinkron` | API pos: tarik data, terima aksi perangkat | web, pos | OFF |
+| `Pembaruan` | Rilis pos di server, cek dan pasang pembaruan di pos | web, pos | OP-15 |
 
 ### Aplikasi pos (Tauri)
 
@@ -167,7 +170,12 @@ santri, validasi NIK, izin, impor, laporan.
   perangkat (AUTH-05, D-76). `GET /tarik/{tabel}?cursor=` (cursor `<mikrodetik>_<uuid>`, 1000 baris,
   baris yang berubah kurang dari 5 detik lalu ditahan), `GET /santri/{id}`, `GET /santri/{id}/foto`,
   `POST /aksi` (`{ "aksi": [...] }`, paling banyak 50; balasan `{ "hasil": [{ id, status, kode?,
-  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`).
+  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`), `GET /perangkat`
+  (D-76), dan `POST /masuk` (login Admin di pos, balasan `{ pengguna_id, nama_tampilan }` atau 422
+  `kredensial_salah`/`akun_terkunci`, D-93), `GET /pembaruan/{target}/{arch}/{versi}` (manifest
+  updater Tauri `{ version, notes, url, signature }`, atau 204 bila tidak ada versi lebih baru) dan
+  `GET /pembaruan/unduh/{versi}` (installer dari disk privat `pos-rilis/<versi>/`; versi yang bukan
+  `MAYOR.MINOR.PATCH` dibalas 404, D-98).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
   Jenis aksi: `jenis_barang_baru` (D-78), `scan_masuk` dan `scan_keluar` (D-79).
@@ -176,11 +184,11 @@ santri, validasi NIK, izin, impor, laporan.
 
 - **Scanner QR**: 2D/imager USB dalam mode keyboard yang mengirim Enter di akhir. Halaman scan
   aplikasi pos menjaga fokus pada input scan.
-- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Usulan OP-12: Rust mengirim
-  perintah ESC/POS langsung lewat USB tanpa dialog; dialog cetak webview sebagai cadangan.
+- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Rust mengirim perintah ESC/POS
+  tanpa dialog ke printer yang dibagikan di Windows dengan nama `STRUK` (D-96).
 - **Printer kartu PVC**: dari web lewat dialog cetak browser, ukuran CR80 (85,6 × 54 mm) via CSS
   `@page`. Desain final menyusul (KRT-02).
-- **Komputer pos**: Windows 10/11 64-bit (OP-14), enkripsi disk aktif (OP-16).
+- **Komputer pos**: Windows 10/11 64-bit (D-98), BitLocker aktif (D-99).
 
 ## Dependensi yang dibutuhkan
 
@@ -192,9 +200,14 @@ didaftarkan di `[workspace.dependencies]` root (D-50).
   (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
   perangkat, D-76), `rust_xlsxwriter` (penulis `.xlsx` laporan, D-88), `qrcode` (QR code SVG untuk
   kartu) (terpasang).
-- Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
-  klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
-- JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
+- Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); `jiff`, `serde_json`,
+  `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
+  D-93, D-94); `tauri-plugin-updater` (`native-tls`, tanpa fitur bawaan) untuk pembaruan dari
+  server sendiri (D-98, terpasang). ESC/POS
+  ke printer struk tanpa dependensi tambahan (printer berbagi Windows, D-96).
+- JavaScript: Vitest, Playwright, WebdriverIO 10 dan `edgedriver` untuk tes e2e pos (terpasang,
+  D-97; `tauri-driver` dipasang per komputer), pembuat QR untuk pratinjau bila perlu, crop foto
+  (atau canvas).
 
 ## Lingkungan
 

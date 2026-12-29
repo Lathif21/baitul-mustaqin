@@ -37,6 +37,8 @@ daftar_aksi! {
     AkunDiaktifkan => "akun_diaktifkan",
     PasswordDireset => "password_direset",
     SantriDibuat => "santri_dibuat",
+    SantriDiubah => "santri_diubah",
+    DataSantriDihapus => "data_santri_dihapus",
     DomisiliDipindah => "domisili_dipindah",
     AlamatDikoreksi => "alamat_dikoreksi",
     KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
@@ -115,6 +117,16 @@ impl KonteksAksi {
         Self {
             waktu,
             pengguna_id: Some(pengguna_id.to_owned()),
+            sumber: Sumber::Pos,
+            perangkat_id: Some(perangkat_id.to_owned()),
+        }
+    }
+
+    /// Login di aplikasi pos sebelum pelakunya diketahui (AUTH-06): sumber pos dan perangkatnya.
+    pub fn tamu_pos(waktu: SystemTime, perangkat_id: &str) -> Self {
+        Self {
+            waktu,
+            pengguna_id: None,
             sumber: Sumber::Pos,
             perangkat_id: Some(perangkat_id.to_owned()),
         }

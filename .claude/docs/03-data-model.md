@@ -87,7 +87,8 @@ token disimpan di tabel ini.
 | perlu_cek_kedatangan | boolean | IMP-05 / OP-09; dihapus saat Admin menyimpan jumlah kedatangan sebelumnya (D-63) |
 | persetujuan_at, persetujuan_oleh | timestamptz null, uuid FK pengguna null | PRIV-02; CHECK keduanya terisi atau keduanya null |
 | nomor_lama, jenis_identitas_lama, nomor_identitas_lama | text null | Referensi data lama |
-| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`); santri yang digabung (D-72) |
+| deleted_at | timestamptz null | Hapus lunak (`SoftDeletes`); santri yang digabung (D-72) atau yang data pribadinya dihapus (D-101) |
+| data_pribadi_dihapus_at | timestamptz null | Data pribadi dihapus atas permintaan (D-101); CHECK hanya terisi bila `deleted_at` terisi |
 
 Indeks: `lower(nama), tanggal_lahir` untuk SAN-03; `tanggal_lahir` untuk pencarian sebagian nama
 (D-61); `dpd_pendaftar_id`; `btrim(nomor_lama)` parsial untuk santri aktif ber-nomor lama
@@ -239,6 +240,11 @@ simpan, PRIV-05, D-71), `status` enum `terbaca` (belum dibuatkan santri), `baru`
 `gagal` (`pesan` berisi kode alasan, wajib), `perlu_cek` (`pesan` berisi kode alasan dipisah koma,
 D-70), `pesan`, `santri_id` null.
 
+**kunci_santri_dihapus**: `sidik` bytea primary key (HMAC-SHA256 dengan kunci aplikasi dari kunci
+pencocokan D-71 santri yang data pribadinya dihapus), `created_at`. Tanpa ID santri dan tanpa
+isian lain; disimpan selama aplikasi dipakai agar impor ulang tidak membuat santri itu kembali
+(D-103). CHECK panjang sidik 32 byte. Mengganti `APP_KEY` membuat sidik lama tidak cocok lagi.
+
 **pencocokan_kabkota**: `id` uuid, `teks_asli` text unik (huruf besar, tanda baca menjadi spasi,
 spasi dirapikan), `kode_kabkota` FK wilayah null (null = masih di antrean manual), `diputuskan_oleh`
 FK pengguna null (null = otomatis; CHECK: keputusan Admin selalu berkode). Satu keputusan berlaku
@@ -267,18 +273,21 @@ Indeks: `waktu` (penghapusan dan urutan), (`pengguna_id`, `waktu`), (`aksi`, `wa
 
 ## Database lokal aplikasi pos (SQLite)
 
-Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/`. ID dan nama kolom sama dengan
-tabel server agar pemetaan sinkron sederhana.
+Dikelola Rust dengan migrasi sendiri di `pos/src-tauri/migrations/` (pertama:
+`0001_buat_tabel_lokal`, D-90; `0002_pengaturan_perangkat`, D-93; `0003_santri_id_antrean_aksi`). ID dan nama kolom sama dengan API tarik (misalnya
+`jumlah_kedatangan_sistem`, `keluar_terakhir_at`) agar pemetaan sinkron sederhana. Tabel STRICT;
+waktu disimpan sebagai teks RFC 3339 UTC.
 
 | Tabel | Isi |
 | --- | --- |
-| `santri_ringkas` | id, nomor santri, nama, jenis kelamin, tanggal lahir, status NIK, jumlah kedatangan sebelumnya, jumlah kedatangan di sistem, waktu keluar terakhir |
+| `santri_ringkas` | id, nomor santri, nama, jenis kelamin, tanggal lahir, status NIK (tanpa NIK, D-91), jumlah kedatangan sebelumnya, jumlah kedatangan di sistem, waktu keluar terakhir |
 | `foto_santri` | id santri, file foto; hanya santri dengan izin aktif atau kedatangan aktif (PRIV-06) |
 | `izin_aktif` | id, santri, kedaluwarsa |
 | `kedatangan_aktif` | kedatangan yang belum keluar, termasuk yang dibuat lokal |
 | `penitipan_aktif`, `barang_titipan` | penitipan yang belum diambil beserta barangnya |
-| `kamar`, `loker`, `jenis_barang` | master data |
-| `antrean_aksi` | aksi perangkat berurutan yang belum diterima server |
+| `kamar`, `loker`, `jenis_barang` | master data; alias jenis barang dari server langsung diterapkan ke ID final, tanpa tabel alias (D-92) |
+| `antrean_aksi` | aksi perangkat berurutan yang belum diterima server; kolom lokal `santri_id` (boleh kosong, tidak dikirim) menunjuk santri yang ditarik ulang bila aksi ditolak (D-93) |
 | `perlu_ditinjau` | aksi yang ditolak server beserta alasannya |
-| `sesi_lokal` | hash verifikasi login offline per akun dan batas berlakunya (OP-13) |
+| `sesi_lokal` | per akun Admin: username, nama tampilan, hash argon2id untuk login offline, batas berlaku 7 hari, jumlah gagal, dan kunci 15 menit (OP-13, D-93); baris yang lewat batas berlaku dihapus pada percobaan login berikutnya |
+| `pengaturan_perangkat` | satu baris: alamat server, ID dan nama perangkat, waktu sinkron terakhir; token perangkat tidak di sini, melainkan di Windows Credential Manager (D-93) |
 | `status_sinkron` | cursor `updated_at` terakhir per tabel |

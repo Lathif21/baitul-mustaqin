@@ -13,9 +13,15 @@ pub mod memori_calon_duplikat;
 #[cfg(test)]
 pub mod memori_domisili;
 #[cfg(test)]
+pub mod memori_hapus_santri;
+#[cfg(test)]
 pub mod memori_kedatangan;
+#[cfg(test)]
+pub mod memori_kunci_dihapus;
 #[cfg(test)]
 pub mod memori_lengkapi_nik;
 #[cfg(test)]
 pub mod memori_santri_lama;
+#[cfg(test)]
+pub mod memori_ubah_santri;
 pub mod use_cases;

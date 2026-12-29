@@ -1,0 +1,35 @@
+[package]
+name = "pos"
+version = "0.1.0"
+description = "Aplikasi pos pusat Baitul Mustaqin"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pos"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pos"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+aturan = { path = "../../crates/aturan" }
+argon2.workspace = true
+jiff.workspace = true
+keyring.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tauri-plugin-updater.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true
