@@ -133,6 +133,8 @@ AC-nya.
 - [x] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, D-99):
       ubah data santri (D-100), hapus data pribadi atas permintaan (D-101), peringatan
       BitLocker di pos (D-99).
+- [ ] Laporan menghitung santri yang data pribadinya dihapus tanpa identitas (D-102).
+- [ ] Impor ulang tidak membuat kembali santri yang data pribadinya dihapus (D-103).
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
       D-96), komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
