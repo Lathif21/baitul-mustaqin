@@ -243,7 +243,7 @@ D-70), `pesan`, `santri_id` null.
 **kunci_santri_dihapus**: `sidik` bytea primary key (HMAC-SHA256 dengan kunci aplikasi dari kunci
 pencocokan D-71 santri yang data pribadinya dihapus), `created_at`. Tanpa ID santri dan tanpa
 isian lain; disimpan selama aplikasi dipakai agar impor ulang tidak membuat santri itu kembali
-(D-103).
+(D-103). CHECK panjang sidik 32 byte. Mengganti `APP_KEY` membuat sidik lama tidak cocok lagi.
 
 **pencocokan_kabkota**: `id` uuid, `teks_asli` text unik (huruf besar, tanda baca menjadi spasi,
 spasi dirapikan), `kode_kabkota` FK wilayah null (null = masih di antrean manual), `diputuskan_oleh`
