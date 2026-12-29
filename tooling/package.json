@@ -9,7 +9,7 @@
         "e2e:pos": "wdio run wdio.pos.conf.ts"
     },
     "devDependencies": {
-        "@playwright/test": "^1.65.2",
+        "@playwright/test": "^1.66.1",
         "@types/mocha": "^10.0.10",
         "@types/node": "^22.13.5",
         "@wdio/cli": "^10.2.0",
