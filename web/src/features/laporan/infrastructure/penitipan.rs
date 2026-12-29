@@ -35,11 +35,14 @@ impl RepositoriLaporanPenitipan for RepositoriLaporanPenitipanDatabase {
 
 async fn loker() -> laravel::Result<Vec<BarisLoker>> {
     let baris = db::query!(
-        "SELECT l.kode, l.jenis_kelamin, s.nomor_santri, s.nama
+        "SELECT l.kode, l.jenis_kelamin, s.nama,
+                CASE WHEN s.data_pribadi_dihapus_at IS NULL THEN s.nomor_santri END
+                    AS nomor_santri
          FROM loker l
          LEFT JOIN penitipan p ON p.loker_id = l.id AND p.diambil_at IS NULL
          LEFT JOIN kedatangan k ON k.id = p.kedatangan_id
-         LEFT JOIN santri s ON s.id = k.santri_id AND s.deleted_at IS NULL
+         LEFT JOIN santri s ON s.id = k.santri_id
+           AND (s.deleted_at IS NULL OR s.data_pribadi_dihapus_at IS NOT NULL)
          ORDER BY l.kode, p.dititipkan_at"
     )
     .select()
@@ -60,11 +63,14 @@ fn baca_loker(baris: &AnyRow) -> laravel::Result<BarisLoker> {
 async fn penitipan(rentang: &RentangWaktu) -> laravel::Result<Vec<PenitipanLaporan>> {
     let (awal, akhir) = (ke_timestamp(rentang.awal)?, ke_timestamp(rentang.akhir)?);
     let baris = db::query!(
-        "SELECT p.id::text AS id, s.nomor_santri, s.nama, l.kode AS kode_loker, p.dititipkan_at,
+        "SELECT p.id::text AS id, s.nama, l.kode AS kode_loker, p.dititipkan_at,
+                CASE WHEN s.data_pribadi_dihapus_at IS NULL THEN s.nomor_santri END
+                    AS nomor_santri,
                 p.diambil_at, p.cara_ambil::text AS cara_ambil
          FROM penitipan p JOIN loker l ON l.id = p.loker_id
          JOIN kedatangan k ON k.id = p.kedatangan_id
-         JOIN santri s ON s.id = k.santri_id AND s.deleted_at IS NULL
+         JOIN santri s ON s.id = k.santri_id
+           AND (s.deleted_at IS NULL OR s.data_pribadi_dihapus_at IS NOT NULL)
          WHERE p.dititipkan_at >= {awal} AND p.dititipkan_at < {akhir}
          ORDER BY p.dititipkan_at, p.id"
     )
