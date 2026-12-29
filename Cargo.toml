@@ -9,7 +9,7 @@ publish = false
 
 [workspace.dependencies]
 # Versi framework dikunci; dinaikkan hanya dengan sengaja (D-50).
-laravel-rust = { version = "=0.2.0", default-features = false, features = [
+laravel-rust = { version = "=0.5.0", default-features = false, features = [
     "inertia",
     "minijinja",
     "database-postgres",
