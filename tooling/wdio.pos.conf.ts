@@ -20,7 +20,9 @@ async function siapkan(): Promise<void> {
     const data = await siapkanDataWeb(alamatWeb);
     process.env.E2E_POS_ALAMAT_SERVER = alamatWeb;
     process.env.E2E_POS_TOKEN = data.token;
-    process.env.E2E_POS_NOMOR_SANTRI = data.nomorSantri;
+    for (const [santri, nomor] of Object.entries(data.nomor)) {
+        process.env[`E2E_POS_NOMOR_${santri.toUpperCase()}`] = nomor;
+    }
     process.env.E2E_POS_KAMAR = data.kamar;
     siapkanLingkunganPos();
     await jalankanTauriDriver();

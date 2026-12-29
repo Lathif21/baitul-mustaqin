@@ -20,7 +20,7 @@ yang berlaku untuk keduanya.
 - **PRIV-04** Foto hanya bisa diambil oleh pengguna yang sedang login dan berhak atas santri itu,
   atau oleh perangkat terdaftar untuk santri dengan izin aktif atau kedatangan aktif.
 - **PRIV-05** Data mentah file impor dihapus setelah batch impor dinyatakan selesai.
-- **PRIV-06** Data santri di perangkat pos dilindungi sesuai OP-16; foto yang tidak lagi dibutuhkan
+- **PRIV-06** Data santri di perangkat pos dilindungi sesuai D-99; foto yang tidak lagi dibutuhkan
   (tidak ada izin aktif dan kedatangan aktif) dihapus dari perangkat saat sinkronisasi.
 
 ## AUTH · Akun dan akses

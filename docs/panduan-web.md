@@ -1,7 +1,7 @@
 # Panduan singkat aplikasi web Baitul Mustaqin
 
 Untuk Admin pusat dan pengurus DPD. Panduan ini membahas aplikasi web saja; aplikasi pos (scan di
-pos pusat) menyusul.
+pos pusat) ada di `panduan-pos.md`.
 
 ## 1. Masuk dan keluar
 

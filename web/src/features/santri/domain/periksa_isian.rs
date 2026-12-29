@@ -15,29 +15,70 @@ const RW_TIDAK_VALID: GalatBidang = GalatBidang::kode(BidangSantri::Rw, "rw_tida
 const PERSETUJUAN_WAJIB: GalatBidang =
     GalatBidang::kode(BidangSantri::Persetujuan, "persetujuan_wajib");
 
+/// Nama, tempat dan tanggal lahir, serta kontak: diperiksa sama saat daftar dan ubah (D-100).
+pub struct IsianIdentitas<'a> {
+    pub nama: &'a str,
+    pub tempat_lahir: &'a str,
+    pub tanggal_lahir: Tanggal,
+    pub no_hp: &'a str,
+    pub email: Option<&'a str>,
+}
+
+/// Identitas yang sudah rapi.
+pub struct IdentitasSah {
+    pub nama: String,
+    pub tempat_lahir: String,
+    pub kontak: Kontak,
+}
+
 /// Pemeriksaan isian tanpa data lain (SAN-01); semua kesalahan dikembalikan sekaligus.
 pub fn periksa_isian(
     data: &DataSantriBaru,
     hari_ini: Tanggal,
 ) -> Result<IsianSah, Vec<GalatBidang>> {
     let mut p = Pemeriksa::default();
-    let (nama, tempat_lahir) = p.identitas(data, hari_ini);
-    let kontak = p.kontak(data);
+    let isian = identitas_pendaftaran(data);
+    let (nama, tempat_lahir) = p.identitas(&isian, hari_ini);
+    let kontak = p.kontak(&isian);
     let alamat = p.alamat(&data.domisili);
     if !data.persetujuan {
         p.galat.push(PERSETUJUAN_WAJIB);
     }
     match kontak {
-        Some(kontak) if p.galat.is_empty() => {
-            let pekerjaan = teks_opsional(data.pekerjaan.as_deref());
-            Ok(IsianSah {
-                nama,
-                tempat_lahir,
-                kontak,
-                pekerjaan,
-                alamat,
-            })
-        }
+        Some(kontak) if p.galat.is_empty() => Ok(IsianSah {
+            nama,
+            tempat_lahir,
+            kontak,
+            pekerjaan: teks_opsional(data.pekerjaan.as_deref()),
+            alamat,
+        }),
+        Some(_) | None => Err(p.galat),
+    }
+}
+
+fn identitas_pendaftaran(data: &DataSantriBaru) -> IsianIdentitas<'_> {
+    IsianIdentitas {
+        nama: &data.nama,
+        tempat_lahir: &data.tempat_lahir,
+        tanggal_lahir: data.tanggal_lahir,
+        no_hp: &data.no_hp,
+        email: data.email.as_deref(),
+    }
+}
+
+/// Identitas dan kontak saja (D-100); semua kesalahan dikembalikan sekaligus.
+pub fn periksa_identitas(
+    isian: &IsianIdentitas<'_>,
+    hari_ini: Tanggal,
+) -> Result<IdentitasSah, Vec<GalatBidang>> {
+    let mut p = Pemeriksa::default();
+    let (nama, tempat_lahir) = p.identitas(isian, hari_ini);
+    match p.kontak(isian) {
+        Some(kontak) if p.galat.is_empty() => Ok(IdentitasSah {
+            nama,
+            tempat_lahir,
+            kontak,
+        }),
         Some(_) | None => Err(p.galat),
     }
 }
@@ -60,10 +101,10 @@ struct Pemeriksa {
 
 impl Pemeriksa {
     /// Nama dan tempat lahir wajib; tanggal lahir tidak boleh setelah hari ini.
-    fn identitas(&mut self, data: &DataSantriBaru, hari_ini: Tanggal) -> (String, String) {
-        let nama = self.wajib(&data.nama, NAMA_WAJIB);
-        let tempat_lahir = self.wajib(&data.tempat_lahir, TEMPAT_LAHIR_WAJIB);
-        if data.tanggal_lahir > hari_ini {
+    fn identitas(&mut self, isian: &IsianIdentitas<'_>, hari_ini: Tanggal) -> (String, String) {
+        let nama = self.wajib(isian.nama, NAMA_WAJIB);
+        let tempat_lahir = self.wajib(isian.tempat_lahir, TEMPAT_LAHIR_WAJIB);
+        if isian.tanggal_lahir > hari_ini {
             self.galat.push(LAHIR_DI_MASA_DEPAN);
         }
         (nama, tempat_lahir)
@@ -78,10 +119,10 @@ impl Pemeriksa {
     }
 
     /// Email boleh kosong; email yang salah dicatat.
-    fn kontak(&mut self, data: &DataSantriBaru) -> Option<Kontak> {
-        let no_hp = NoHp::dari(&data.no_hp);
+    fn kontak(&mut self, isian: &IsianIdentitas<'_>) -> Option<Kontak> {
+        let no_hp = NoHp::dari(isian.no_hp);
         let no_hp = no_hp.map_err(|g| self.galat.push(GalatBidang::baru(BidangSantri::NoHp, &g)));
-        let email = teks_opsional(data.email.as_deref()).map(|isi| Email::dari(&isi));
+        let email = teks_opsional(isian.email).map(|isi| Email::dari(&isi));
         let email = email.transpose().map_err(|g| {
             self.galat.push(GalatBidang::baru(BidangSantri::Email, &g));
         });
@@ -109,7 +150,7 @@ impl Pemeriksa {
     }
 }
 
-fn teks_opsional(isian: Option<&str>) -> Option<String> {
+pub(super) fn teks_opsional(isian: Option<&str>) -> Option<String> {
     isian
         .map(str::trim)
         .filter(|isi| !isi.is_empty())

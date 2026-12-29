@@ -35,6 +35,7 @@ const props = defineProps<{
     };
     bolehUbahKedatangan: boolean;
     bolehCetakKartu: boolean;
+    bolehUbahData: boolean;
     izin: Izin;
 }>();
 
@@ -107,6 +108,20 @@ const data = computed(() => props.santri.dataDiri);
                         class="tombol tombol-garis tombol-kecil"
                     >
                         Koreksi alamat
+                    </Link>
+                    <Link
+                        v-if="bolehUbahData"
+                        :href="`/santri/${santri.id}/ubah`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
+                        Ubah data
+                    </Link>
+                    <Link
+                        v-if="bolehUbahData"
+                        :href="`/santri/${santri.id}/hapus`"
+                        class="tombol tombol-garis tombol-kecil"
+                    >
+                        Hapus data pribadi
                     </Link>
                     <Link
                         v-if="bolehCetakKartu"

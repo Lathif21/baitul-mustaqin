@@ -33,6 +33,7 @@ pub async fn show(
             "santri" => props_profil(&profil, &riwayat)?,
             "bolehUbahKedatangan" => pengguna.is_admin(),
             "bolehCetakKartu" => pengguna.is_admin(),
+            "bolehUbahData" => pengguna.is_admin(),
             "izin" => props_izin_santri(&izin)?,
         },
     ))

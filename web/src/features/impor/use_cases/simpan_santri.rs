@@ -9,7 +9,8 @@ use crate::features::impor::domain::{
 };
 use crate::features::nik::domain::Nik;
 use crate::features::santri::domain::{
-    GagalSimpanSantri, GagalSusunNomor, NomorSantri, RepositoriSantriLama, RepositoriUrutanNomor,
+    GagalSimpanSantri, GagalSusunNomor, NomorSantri, RepositoriKunciDihapus, RepositoriSantriLama,
+    RepositoriUrutanNomor,
 };
 use crate::features::santri::use_cases::{BuatNomorSantri, GagalBuatNomor};
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
@@ -58,27 +59,30 @@ impl From<GagalBuatNomor> for GagalSimpanImpor {
 }
 
 /// Adaptor penyimpan baris, dikelompokkan agar konstruktor tetap satu parameter.
-pub struct PortSimpanBaris<W, R, D, S, I> {
+pub struct PortSimpanBaris<W, R, D, S, I, K> {
     pub wilayah: W,
     pub nomor: BuatNomorSantri<R>,
     pub dpd: D,
     pub santri: S,
     pub impor: I,
+    /// Kunci santri yang data pribadinya dihapus (D-103).
+    pub kunci: K,
 }
 
-pub struct SimpanBarisLama<W, R, D, S, I> {
-    port: PortSimpanBaris<W, R, D, S, I>,
+pub struct SimpanBarisLama<W, R, D, S, I, K> {
+    port: PortSimpanBaris<W, R, D, S, I, K>,
 }
 
-impl<W, R, D, S, I> SimpanBarisLama<W, R, D, S, I>
+impl<W, R, D, S, I, K> SimpanBarisLama<W, R, D, S, I, K>
 where
     W: RepositoriWilayah,
     R: RepositoriUrutanNomor,
     D: RepositoriDpd,
     S: RepositoriSantriLama,
     I: RepositoriSimpanImpor,
+    K: RepositoriKunciDihapus,
 {
-    pub fn new(port: PortSimpanBaris<W, R, D, S, I>) -> Self {
+    pub fn new(port: PortSimpanBaris<W, R, D, S, I, K>) -> Self {
         Self { port }
     }
 
@@ -109,6 +113,9 @@ where
     /// Baris yang sama dengan santri dari impor sebelumnya melengkapi santri itu (IMP-07).
     async fn simpan(&self, baris: &BarisBerkabkota<'_>) -> Result<HasilSimpan, GagalSimpanImpor> {
         let kunci = kunci_baris(baris.normal);
+        if self.port.kunci.is_dihapus(&kunci).await? {
+            return Ok(HasilSimpan::Gagal(AlasanGagal::DataPribadiDihapus));
+        }
         if let Some(ada) = self.port.santri.cari_sama(&kunci).await? {
             return self.perbarui(baris, &ada).await;
         }

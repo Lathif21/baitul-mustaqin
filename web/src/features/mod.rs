@@ -8,6 +8,7 @@ pub mod kedatangan;
 pub mod laporan;
 pub mod log;
 pub mod nik;
+pub mod pembaruan;
 pub mod penitipan;
 pub mod santri;
 pub mod sinkron;

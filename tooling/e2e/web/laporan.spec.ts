@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD_DPD, buatAkunDpd, masuk, masukSebagaiAdmin, pilihDariDaftar } from './bantuan';
+import {
+    PASSWORD_DPD,
+    buatAkunDpd,
+    keluar,
+    masuk,
+    masukSebagaiAdmin,
+    pilihDariDaftar,
+} from './bantuan';
 
 /** Akhiran unik per jalan, karena database e2e tidak dikosongkan di antara jalan. */
 const AKHIRAN = Date.now().toString(36);
@@ -37,7 +44,7 @@ async function masukSebagaiDpdBaru(page: Page): Promise<void> {
     await masukSebagaiAdmin(page);
     await page.getByRole('link', { name: 'Kelola akun' }).click();
     await buatAkunDpd(page, username);
-    await page.getByRole('button', { name: 'Keluar' }).click();
+    await keluar(page);
     await masuk(page, username, PASSWORD_DPD);
     await page.waitForURL((alamat) => alamat.pathname === '/');
 }

@@ -9,7 +9,7 @@ use crate::bersama::Tanggal;
 use crate::features::dpd::infrastructure::RepositoriDpdDatabase;
 use crate::features::impor::use_cases::{PortSimpanBaris, SimpanBarisLama, SimpanBatchImpor};
 use crate::features::santri::infrastructure::{
-    RepositoriSantriLamaDatabase, RepositoriUrutanNomorDatabase,
+    RepositoriKunciDihapusDatabase, RepositoriSantriLamaDatabase, RepositoriUrutanNomorDatabase,
 };
 use crate::features::santri::use_cases::BuatNomorSantri;
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
@@ -23,6 +23,7 @@ type PenyimpanBaris = SimpanBarisLama<
     RepositoriDpdDatabase,
     RepositoriSantriLamaDatabase,
     RepositoriImporDatabase,
+    RepositoriKunciDihapusDatabase,
 >;
 
 fn penyimpan_baris() -> PenyimpanBaris {
@@ -32,6 +33,7 @@ fn penyimpan_baris() -> PenyimpanBaris {
         dpd: RepositoriDpdDatabase,
         santri: RepositoriSantriLamaDatabase,
         impor: RepositoriImporDatabase,
+        kunci: RepositoriKunciDihapusDatabase,
     })
 }
 
