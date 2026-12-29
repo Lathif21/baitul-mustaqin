@@ -6,6 +6,7 @@ fn santri() -> SantriUntukHapus {
         is_kedatangan_aktif: false,
         is_penitipan_aktif: false,
         foto_path: None,
+        kunci: KunciSantriLama::dari(None, "Santri Uji", None),
     }
 }
 

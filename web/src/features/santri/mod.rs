@@ -17,6 +17,8 @@ pub mod memori_hapus_santri;
 #[cfg(test)]
 pub mod memori_kedatangan;
 #[cfg(test)]
+pub mod memori_kunci_dihapus;
+#[cfg(test)]
 pub mod memori_lengkapi_nik;
 #[cfg(test)]
 pub mod memori_santri_lama;

@@ -12,7 +12,9 @@ use serde_json::json;
 use crate::features::akun::infrastructure::Pengguna;
 use crate::features::log::infrastructure::RepositoriLogDatabase;
 use crate::features::santri::domain::{PenghalangHapus, PenyimpanFoto};
-use crate::features::santri::infrastructure::{PenyimpanFotoDisk, RepositoriHapusSantriDatabase};
+use crate::features::santri::infrastructure::{
+    PenyimpanFotoDisk, RepositoriHapusSantriDatabase, RepositoriKunciDihapusDatabase,
+};
 use crate::features::santri::use_cases::{GagalHapusSantri, HapusDataPribadi};
 use crate::http::cakupan::cakupan_untuk;
 use crate::http::handlers::domisili_santri::profil_atau_404;
@@ -37,7 +39,11 @@ pub async fn store(
     Params(id): Params<Uuid>,
 ) -> laravel::Result<Redirect> {
     let (id, konteks) = (id.to_string(), konteks_oleh(&pengguna));
-    let hapus = HapusDataPribadi::new(RepositoriHapusSantriDatabase, RepositoriLogDatabase);
+    let hapus = HapusDataPribadi::new(
+        RepositoriHapusSantriDatabase,
+        RepositoriKunciDihapusDatabase,
+        RepositoriLogDatabase,
+    );
     let hasil = db::transaction(async |_| Ok(hapus.jalankan(&id, &konteks).await?)).await;
     let hasil = hasil.map_err(galat_hapus)?;
     if let Some(foto) = hasil.foto_lama {

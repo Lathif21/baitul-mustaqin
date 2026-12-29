@@ -6466,6 +6466,7 @@ version = "0.1.0"
 dependencies = [
  "aturan",
  "calamine",
+ "hmac",
  "jiff 1.1.0",
  "laravel-rust",
  "qrcode",

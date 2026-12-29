@@ -17,6 +17,7 @@ mod periksa_isian;
 mod profil;
 mod ringkasan_beranda;
 mod santri_lama;
+mod sidik_dihapus;
 mod ubah_data;
 
 use std::future::Future;
@@ -63,6 +64,7 @@ pub use ringkasan_beranda::{
 pub use santri_lama::{
     DomisiliLama, IdentitasLama, KunciSantriLama, SantriLamaAda, SantriLamaBaru,
 };
+pub use sidik_dihapus::{RepositoriKunciDihapus, isi_sidik};
 pub use ubah_data::{DataSantriDiubah, SantriUntukUbah, UbahanSah, UbahanSantri, periksa_ubahan};
 
 #[derive(Debug, thiserror::Error)]

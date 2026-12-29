@@ -4,7 +4,9 @@
 
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::log::domain::{Aksi, Entitas, EntriLog, KonteksAksi, PencatatAktivitas};
-use crate::features::santri::domain::{PenghalangHapus, RepositoriHapusSantri, periksa_hapus};
+use crate::features::santri::domain::{
+    PenghalangHapus, RepositoriHapusSantri, RepositoriKunciDihapus, periksa_hapus,
+};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalHapusSantri {
@@ -32,18 +34,20 @@ pub struct HasilHapusSantri {
     pub foto_lama: Option<String>,
 }
 
-pub struct HapusDataPribadi<R, L> {
+pub struct HapusDataPribadi<R, K, L> {
     santri: R,
+    kunci: K,
     log: L,
 }
 
-impl<R, L> HapusDataPribadi<R, L>
+impl<R, K, L> HapusDataPribadi<R, K, L>
 where
     R: RepositoriHapusSantri,
+    K: RepositoriKunciDihapus,
     L: PencatatAktivitas,
 {
-    pub fn new(santri: R, log: L) -> Self {
-        Self { santri, log }
+    pub fn new(santri: R, kunci: K, log: L) -> Self {
+        Self { santri, kunci, log }
     }
 
     pub async fn jalankan(
@@ -54,6 +58,8 @@ where
         let santri = self.santri.untuk_hapus(santri_id, konteks.waktu).await?;
         let santri = santri.ok_or(GagalHapusSantri::SantriTidakDitemukan)?;
         periksa_hapus(&santri)?;
+        // D-103: kunci impor disimpan sebelum datanya hilang, di transaksi yang sama.
+        self.kunci.simpan(&santri.kunci).await?;
         self.santri.hapus_data_pribadi(santri_id).await?;
         let entitas = Some(Entitas::santri(santri_id));
         let entri = EntriLog::baru(konteks, Aksi::DataSantriDihapus, entitas);

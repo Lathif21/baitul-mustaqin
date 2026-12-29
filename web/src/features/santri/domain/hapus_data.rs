@@ -5,6 +5,7 @@ use std::future::Future;
 use std::time::SystemTime;
 
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
+use crate::features::santri::domain::KunciSantriLama;
 
 /// Keadaan santri yang menentukan boleh tidaknya datanya dihapus.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -13,6 +14,8 @@ pub struct SantriUntukHapus {
     pub is_kedatangan_aktif: bool,
     pub is_penitipan_aktif: bool,
     pub foto_path: Option<String>,
+    /// Kunci pencocokan impor sebelum dihapus, untuk menolak impor ulang (D-103).
+    pub kunci: KunciSantriLama,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

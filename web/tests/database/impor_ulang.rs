@@ -105,3 +105,66 @@ async fn imp_07_santri_perlu_dicek_tampil_dengan_tautan_profil(
         .equals("barisPerluCek.0.santriId", budi.unwrap_or_default());
     Ok(())
 }
+
+async fn id_santri_bernama(nama: &str) -> laravel::Result<String> {
+    let id: Option<String> =
+        db::query!("SELECT id::text FROM santri WHERE nama = {nama} AND deleted_at IS NULL")
+            .scalar()
+            .await?;
+    id.ok_or_else(|| laravel::Error::msg("santri tidak ditemukan"))
+}
+
+async fn jumlah_kunci_dihapus() -> laravel::Result<Option<i64>> {
+    db::query!("SELECT count(*) FROM kunci_santri_dihapus")
+        .scalar()
+        .await
+}
+
+/// Impor pertama, Admin menghapus data pribadi satu santri, lalu file yang sama diimpor lagi.
+async fn impor_ulang_setelah_hapus(app: &Application) -> laravel::Result<(Pengguna, String)> {
+    let (admin, pertama) = admin_siap_menyimpan(app).await?;
+    simpan(app, &admin, &pertama).await;
+    let santri = id_santri_bernama("Ahmad Karangan").await?;
+    let url = format!("/santri/{santri}/hapus");
+    app.post(&url)
+        .from(&url)
+        .acting_as(&admin)
+        .await
+        .assert_redirect();
+    unggah_lembar(app, &admin).await;
+    let kedua = batch_terbaru().await?;
+    simpan(app, &admin, &kedua).await;
+    Ok((admin, kedua))
+}
+
+#[laravel::test]
+async fn d_103_impor_ulang_tidak_membuat_kembali_santri_yang_dihapus(
+    app: Application,
+) -> laravel::Result<()> {
+    let (admin, kedua) = impor_ulang_setelah_hapus(&app).await?;
+
+    // Baris santri yang dihapus tetap ada (dihapus lunak); tidak ada santri baru.
+    assert_eq!(jumlah_santri().await?, Some(6));
+    assert!(id_santri_bernama("Ahmad Karangan").await.is_err());
+    app.get(format!("/impor/{kedua}"))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("batch.baru", 0)
+        .equals("batch.diperbarui", 5)
+        .equals("batch.gagal", 5);
+    Ok(())
+}
+
+#[laravel::test]
+async fn d_103_hanya_sidik_tanpa_identitas_yang_disimpan(app: Application) -> laravel::Result<()> {
+    impor_ulang_setelah_hapus(&app).await?;
+
+    assert_eq!(jumlah_kunci_dihapus().await?, Some(1));
+    let alasan: Option<i64> =
+        db::query!("SELECT count(*) FROM impor_baris WHERE pesan = 'data_pribadi_dihapus'")
+            .scalar()
+            .await?;
+    assert_eq!(alasan, Some(1));
+    Ok(())
+}

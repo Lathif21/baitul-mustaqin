@@ -5,10 +5,11 @@
 use std::time::SystemTime;
 
 use laravel::db::{self, AnyRow};
+use laravel::time::civil::Date;
 
 use crate::bersama::GalatPenyimpanan;
-use crate::features::santri::domain::{RepositoriHapusSantri, SantriUntukHapus};
-use crate::waktu::ke_timestamp;
+use crate::features::santri::domain::{KunciSantriLama, RepositoriHapusSantri, SantriUntukHapus};
+use crate::waktu::{ke_tanggal, ke_timestamp};
 
 /// Pengganti nama santri yang datanya dihapus.
 const NAMA_DIHAPUS: &str = "Data dihapus";
@@ -37,7 +38,7 @@ impl RepositoriHapusSantri for RepositoriHapusSantriDatabase {
 async fn baris_santri(id: &str, pada: SystemTime) -> laravel::Result<Option<AnyRow>> {
     let pada = ke_timestamp(pada)?;
     db::query!(
-        "SELECT s.foto_path,
+        "SELECT s.foto_path, s.nomor_lama, s.nama, s.tanggal_lahir,
                 EXISTS (SELECT 1 FROM izin i WHERE i.santri_id = s.id AND i.status = 'aktif'
                         AND i.kedaluwarsa_at > {pada}) AS izin_aktif,
                 EXISTS (SELECT 1 FROM kedatangan k
@@ -58,7 +59,17 @@ fn baca_santri(baris: &AnyRow) -> laravel::Result<SantriUntukHapus> {
         is_kedatangan_aktif: baris.try_get("kedatangan_aktif")?,
         is_penitipan_aktif: baris.try_get("penitipan_aktif")?,
         foto_path: baris.try_get("foto_path")?,
+        kunci: kunci(baris)?,
     })
+}
+
+/// Kunci impor dibentuk dengan aturan yang sama seperti baris impor (D-71).
+fn kunci(baris: &AnyRow) -> laravel::Result<KunciSantriLama> {
+    let nomor_lama: Option<String> = baris.try_get("nomor_lama")?;
+    let nama: String = baris.try_get("nama")?;
+    let lahir: Option<Date> = baris.try_get("tanggal_lahir")?;
+    let lahir = lahir.map(ke_tanggal).transpose()?;
+    Ok(KunciSantriLama::dari(nomor_lama.as_deref(), &nama, lahir))
 }
 
 async fn hapus(id: &str) -> laravel::Result<()> {
