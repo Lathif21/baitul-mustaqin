@@ -10,6 +10,7 @@ use super::{Email, JenisKelamin, NoHp, NomorSantri};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BidangSantri {
     Nama,
+    JenisKelamin,
     TempatLahir,
     TanggalLahir,
     Nik,
@@ -27,6 +28,7 @@ impl BidangSantri {
     pub fn nama_isian(self) -> &'static str {
         match self {
             Self::Nama => "nama",
+            Self::JenisKelamin => "jenis_kelamin",
             Self::TempatLahir => "tempat_lahir",
             Self::TanggalLahir => "tanggal_lahir",
             Self::Nik => "nik",

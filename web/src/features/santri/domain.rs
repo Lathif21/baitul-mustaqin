@@ -5,6 +5,7 @@
 mod calon_duplikat;
 mod domisili;
 mod foto;
+mod hapus_data;
 mod jenis_kelamin;
 mod kedatangan_sebelumnya;
 mod kontak;
@@ -16,6 +17,8 @@ mod periksa_isian;
 mod profil;
 mod ringkasan_beranda;
 mod santri_lama;
+mod sidik_dihapus;
+mod ubah_data;
 
 use std::future::Future;
 
@@ -32,6 +35,7 @@ pub use domisili::{
 pub use foto::{
     FotoTidakSah, TINGGI_FOTO_MAKS, TINGGI_FOTO_MIN, UkuranGambar, periksa_foto, ukuran_gambar,
 };
+pub use hapus_data::{PenghalangHapus, RepositoriHapusSantri, SantriUntukHapus, periksa_hapus};
 pub use jenis_kelamin::JenisKelamin;
 pub use kedatangan_sebelumnya::batas_wajar;
 pub use kontak::{Email, EmailTidakValid, NoHp, NoHpTidakValid};
@@ -45,7 +49,9 @@ pub use pendaftaran::{
     AlamatRapi, BidangSantri, DataSantriBaru, DomisiliBaru, GalatBidang, IsianDomisili, IsianSah,
     Kontak, Persetujuan, SantriBaru,
 };
-pub use periksa_isian::{periksa_isian, rapikan_alamat};
+pub use periksa_isian::{
+    IdentitasSah, IsianIdentitas, periksa_identitas, periksa_isian, rapikan_alamat,
+};
 pub use profil::{
     BarisDaftar, DataDiriProfil, FilterDaftar, HalamanDaftar, KedatanganProfil, ProfilSantri,
     SaringanDaftar, UKURAN_HALAMAN_DAFTAR,
@@ -58,6 +64,8 @@ pub use ringkasan_beranda::{
 pub use santri_lama::{
     DomisiliLama, IdentitasLama, KunciSantriLama, SantriLamaAda, SantriLamaBaru,
 };
+pub use sidik_dihapus::{RepositoriKunciDihapus, isi_sidik};
+pub use ubah_data::{DataSantriDiubah, SantriUntukUbah, UbahanSah, UbahanSantri, periksa_ubahan};
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalAmbilUrutan {
@@ -230,6 +238,20 @@ pub trait RepositoriKedatanganSebelumnya {
 }
 
 /// Port penyimpan file foto di disk privat (PRIV-04).
+/// Ubah data santri oleh Admin (D-100); santri yang dihapus lunak tidak ditemukan.
+pub trait RepositoriUbahSantri {
+    fn untuk_ubah(
+        &self,
+        id: &str,
+    ) -> impl Future<Output = Result<Option<SantriUntukUbah>, GalatPenyimpanan>> + Send;
+
+    /// Menyimpan ubahan dan mencatat ulang calon duplikat (D-72).
+    fn simpan_ubahan(
+        &self,
+        ubahan: &UbahanSantri,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+}
+
 pub trait PenyimpanFoto {
     /// Mengembalikan path file yang tersimpan.
     fn simpan(&self, isi: &[u8]) -> impl Future<Output = Result<String, GalatPenyimpanan>> + Send;

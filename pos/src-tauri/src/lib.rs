@@ -3,8 +3,10 @@
 
 pub mod akun;
 pub mod aplikasi;
+pub mod enkripsi;
 pub mod jaringan;
 pub mod kedatangan;
+pub mod pembaruan;
 pub mod penyimpanan;
 pub mod santri;
 pub mod scan;
@@ -25,6 +27,9 @@ const NAMA_DATABASE: &str = "pos.sqlite3";
 /// Menjalankan jendela aplikasi; dipanggil dari `main.rs`.
 pub fn jalankan() -> tauri::Result<()> {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(pembaruan::plugin())
+        .plugin(enkripsi::plugin())
         .setup(siapkan_keadaan)
         .invoke_handler(perintah())
         .run(tauri::generate_context!())

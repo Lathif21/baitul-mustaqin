@@ -3,11 +3,11 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     aksi_pos, akun, akun_baru, beranda, calon_duplikat, cari_santri, daftar_izin, daftar_santri,
-    foto_santri, impor, izin, jenis_barang, kamar, kartu_santri, kedatangan_sebelumnya,
-    kejadian_penitipan, kelola_akun, koreksi_alamat, koreksi_kedatangan, laporan, laporan_daerah,
-    laporan_kamar, laporan_penitipan, laporan_pusat, lengkapi_nik, log, loker, pencocokan_kabkota,
-    perangkat, pindah_domisili, profil_santri, putuskan_duplikat, reset_password, riwayat_kamar,
-    santri_baru, simpan_impor, token_perangkat,
+    foto_santri, hapus_santri, impor, izin, jenis_barang, kamar, kartu_santri,
+    kedatangan_sebelumnya, kejadian_penitipan, kelola_akun, koreksi_alamat, koreksi_kedatangan,
+    laporan, laporan_daerah, laporan_kamar, laporan_penitipan, laporan_pusat, lengkapi_nik, log,
+    loker, pencocokan_kabkota, perangkat, pindah_domisili, profil_santri, putuskan_duplikat,
+    reset_password, riwayat_kamar, santri_baru, simpan_impor, token_perangkat, ubah_santri,
 };
 use crate::http::middleware::{hanya_admin, hanya_akun_aktif};
 
@@ -64,6 +64,7 @@ fn rute_izin(route: &mut Router) {
 /// pusat sekarang; perangkat pos; kamar, loker, kartu, dan laporan pusat masuk ke sini. Rute santri
 /// lain tidak di sini: Admin dan DPD memakainya dengan cakupan wilayah (D-55).
 fn rute_pusat(route: &mut Router) {
+    rute_data_pribadi(route);
     route.get("/akun", kelola_akun::index);
     route.get("/akun/buat", akun_baru::create);
     route.post("/akun", akun_baru::store);
@@ -81,6 +82,14 @@ fn rute_pusat(route: &mut Router) {
     rute_laporan_pusat(route);
     route.get("/aksi-pos/{aksi}/tinjau", aksi_pos::edit);
     route.post("/aksi-pos/{aksi}/tinjau", aksi_pos::update);
+}
+
+/// Hak koreksi dan hak hapus data pribadi santri (UU PDP, D-100, D-101), khusus Admin.
+fn rute_data_pribadi(route: &mut Router) {
+    route.get("/santri/{santri}/ubah", ubah_santri::edit);
+    route.post("/santri/{santri}/ubah", ubah_santri::update);
+    route.get("/santri/{santri}/hapus", hapus_santri::create);
+    route.post("/santri/{santri}/hapus", hapus_santri::store);
 }
 
 /// Laporan khusus Admin (AUTH-04, D-88); Laporan Daerah ada di grup umum dengan cakupan (D-55).

@@ -49,6 +49,7 @@ const pesanAlasan: Record<string, string> = {
     isian_ganda_nomor_identitas: 'Ada lebih dari satu nomor identitas.',
     jenis_kelamin_tidak_dikenal: 'Jenis kelamin tidak dikenal dan tidak bisa dibaca dari NIK.',
     kabkota_kosong: 'Kolom kab/kota kosong.',
+    data_pribadi_dihapus: 'Data pribadi santri ini sudah dihapus atas permintaan.',
     tanpa_nomor_santri: 'Tanpa nomor santri: tanggal masuk kosong.',
     kedatangan_di_atas_batas: 'Jumlah kedatangan melebihi batas wajar.',
     nik_perlu_dilengkapi: 'NIK perlu dilengkapi.',

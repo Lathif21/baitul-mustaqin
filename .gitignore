@@ -13,6 +13,8 @@ node_modules/
 /tooling/playwright-report/
 /pos/dist/
 /pos/src-tauri/gen/
+# Installer rilis pos (D-98): disalin ke server, tidak masuk repositori.
+/dist-rilis/
 
 # Rahasia: .env, kunci, dan sertifikat (CLAUDE.md, bagian Security)
 .env

@@ -198,6 +198,12 @@ pub trait RepositoriSesiLokal {
 
     fn simpan(&self, sesi: &SesiLokal)
     -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
+
+    /// Menghapus salinan yang sudah tidak bisa dipakai login offline (retensi data pribadi).
+    fn hapus_kedaluwarsa(
+        &self,
+        sekarang: Timestamp,
+    ) -> impl Future<Output = Result<(), GalatPenyimpanan>> + Send;
 }
 
 /// Hash satu arah untuk login offline (argon2id di infrastruktur).

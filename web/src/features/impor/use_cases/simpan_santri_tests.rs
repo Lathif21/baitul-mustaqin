@@ -2,8 +2,9 @@ use super::*;
 use crate::features::dpd::memori::RepositoriDpdMemori;
 use crate::features::impor::domain::{BarisLama, normalkan};
 use crate::features::impor::memori_simpan::SimpanImporMemori;
-use crate::features::santri::domain::SantriLamaBaru;
+use crate::features::santri::domain::{KunciSantriLama, SantriLamaBaru};
 use crate::features::santri::memori::UrutanNomorMemori;
+use crate::features::santri::memori_kunci_dihapus::KunciDihapusMemori;
 use crate::features::santri::memori_santri_lama::SantriLamaMemori;
 use crate::features::wilayah::domain::{RepositoriWilayah, Wilayah};
 use crate::features::wilayah::memori::RepositoriWilayahMemori;
@@ -55,6 +56,15 @@ struct Hasil {
 }
 
 async fn simpan_dengan(baris: BarisSiap, santri: &SantriLamaMemori) -> Hasil {
+    simpan_lengkap(baris, santri, &KunciDihapusMemori::default()).await
+}
+
+/// Dengan kunci santri yang datanya sudah dihapus (D-103).
+async fn simpan_lengkap(
+    baris: BarisSiap,
+    santri: &SantriLamaMemori,
+    kunci: &KunciDihapusMemori,
+) -> Hasil {
     let (wilayah, urutan) = (wilayah_uji().await, UrutanNomorMemori::default());
     let (dpd, impor) = (RepositoriDpdMemori::default(), SimpanImporMemori::default());
     let simpan = SimpanBarisLama::new(PortSimpanBaris {
@@ -63,6 +73,7 @@ async fn simpan_dengan(baris: BarisSiap, santri: &SantriLamaMemori) -> Hasil {
         dpd: &dpd,
         santri,
         impor: &impor,
+        kunci,
     });
     simpan.jalankan(&baris, hari_ini()).await.unwrap();
     Hasil {
@@ -227,5 +238,42 @@ mod imp_07_impor_ulang {
         assert_eq!(santri.tanggal_masuk_pertama, Some(tanggal(2020, 1, 5)));
         let nomor = santri.nomor.as_ref().map(|nomor| nomor.nilai().to_owned());
         assert_eq!(nomor.as_deref(), Some("2001053507001"));
+    }
+}
+
+mod d_103_impor_ulang_santri_dihapus {
+    use super::*;
+
+    /// Kunci baris `lama()` yang tersimpan saat datanya dihapus: tanpa nomor lama.
+    fn kunci_dihapus() -> KunciDihapusMemori {
+        let lahir = Some(tanggal(1999, 3, 12));
+        KunciDihapusMemori::dengan(&KunciSantriLama::dari(None, "budi karangan", lahir))
+    }
+
+    #[tokio::test]
+    async fn baris_santri_yang_datanya_dihapus_gagal_tanpa_santri() {
+        let santri = SantriLamaMemori::default();
+
+        let hasil = simpan_lengkap(siap(lama(), Some("3507")), &santri, &kunci_dihapus()).await;
+
+        assert!(hasil.santri.is_empty());
+        assert_eq!(alasan(&hasil), ["data_pribadi_dihapus"]);
+    }
+
+    #[tokio::test]
+    async fn santri_lain_tetap_dibuat() {
+        let baris = BarisLama {
+            nama: "Budi Lain".to_owned(),
+            ..lama()
+        };
+
+        let hasil = simpan_lengkap(
+            siap(baris, Some("3507")),
+            &SantriLamaMemori::default(),
+            &kunci_dihapus(),
+        )
+        .await;
+
+        assert_eq!(hasil.santri.len(), 1);
     }
 }

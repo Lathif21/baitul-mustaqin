@@ -115,9 +115,9 @@ AC-nya.
 - [x] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01, D-94).
 - [x] Cetak tanda terima (TTP-02, D-96).
 - [x] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01, D-95).
-- [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
-      online dan offline lalu sinkron. Kerangka dan alur utama online sudah ada (D-97); jenis
-      penolakan dan alur offline lalu sinkron belum.
+- [x] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
+      online dan offline lalu sinkron (D-97; penolakan yang tidak bisa dicapai dari layar diuji
+      di Rust).
 
 ## Langkah 7 · Kartu dan laporan
 
@@ -128,13 +128,18 @@ AC-nya.
 
 ## Langkah 8 · Siap pakai
 
-- [ ] Installer dan pembaruan otomatis aplikasi pos (OP-14, OP-15).
-- [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
+- [x] Installer dan pembaruan otomatis aplikasi pos (D-98); uji manual menunggu kunci tanda
+      tangan dari pemilik proyek (`docs/rilis-pos.md`).
+- [x] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, D-99):
+      ubah data santri (D-100), hapus data pribadi atas permintaan (D-101), peringatan
+      BitLocker di pos (D-99).
+- [x] Laporan menghitung santri yang data pribadinya dihapus tanpa identitas (D-102).
+- [x] Impor ulang tidak membuat kembali santri yang data pribadinya dihapus (D-103).
 - [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
       D-96), komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
-- [ ] Panduan singkat untuk Admin dan DPD. Bagian web sudah ditulis di `docs/panduan-web.md`;
-      menyusul aplikasi pos.
+- [x] Panduan singkat untuk Admin dan DPD: web di `docs/panduan-web.md`, aplikasi pos di
+      `docs/panduan-pos.md`.
 
 ## Setelah rilis
 
@@ -146,7 +151,7 @@ AC-nya.
 | --- | --- |
 | Daftar kamar | Langkah 5 |
 | Spesifikasi scanner dan printer struk | Langkah 6 |
-| Sistem operasi komputer pos (OP-14) | Langkah 6 |
+| Sistem operasi komputer pos (D-98) | Langkah 6 |
 | Desain final kartu (putra dan putri) | Langkah 7 |
 | Data santri 2017–2026, jika ada | Langkah 8 |
 | PKS Dukcapil | Setelah rilis |

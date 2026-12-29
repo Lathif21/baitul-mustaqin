@@ -51,6 +51,24 @@ mod op_13_sesi_lokal {
         let dibaca = selesaikan(repositori.baca("admin.pos")).unwrap().unwrap();
         assert_eq!(dibaca.pengguna_id, "p2");
     }
+
+    #[test]
+    fn salinan_kedaluwarsa_dihapus_dan_yang_berlaku_tetap() {
+        let database = database();
+        let repositori = RepositoriSesiLokalSqlite {
+            database: &database,
+        };
+        selesaikan(repositori.simpan(&sesi("p1", "admin.pos"))).unwrap();
+        let mut baru = sesi("p2", "admin.lain");
+        baru.berlaku_sampai = "2026-12-27T01:00:00Z".parse().unwrap();
+        selesaikan(repositori.simpan(&baru)).unwrap();
+
+        let sekarang = "2026-12-20T01:00:00Z".parse().unwrap();
+        selesaikan(repositori.hapus_kedaluwarsa(sekarang)).unwrap();
+
+        assert_eq!(selesaikan(repositori.baca("admin.pos")).unwrap(), None);
+        assert!(selesaikan(repositori.baca("admin.lain")).unwrap().is_some());
+    }
 }
 
 #[test]

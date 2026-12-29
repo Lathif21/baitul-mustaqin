@@ -66,6 +66,8 @@ pub enum AlasanGagal {
     JenisKelaminTidakDikenal,
     /// Kolom kab/kota kosong: santri tidak bisa dibuat tanpa domisili (D-70).
     KabkotaKosong,
+    /// Santri ini pernah dihapus data pribadinya atas permintaan (D-103); tidak dibuat lagi.
+    DataPribadiDihapus,
 }
 
 impl KodeKesalahan for AlasanGagal {
@@ -74,6 +76,7 @@ impl KodeKesalahan for AlasanGagal {
             Self::TanpaNama => "baris_tanpa_nama",
             Self::JenisKelaminTidakDikenal => "jenis_kelamin_tidak_dikenal",
             Self::KabkotaKosong => "kabkota_kosong",
+            Self::DataPribadiDihapus => "data_pribadi_dihapus",
             Self::IsianGanda(IsianEkor::TanggalMasuk) => "isian_ganda_tanggal_masuk",
             Self::IsianGanda(IsianEkor::JumlahKedatangan) => "isian_ganda_jumlah_kedatangan",
             Self::IsianGanda(IsianEkor::JenisIdentitas) => "isian_ganda_jenis_identitas",

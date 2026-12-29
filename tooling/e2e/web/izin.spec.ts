@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD_DPD, buatAkunDpd, masuk, masukSebagaiAdmin } from './bantuan';
+import { PASSWORD_DPD, buatAkunDpd, keluar, masuk, masukSebagaiAdmin } from './bantuan';
 import { bukaProfil, daftarkanSantri, nikUji } from './santri-uji';
 
 /** Admin mendaftarkan santri di Kab. Malang dan membuat akun DPD-nya; DPD lalu masuk. */
@@ -8,7 +8,7 @@ async function dpdDenganSantri(page: Page): Promise<string> {
     const nomor = await daftarkanSantri(page, nikUji(801));
     await page.getByRole('link', { name: 'Kelola akun' }).click();
     await buatAkunDpd(page, 'dpd-izin-e2e');
-    await page.getByRole('button', { name: 'Keluar' }).click();
+    await keluar(page);
     await masuk(page, 'dpd-izin-e2e', PASSWORD_DPD);
     await page.waitForURL((alamat) => alamat.pathname === '/');
     return nomor;
