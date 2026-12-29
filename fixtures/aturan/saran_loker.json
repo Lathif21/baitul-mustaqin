@@ -1,0 +1,59 @@
+{
+    "aturan": "saran_loker",
+    "kasus": [
+        {
+            "nama": "loker kosong sejenis disarankan",
+            "input": {
+                "jenis_kelamin": "L",
+                "loker": [
+                    { "kode": "PA-001", "jenis_kelamin": "L", "penitipan_aktif": 1 },
+                    { "kode": "PA-002", "jenis_kelamin": "L", "penitipan_aktif": 0 },
+                    { "kode": "PI-001", "jenis_kelamin": "P", "penitipan_aktif": 0 }
+                ]
+            },
+            "hasil": { "saran": "PA-002" }
+        },
+        {
+            "nama": "beberapa loker kosong: kode terkecil menang",
+            "input": {
+                "jenis_kelamin": "L",
+                "loker": [
+                    { "kode": "PA-010", "jenis_kelamin": "L", "penitipan_aktif": 0 },
+                    { "kode": "PA-003", "jenis_kelamin": "L", "penitipan_aktif": 0 }
+                ]
+            },
+            "hasil": { "saran": "PA-003" }
+        },
+        {
+            "nama": "semua loker sejenis terisi: penitipan aktif paling sedikit, seri ke kode terkecil",
+            "input": {
+                "jenis_kelamin": "L",
+                "loker": [
+                    { "kode": "PA-001", "jenis_kelamin": "L", "penitipan_aktif": 2 },
+                    { "kode": "PA-003", "jenis_kelamin": "L", "penitipan_aktif": 1 },
+                    { "kode": "PA-002", "jenis_kelamin": "L", "penitipan_aktif": 1 }
+                ]
+            },
+            "hasil": { "saran": "PA-002" }
+        },
+        {
+            "nama": "loker jenis kelamin lain tidak disarankan walau kosong",
+            "input": {
+                "jenis_kelamin": "P",
+                "loker": [
+                    { "kode": "PA-001", "jenis_kelamin": "L", "penitipan_aktif": 0 },
+                    { "kode": "PI-001", "jenis_kelamin": "P", "penitipan_aktif": 3 }
+                ]
+            },
+            "hasil": { "saran": "PI-001" }
+        },
+        {
+            "nama": "tanpa loker sejenis tidak ada saran",
+            "input": {
+                "jenis_kelamin": "P",
+                "loker": [{ "kode": "PA-001", "jenis_kelamin": "L", "penitipan_aktif": 0 }]
+            },
+            "hasil": { "saran": null }
+        }
+    ]
+}

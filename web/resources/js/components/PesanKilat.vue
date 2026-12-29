@@ -9,10 +9,10 @@ const galat = computed(() => halaman.props.galat);
 </script>
 
 <template>
-    <p v-if="status" role="status" class="rounded border border-teal-700 bg-teal-50 px-3 py-2">
+    <p v-if="status" role="status" class="kotak-info">
         {{ status }}
     </p>
-    <p v-if="galat" role="alert" class="rounded border border-red-700 bg-red-50 px-3 py-2">
+    <p v-if="galat" role="alert" class="kotak-galat">
         {{ galat }}
     </p>
 </template>

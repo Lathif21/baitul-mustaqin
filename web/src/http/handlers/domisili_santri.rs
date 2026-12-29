@@ -7,11 +7,11 @@ use serde_json::{Value, json};
 
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::log::infrastructure::RepositoriLogDatabase;
-use crate::features::santri::domain::{IsianDomisili, ProfilRingkas};
+use crate::features::santri::domain::{IsianDomisili, ProfilSantri};
 use crate::features::santri::infrastructure::{
     RepositoriDomisiliDatabase, RepositoriSantriDatabase,
 };
-use crate::features::santri::use_cases::{GagalUbahDomisili, LihatRingkasanSantri, UbahDomisili};
+use crate::features::santri::use_cases::{GagalUbahDomisili, LihatProfilSantri, UbahDomisili};
 use crate::features::wilayah::domain::KodeWilayah;
 use crate::features::wilayah::infrastructure::RepositoriWilayahDatabase;
 use crate::features::wilayah::use_cases::Terpilih;
@@ -49,15 +49,15 @@ pub fn isian_domisili(form: AlamatFormulir<'_>) -> laravel::Result<IsianDomisili
 }
 
 /// Santri itu bila ada dan termasuk cakupan; selain itu 404 (D-55).
-pub async fn profil_atau_404(id: &str, cakupan: &CakupanWilayah) -> laravel::Result<ProfilRingkas> {
-    let profil = LihatRingkasanSantri::new(RepositoriSantriDatabase)
+pub async fn profil_atau_404(id: &str, cakupan: &CakupanWilayah) -> laravel::Result<ProfilSantri> {
+    let profil = LihatProfilSantri::new(RepositoriSantriDatabase)
         .jalankan(id, cakupan)
         .await?;
     profil.ok_or_else(|| laravel::abort(404))
 }
 
 /// Yang ditampilkan di judul formulir: nama santri saja.
-pub fn props_santri(profil: &ProfilRingkas) -> Value {
+pub fn props_santri(profil: &ProfilSantri) -> Value {
     let santri = &profil.santri;
     json!({ "id": santri.id, "nama": santri.nama })
 }

@@ -6,48 +6,72 @@ use crate::bersama::GalatPenyimpanan;
 /// Entri log dihapus setelah berumur lebih dari 6 bulan kalender (LOG-03).
 pub const UMUR_LOG_BULAN: u32 = 6;
 
-/// Aksi yang dicatat (LOG-01). Kodenya stabil: disimpan di database dan menjadi kunci label di
-/// Vue. Aksi fitur lain ditambahkan oleh tugasnya masing-masing.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Aksi {
-    LoginBerhasil,
-    LoginGagal,
-    AkunDibuat,
-    AkunDinonaktifkan,
-    AkunDiaktifkan,
-    PasswordDireset,
-    SantriDibuat,
-    DomisiliDipindah,
-    AlamatDikoreksi,
+/// Membentuk `Aksi`, `Aksi::SEMUA`, dan `Aksi::kode` dari satu daftar, agar setiap aksi baru
+/// cukup satu baris dan pencocokan kodenya tetap lengkap.
+macro_rules! daftar_aksi {
+    ($($varian:ident => $kode:literal,)+) => {
+        /// Aksi yang dicatat (LOG-01). Kodenya stabil: disimpan di database dan menjadi kunci
+        /// label di Vue. Aksi fitur lain ditambahkan oleh tugasnya masing-masing.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Aksi {
+            $($varian,)+
+        }
+
+        impl Aksi {
+            pub const SEMUA: [Self; [$($kode),+].len()] = [$(Self::$varian),+];
+
+            pub fn kode(self) -> &'static str {
+                match self {
+                    $(Self::$varian => $kode,)+
+                }
+            }
+        }
+    };
+}
+
+daftar_aksi! {
+    LoginBerhasil => "login_berhasil",
+    LoginGagal => "login_gagal",
+    AkunDibuat => "akun_dibuat",
+    AkunDinonaktifkan => "akun_dinonaktifkan",
+    AkunDiaktifkan => "akun_diaktifkan",
+    PasswordDireset => "password_direset",
+    SantriDibuat => "santri_dibuat",
+    SantriDiubah => "santri_diubah",
+    DataSantriDihapus => "data_santri_dihapus",
+    DomisiliDipindah => "domisili_dipindah",
+    AlamatDikoreksi => "alamat_dikoreksi",
+    KedatanganSebelumnyaDiubah => "kedatangan_sebelumnya_diubah",
+    ImporDimulai => "impor_dimulai",
+    ImporDisimpan => "impor_disimpan",
+    SantriDigabung => "santri_digabung",
+    CalonDuplikatDitolak => "calon_duplikat_ditolak",
+    IzinDiterbitkan => "izin_diterbitkan",
+    IzinDibatalkan => "izin_dibatalkan",
+    NikDilengkapi => "nik_dilengkapi",
+    PerangkatDidaftarkan => "perangkat_didaftarkan",
+    TokenPerangkatDicabut => "token_perangkat_dicabut",
+    TokenPerangkatDibuat => "token_perangkat_dibuat",
+    KamarDibuat => "kamar_dibuat",
+    KamarDiubah => "kamar_diubah",
+    KamarDinonaktifkan => "kamar_dinonaktifkan",
+    KamarDiaktifkan => "kamar_diaktifkan",
+    LokerDitambah => "loker_ditambah",
+    JenisBarangDibuat => "jenis_barang_dibuat",
+    JenisBarangDiubah => "jenis_barang_diubah",
+    JenisBarangDigabung => "jenis_barang_digabung",
+    ScanMasuk => "scan_masuk",
+    BarangDititipkan => "barang_dititipkan",
+    ScanKeluar => "scan_keluar",
+    BarangDiambil => "barang_diambil",
+    AksiPosDitinjau => "aksi_pos_ditinjau",
+    KedatanganDikoreksi => "kedatangan_dikoreksi",
+    KejadianPenitipanDicatat => "kejadian_penitipan_dicatat",
+    KartuDicetak => "kartu_dicetak",
+    LaporanDiekspor => "laporan_diekspor",
 }
 
 impl Aksi {
-    pub const SEMUA: [Self; 9] = [
-        Self::LoginBerhasil,
-        Self::LoginGagal,
-        Self::AkunDibuat,
-        Self::AkunDinonaktifkan,
-        Self::AkunDiaktifkan,
-        Self::PasswordDireset,
-        Self::SantriDibuat,
-        Self::DomisiliDipindah,
-        Self::AlamatDikoreksi,
-    ];
-
-    pub fn kode(self) -> &'static str {
-        match self {
-            Self::LoginBerhasil => "login_berhasil",
-            Self::LoginGagal => "login_gagal",
-            Self::AkunDibuat => "akun_dibuat",
-            Self::AkunDinonaktifkan => "akun_dinonaktifkan",
-            Self::AkunDiaktifkan => "akun_diaktifkan",
-            Self::PasswordDireset => "password_direset",
-            Self::SantriDibuat => "santri_dibuat",
-            Self::DomisiliDipindah => "domisili_dipindah",
-            Self::AlamatDikoreksi => "alamat_dikoreksi",
-        }
-    }
-
     pub fn dari_kode(kode: &str) -> Option<Self> {
         Self::SEMUA.into_iter().find(|aksi| aksi.kode() == kode)
     }
@@ -88,6 +112,26 @@ impl KonteksAksi {
         }
     }
 
+    /// Aksi perangkat pos: waktu kejadian di perangkat, bukan waktu sinkron (LOG-02).
+    pub fn pos(waktu: SystemTime, pengguna_id: &str, perangkat_id: &str) -> Self {
+        Self {
+            waktu,
+            pengguna_id: Some(pengguna_id.to_owned()),
+            sumber: Sumber::Pos,
+            perangkat_id: Some(perangkat_id.to_owned()),
+        }
+    }
+
+    /// Login di aplikasi pos sebelum pelakunya diketahui (AUTH-06): sumber pos dan perangkatnya.
+    pub fn tamu_pos(waktu: SystemTime, perangkat_id: &str) -> Self {
+        Self {
+            waktu,
+            pengguna_id: None,
+            sumber: Sumber::Pos,
+            perangkat_id: Some(perangkat_id.to_owned()),
+        }
+    }
+
     /// Konteks yang sama atas nama pengguna lain, misalnya akun yang baru saja login.
     pub fn oleh(&self, pengguna_id: String) -> Self {
         Self {
@@ -115,6 +159,76 @@ impl Entitas {
     pub fn santri(id: &str) -> Self {
         Self {
             jenis: "santri",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn impor_batch(id: &str) -> Self {
+        Self {
+            jenis: "impor_batch",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn izin(id: &str) -> Self {
+        Self {
+            jenis: "izin",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn calon_duplikat(id: &str) -> Self {
+        Self {
+            jenis: "calon_duplikat",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn perangkat(id: &str) -> Self {
+        Self {
+            jenis: "perangkat",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn kamar(id: &str) -> Self {
+        Self {
+            jenis: "kamar",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn loker(id: &str) -> Self {
+        Self {
+            jenis: "loker",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn jenis_barang(id: &str) -> Self {
+        Self {
+            jenis: "jenis_barang",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn kedatangan(id: &str) -> Self {
+        Self {
+            jenis: "kedatangan",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn penitipan(id: &str) -> Self {
+        Self {
+            jenis: "penitipan",
+            id: id.to_owned(),
+        }
+    }
+
+    pub fn aksi_perangkat(id: &str) -> Self {
+        Self {
+            jenis: "aksi_perangkat",
             id: id.to_owned(),
         }
     }

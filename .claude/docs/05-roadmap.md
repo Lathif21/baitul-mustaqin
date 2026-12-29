@@ -1,6 +1,6 @@
 # 05 · Roadmap
 
-**Langkah saat ini: Langkah 2 · Data santri.**
+**Langkah saat ini: Langkah 3 · Impor data lama.**
 
 Kerjakan langkah secara berurutan; langkah berikutnya dimulai setelah semua tugas langkah sekarang
 dicentang dan `npm run verify` lolos. Setiap tugas menyebut requirement yang harus terpenuhi beserta
@@ -55,69 +55,91 @@ AC-nya.
       (AUTH-03, D-55, D-61).
 - [x] Pindah domisili dan koreksi alamat (SAN-04, D-62); riwayat domisili tampil di ringkasan santri
       sampai profil dibuat (SAN-05).
-- [ ] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06), termasuk tautan
-      petunjuk NIK-02 ke profil santri pemilik NIK (D-60).
+- [x] Profil santri dan pengisian jumlah kedatangan sebelumnya (SAN-05, SAN-06, D-63), termasuk
+      tautan petunjuk NIK-02 ke profil santri pemilik NIK (D-60); kedatangan aktif dan riwayatnya di
+      profil diisi di Langkah 5.
 
 ## Langkah 3 · Impor data lama
 
-- [ ] Worker antrean dan halaman kemajuan impor (IMP-01).
-- [ ] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
-- [ ] Normalisasi tanggal dan jenis kelamin (IMP-02).
-- [ ] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
-- [ ] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
-- [ ] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
-- [ ] Daftar calon duplikat dan penggabungan (SAN-07, OP-10).
+- [x] Worker antrean dan halaman kemajuan impor (IMP-01).
+- [x] Parser `.xls` dengan deteksi kolom bergeser (IMP-01).
+- [x] Normalisasi tanggal dan jenis kelamin (IMP-02).
+- [x] Pencocokan kab/kota otomatis dan antrean manual (IMP-03).
+- [x] Nomor santri data lama, jumlah kedatangan, NIK dan identitas lama (IMP-04 s.d. IMP-06).
+- [x] Impor ulang tanpa duplikat dan ringkasan batch (IMP-07, PRIV-05).
+- [x] Daftar calon duplikat dan penggabungan (SAN-07, D-72).
 - [ ] Gladi impor file asli di staging; catat temuan sebagai `D-`/`OP-`.
 
 ## Langkah 4 · Izin DPD
 
-- [ ] Penerbitan izin dengan pengecekan di pondok, NIK, izin ganda, dan peringatan jeda (IZN-01,
+- [x] Penerbitan izin dengan pengecekan di pondok, NIK, izin ganda, dan peringatan jeda (IZN-01,
       NIK-03).
-- [ ] Kedaluwarsa dan pembatalan izin (IZN-02).
-- [ ] Daftar izin per wilayah (IZN-03).
+- [x] Kedaluwarsa dan pembatalan izin (IZN-02).
+- [x] Formulir lengkapi NIK dan persetujuan santri lama (NIK-03, D-74).
+- [x] Daftar izin per wilayah (IZN-03, D-73). Dikerjakan lebih awal atas persetujuan, selagi gladi
+      impor Langkah 3 menunggu file asli.
 
 ## Langkah 5 · Kedatangan dan penitipan di server
 
-- [ ] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
+- [x] Crate `crates/aturan/` dengan fixture aturan bersama: jeda, urutan dan status kedatangan,
       urutan pengecekan scan masuk, saran loker, pembeda isi QR (OFF-05, KED-01, KED-03, OP-02,
-      TTP-01).
-- [ ] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05).
-- [ ] Pendaftaran perangkat dan token sinkron (AUTH-05, OP-17).
-- [ ] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
-      penggabungan jenis barang (OFF-02, OFF-03, TTP-01).
-- [ ] Daftar aksi "perlu ditinjau" di web (OFF-02).
-- [ ] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web.
-- [ ] Notifikasi 6 minggu di dashboard (KED-05).
-- [ ] Riwayat penghuni kamar (KMR-02).
-- [ ] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
+      TTP-01, D-75). Jeda izin dan status kedatangan di server memakai crate ini.
+- [x] Master kamar, loker, dan jenis barang di web (KMR-01, TTP-05, D-77). Status loker
+      menghitung penitipan aktif sejak tabel penitipan ada (D-78).
+- [x] Pendaftaran perangkat dan token sinkron (AUTH-05, D-76).
+- [x] API pos: tarik data dengan cursor dan terima aksi perangkat dengan idempotensi, termasuk
+      penggabungan jenis barang (OFF-02, OFF-03, TTP-01). Bagian A (D-78): tabel, tarik data,
+      kirim aksi, dan aksi `jenis_barang_baru`. Bagian B (D-79): aksi `scan_masuk` dengan penitipan
+      dan `scan_keluar` dengan pengambilan.
+- [x] Profil santri menghitung status kedatangan dengan kedatangan di sistem serta menampilkan
+      kedatangan aktif dan riwayatnya, setelah tabel kedatangan ada (SAN-05, D-63, D-75, D-82).
+- [x] Daftar aksi "perlu ditinjau" di web (OFF-02, D-83).
+- [x] Koreksi kedatangan (KED-04) dan kejadian penitipan (TTP-04) di web (D-85); retensi aksi
+      perangkat 6 bulan (D-84).
+- [x] Notifikasi 6 minggu di dashboard (KED-05), dengan kartu "Sedang di pondok" dan "Izin
+      aktif" yang ditunda D-68 (D-86).
+- [x] Riwayat penghuni kamar (KMR-02, D-87); ekspor Excel di Langkah 7 (LAP-04).
+- [x] Tes fitur server (`#[laravel::test]`): setiap jenis aksi perangkat diterima dan ditolak sesuai
       aturan.
 
 ## Langkah 6 · Aplikasi pos
 
-- [ ] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi.
-- [ ] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
-- [ ] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13).
-- [ ] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06).
-- [ ] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03).
-- [ ] Pencarian santri offline (SAN-03).
-- [ ] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01).
-- [ ] Cetak tanda terima (TTP-02, OP-12).
-- [ ] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01).
-- [ ] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
-      online dan offline lalu sinkron.
+- [x] Kerangka Tauri + Vue di `pos/` memakai `packages/ui`; SQLite lokal dengan migrasi (D-90).
+- [x] Aplikasi pos memakai crate `crates/aturan/` yang sama dengan server (OFF-05).
+- [x] Login di aplikasi pos, termasuk login offline (AUTH-06, OP-13, D-93).
+- [x] Sinkronisasi, indikator status, dan daftar "perlu ditinjau" (OFF-01 s.d. OFF-04, PRIV-06,
+      D-93).
+- [x] Halaman scan dengan pembeda isi QR dan notifikasi penolakan (UI-01, UI-03, D-91); kode
+      penolakan scan masuk memakai notifikasi yang sama di tugas scan masuk.
+- [x] Pencarian santri offline (SAN-03, D-91).
+- [x] Scan masuk dengan pemilihan kamar dan penitipan (KED-01, TTP-01, D-94).
+- [x] Cetak tanda terima (TTP-02, D-96).
+- [x] Scan keluar dengan pengambilan barang (KED-02, TTP-03, OP-01, D-95).
+- [x] Tes end-to-end aplikasi pos: alur masuk → titip → keluar → ambil dan setiap jenis penolakan,
+      online dan offline lalu sinkron (D-97; penolakan yang tidak bisa dicapai dari layar diuji
+      di Rust).
 
 ## Langkah 7 · Kartu dan laporan
 
-- [ ] Template dan cetak kartu santri (KRT-01, KRT-02, OP-05, OP-06).
-- [ ] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04).
+- [x] Template dan cetak kartu santri (KRT-01, KRT-02, OP-05, OP-06, D-89); uji printer kartu PVC
+      nyata di Langkah 8.
+- [x] Laporan Pusat, Daerah, Penitipan, Riwayat Kamar (LAP-01 s.d. LAP-04, D-88), termasuk ekspor
+      Excel riwayat penghuni kamar (KMR-02, D-87).
 
 ## Langkah 8 · Siap pakai
 
-- [ ] Installer dan pembaruan otomatis aplikasi pos (OP-14, OP-15).
-- [ ] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, OP-16).
-- [ ] Uji perangkat nyata: scanner, printer kartu, printer struk, komputer pos.
+- [x] Installer dan pembaruan otomatis aplikasi pos (D-98); uji manual menunggu kunci tanda
+      tangan dari pemilik proyek (`docs/rilis-pos.md`).
+- [x] Tinjauan privasi UU PDP terhadap web dan aplikasi pos (PRIV-01 s.d. PRIV-06, D-99):
+      ubah data santri (D-100), hapus data pribadi atas permintaan (D-101), peringatan
+      BitLocker di pos (D-99).
+- [x] Laporan menghitung santri yang data pribadinya dihapus tanpa identitas (D-102).
+- [x] Impor ulang tidak membuat kembali santri yang data pribadinya dihapus (D-103).
+- [ ] Uji perangkat nyata: scanner, printer kartu, printer struk (dibagikan sebagai `STRUK`,
+      D-96), komputer pos.
 - [ ] Impor data lama ke produksi dan penyelesaian antrean pencocokan.
-- [ ] Panduan singkat untuk Admin dan DPD.
+- [x] Panduan singkat untuk Admin dan DPD: web di `docs/panduan-web.md`, aplikasi pos di
+      `docs/panduan-pos.md`.
 
 ## Setelah rilis
 
@@ -129,7 +151,7 @@ AC-nya.
 | --- | --- |
 | Daftar kamar | Langkah 5 |
 | Spesifikasi scanner dan printer struk | Langkah 6 |
-| Sistem operasi komputer pos (OP-14) | Langkah 6 |
+| Sistem operasi komputer pos (D-98) | Langkah 6 |
 | Desain final kartu (putra dan putri) | Langkah 7 |
 | Data santri 2017–2026, jika ada | Langkah 8 |
 | PKS Dukcapil | Setelah rilis |

@@ -1,0 +1,28 @@
+{
+    "name": "@baitul-mustaqin/pos",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vp dev",
+        "build": "vp build",
+        "check": "vp check",
+        "check:fix": "vp check --fix",
+        "types:check": "vue-tsc --noEmit",
+        "tauri": "tauri"
+    },
+    "dependencies": {
+        "@baitul-mustaqin/ui": "*",
+        "@tauri-apps/api": "^2.13.0",
+        "tailwindcss": "^4.3.3",
+        "vue": "^3.5.13"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.3.3",
+        "@tauri-apps/cli": "^2.13.1",
+        "@vitejs/plugin-vue": "^6.0.0",
+        "typescript": "^5.9.3",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0",
+        "vue-tsc": "^3.3.13"
+    }
+}

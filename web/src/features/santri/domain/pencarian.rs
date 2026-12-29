@@ -1,5 +1,5 @@
 use crate::bersama::{KodeKesalahan, Tanggal};
-use crate::features::nik::domain::{Nik, StatusNik};
+use crate::features::nik::domain::Nik;
 use crate::features::wilayah::domain::KodeWilayah;
 
 use super::{JenisKelamin, NomorSantri};
@@ -42,8 +42,8 @@ impl KodeKesalahan for KataKunciTidakSah {
 }
 
 impl KataKunciSantri {
-    /// 13 angka dibaca sebagai nomor santri, 16 angka sebagai NIK, selain itu sebagai nama.
-    /// Spasi di awal, di akhir, dan berulang di tengah diabaikan.
+    /// 13 angka dibaca sebagai nomor santri, 15 atau 16 angka sebagai NIK (D-81), selain itu
+    /// sebagai nama. Spasi di awal, di akhir, dan berulang di tengah diabaikan.
     pub fn dari(kata: &str, tanggal_lahir: Option<Tanggal>) -> Result<Self, KataKunciTidakSah> {
         let kata = kata.split_whitespace().collect::<Vec<_>>().join(" ");
         let is_angka = !kata.is_empty() && kata.bytes().all(|b| b.is_ascii_digit());
@@ -51,7 +51,7 @@ impl KataKunciSantri {
             (true, 13) => NomorSantri::dari(&kata)
                 .map(Self::Nomor)
                 .map_err(|_| KataKunciTidakSah::NomorTidakValid),
-            (true, 16) => Nik::dari(&kata)
+            (true, 15 | 16) => Nik::dari(&kata)
                 .map(Self::Nik)
                 .map_err(|_| KataKunciTidakSah::TerlaluPendek),
             _ => nama_dengan_tanggal(kata, tanggal_lahir),
@@ -116,18 +116,6 @@ pub struct DomisiliTampil {
     pub rw: Option<String>,
 }
 
-/// Halaman ringkasan santri (SAN-03, D-61); profil lengkap menyusul di SAN-05.
-#[derive(Clone, PartialEq, Eq)]
-pub struct ProfilRingkas {
-    pub santri: RingkasanSantri,
-    pub tempat_lahir: Option<String>,
-    pub status_nik: StatusNik,
-    pub is_ada_foto: bool,
-    pub domisili: Option<DomisiliTampil>,
-    /// Domisili terbaru lebih dulu (SAN-04); profil di SAN-05 memakai yang sama.
-    pub riwayat_domisili: Vec<RiwayatDomisili>,
-}
-
 /// Satu domisili dalam riwayat beserta rentang berlakunya; `berlaku_sampai` kosong = terkini.
 #[derive(Clone, PartialEq, Eq)]
 pub struct RiwayatDomisili {
@@ -147,12 +135,7 @@ macro_rules! debug_tanpa_isi {
     )*};
 }
 
-debug_tanpa_isi!(
-    RingkasanSantri,
-    DomisiliTampil,
-    ProfilRingkas,
-    RiwayatDomisili
-);
+debug_tanpa_isi!(RingkasanSantri, DomisiliTampil, RiwayatDomisili);
 
 #[cfg(test)]
 #[path = "pencarian_tests.rs"]

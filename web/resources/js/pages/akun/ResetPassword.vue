@@ -18,8 +18,8 @@ function simpan(): void {
     <Head title="Reset password" />
     <LayoutUtama>
         <div class="max-w-lg">
-            <h1 class="text-2xl font-semibold">Reset password</h1>
-            <p class="mt-1 text-gray-600">{{ akun.namaTampilan }} ({{ akun.username }})</p>
+            <h1 class="judul-halaman">Reset password</h1>
+            <p class="teks-redup mt-1">{{ akun.namaTampilan }} ({{ akun.username }})</p>
             <form class="mt-6 space-y-4" novalidate @submit.prevent="simpan">
                 <IsianTeks
                     id="password"
@@ -39,12 +39,12 @@ function simpan(): void {
                 <div class="flex items-center gap-4">
                     <button
                         type="submit"
-                        class="rounded bg-teal-700 px-4 py-2 text-white"
+                        class="tombol tombol-utama"
                         :disabled="formulir.processing"
                     >
                         Simpan
                     </button>
-                    <Link href="/akun" class="underline">Batal</Link>
+                    <Link href="/akun" class="tautan">Batal</Link>
                 </div>
             </form>
         </div>

@@ -1,6 +1,6 @@
 //! Pemeriksaan isian pendaftaran sebelum ada yang ditulis: semua kesalahan dikumpulkan.
 
-use crate::bersama::Tanggal;
+use crate::bersama::{GalatPenyimpanan, Tanggal};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::dpd::domain::RepositoriDpd;
 use crate::features::log::domain::{KonteksAksi, PencatatAktivitas};
@@ -12,21 +12,36 @@ use crate::features::santri::domain::{
 };
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
-use super::super::periksa_desa::{HasilPeriksa, kabkota_desa};
+use super::super::galat_nik::{galat_nik, pemilik_terlihat};
+use super::super::periksa_desa::kabkota_desa;
 use super::{DaftarkanSantri, GagalDaftarkanSantri, Pendaftar, Terperiksa};
-
-const NIK_DIPAKAI: GalatBidang = GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai");
-/// Pemilik NIK berada di wilayah pengguna; pesannya mengarahkan untuk mencari santri itu.
-const NIK_DIPAKAI_DI_WILAYAH: GalatBidang =
-    GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai_di_wilayah");
 
 /// Kumpulan kesalahan isian; setiap pemeriksaan menambahkan kesalahannya ke sini.
 #[derive(Default)]
-struct Galat(Vec<GalatBidang>);
+struct Galat {
+    bidang: Vec<GalatBidang>,
+    pemilik_nik: Option<String>,
+}
 
 impl Galat {
     fn ambil<T>(&mut self, hasil: Result<T, Vec<GalatBidang>>) -> Option<T> {
-        hasil.map_err(|galat| self.0.extend(galat)).ok()
+        hasil.map_err(|galat| self.bidang.extend(galat)).ok()
+    }
+
+    fn gabung<T>(&mut self, hasil: Result<T, Galat>) -> Option<T> {
+        hasil
+            .map_err(|lain| {
+                self.bidang.extend(lain.bidang);
+                self.pemilik_nik = self.pemilik_nik.take().or(lain.pemilik_nik);
+            })
+            .ok()
+    }
+
+    fn ke_gagal(self) -> GagalDaftarkanSantri {
+        GagalDaftarkanSantri::Isian {
+            galat: self.bidang,
+            pemilik_nik: self.pemilik_nik,
+        }
     }
 }
 
@@ -51,15 +66,15 @@ where
         let isian = galat.ambil(periksa_isian(data, hari_ini));
         galat.ambil(periksa_foto_santri(&data.foto));
         let wilayah = self.periksa_domisili_dan_nik(data, pendaftar.cakupan);
-        match (isian, galat.ambil(wilayah.await?)) {
-            (Some(isian), Some((kode_kabkota, nik))) if galat.0.is_empty() => Ok(Terperiksa {
+        match (isian, galat.gabung(wilayah.await?)) {
+            (Some(isian), Some((kode_kabkota, nik))) if galat.bidang.is_empty() => Ok(Terperiksa {
                 isian,
                 nik,
                 kode_kabkota,
                 hari_ini,
                 persetujuan,
             }),
-            _ => Err(GagalDaftarkanSantri::Isian(galat.0)),
+            _ => Err(galat.ke_gagal()),
         }
     }
 
@@ -67,12 +82,13 @@ where
         &self,
         data: &DataSantriBaru,
         cakupan: &CakupanWilayah,
-    ) -> HasilPeriksa<(KodeWilayah, Nik)> {
+    ) -> Result<Result<(KodeWilayah, Nik), Galat>, GalatPenyimpanan> {
         let desa = kabkota_desa(&self.port.wilayah, &data.domisili.kode_desa, cakupan).await?;
         let nik = self.periksa_nik(data, cakupan).await?;
-        Ok(match (desa, nik) {
-            (Ok(kabkota), Ok(nik)) => Ok((kabkota, nik)),
-            (desa, nik) => Err(desa.err().into_iter().chain(nik.err()).flatten().collect()),
+        let mut galat = Galat::default();
+        Ok(match (galat.ambil(desa), galat.gabung(nik)) {
+            (Some(kabkota), Some(nik)) => Ok((kabkota, nik)),
+            _ => Err(galat),
         })
     }
 
@@ -80,19 +96,23 @@ where
         &self,
         data: &DataSantriBaru,
         cakupan: &CakupanWilayah,
-    ) -> HasilPeriksa<Nik> {
+    ) -> Result<Result<Nik, Galat>, GalatPenyimpanan> {
         let isian = IsianNik {
             nik: data.nik.clone(),
             pembanding: DataPembanding {
                 tanggal_lahir: data.tanggal_lahir,
                 jenis_kelamin: data.jenis_kelamin,
-            },
+            }
+            .into(),
             santri_id: None,
         };
         match self.port.validasi_nik.jalankan(&isian, cakupan).await {
             Ok(nik) => Ok(Ok(nik)),
             Err(GagalValidasiNik::Penyimpanan(galat)) => Err(galat),
-            Err(galat) => Ok(Err(galat_nik(&galat))),
+            Err(galat) => Ok(Err(Galat {
+                bidang: galat_nik(&galat),
+                pemilik_nik: pemilik_terlihat(galat),
+            })),
         }
     }
 }
@@ -111,20 +131,5 @@ fn periksa_foto_santri(isi: &[u8]) -> Result<(), Vec<GalatBidang>> {
     match periksa_foto(isi) {
         Ok(_) => Ok(()),
         Err(galat) => Err(vec![GalatBidang::baru(BidangSantri::Foto, &galat)]),
-    }
-}
-
-fn galat_nik(galat: &GagalValidasiNik) -> Vec<GalatBidang> {
-    match galat {
-        GagalValidasiNik::BukanEnamBelasDigit(galat) => {
-            vec![GalatBidang::baru(BidangSantri::Nik, galat)]
-        }
-        GagalValidasiNik::TidakCocok(bagian) => bagian
-            .iter()
-            .map(|bagian| GalatBidang::baru(BidangSantri::Nik, bagian))
-            .collect(),
-        GagalValidasiNik::SudahDipakai { santri_id: Some(_) } => vec![NIK_DIPAKAI_DI_WILAYAH],
-        GagalValidasiNik::SudahDipakai { santri_id: None } => vec![NIK_DIPAKAI],
-        GagalValidasiNik::Penyimpanan(galat) => vec![GalatBidang::baru(BidangSantri::Nik, galat)],
     }
 }

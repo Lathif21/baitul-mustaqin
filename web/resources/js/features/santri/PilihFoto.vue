@@ -40,7 +40,7 @@ onBeforeUnmount(() => [sumber.value, pratinjau.value].forEach((url) => gantiUrl(
 
 <template>
     <fieldset class="space-y-2" :aria-describedby="galat ? 'foto-galat' : undefined">
-        <legend class="text-sm font-medium">Foto santri (3:4)</legend>
+        <legend class="label-isian">Foto santri (3:4)</legend>
         <PotongFoto
             v-if="langkah === 'potong'"
             :sumber="sumber"
@@ -55,7 +55,7 @@ onBeforeUnmount(() => [sumber.value, pratinjau.value].forEach((url) => gantiUrl(
                 alt="Foto santri terpilih"
                 class="h-32 w-24 rounded border object-cover"
             />
-            <label class="cursor-pointer rounded border px-3 py-1">
+            <label class="tombol tombol-garis tombol-kecil">
                 Pilih file
                 <input
                     type="file"
@@ -64,10 +64,14 @@ onBeforeUnmount(() => [sumber.value, pratinjau.value].forEach((url) => gantiUrl(
                     @change="pilihFile"
                 />
             </label>
-            <button type="button" class="rounded border px-3 py-1" @click="langkah = 'kamera'">
+            <button
+                type="button"
+                class="tombol tombol-garis tombol-kecil"
+                @click="langkah = 'kamera'"
+            >
                 Ambil dari kamera
             </button>
         </div>
-        <p v-if="galat" id="foto-galat" class="text-sm text-red-700">{{ galat }}</p>
+        <p v-if="galat" id="foto-galat" class="pesan-galat">{{ galat }}</p>
     </fieldset>
 </template>

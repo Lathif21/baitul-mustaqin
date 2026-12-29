@@ -1,6 +1,6 @@
 use super::*;
 use crate::bersama::Tanggal;
-use crate::features::nik::domain::PemilikNik;
+use crate::features::nik::domain::{DataPembanding, PemilikNik};
 use crate::features::nik::memori::PemilikNikMemori;
 use crate::features::santri::domain::JenisKelamin;
 use crate::features::wilayah::domain::{RepositoriWilayah, Wilayah};
@@ -53,7 +53,8 @@ fn isian(nik: &str, jenis_kelamin: JenisKelamin) -> IsianNik {
         pembanding: DataPembanding {
             tanggal_lahir: Tanggal::dari(1999, 3, 12).unwrap(),
             jenis_kelamin,
-        },
+        }
+        .into(),
         santri_id: None,
     }
 }
@@ -80,14 +81,14 @@ mod nik_01_validasi_lokal {
     }
 
     #[tokio::test]
-    async fn menolak_nik_yang_bukan_16_digit() {
+    async fn menolak_nik_yang_bukan_15_atau_16_digit() {
         let uji = Uji::baru().await;
 
         let hasil = uji
             .validasi(&isian("12345", JenisKelamin::L), &CakupanWilayah::Semua)
             .await;
 
-        assert_eq!(hasil.unwrap_err().kode(), "nik_bukan_16_digit");
+        assert_eq!(hasil.unwrap_err().kode(), "nik_panjang_tidak_sah");
     }
 
     #[tokio::test]
@@ -153,6 +154,27 @@ mod nik_02_keunikan {
             .daftarkan(NIK_PUTRA, pemilik("santri-1", "3507"));
         let isian = IsianNik {
             santri_id: Some("santri-1".to_owned()),
+            ..isian(NIK_PUTRA, JenisKelamin::L)
+        };
+
+        let hasil = uji.validasi(&isian, &CakupanWilayah::Semua).await;
+
+        assert!(hasil.is_ok());
+    }
+}
+
+mod nik_03_tanggal_lahir_tidak_diketahui {
+    use super::*;
+    use crate::features::nik::domain::LahirDiketahui;
+
+    #[tokio::test]
+    async fn bagian_tanggal_lahir_tidak_dicek() {
+        let uji = Uji::baru().await;
+        let isian = IsianNik {
+            pembanding: PembandingSebagian {
+                lahir: LahirDiketahui::TidakDiketahui,
+                jenis_kelamin: JenisKelamin::L,
+            },
             ..isian(NIK_PUTRA, JenisKelamin::L)
         };
 

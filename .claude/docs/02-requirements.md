@@ -14,13 +14,13 @@ yang berlaku untuk keduanya.
   aktivitas, log server, maupun log aplikasi pos. Halaman memakai ID internal, bukan nomor santri
   atau NIK, di URL.
 - **PRIV-02** Setiap santri punya catatan persetujuan pengolahan data (waktu dan pencatat). Santri
-  baru tidak bisa disimpan tanpa persetujuan. Santri lama: lihat OP-04.
+  baru tidak bisa disimpan tanpa persetujuan. Santri lama: lihat D-74.
 - **PRIV-03** Setiap aksi baca/tulis dicek izinnya di server menurut role dan wilayah (AUTH-03),
   termasuk aksi perangkat dari aplikasi pos.
 - **PRIV-04** Foto hanya bisa diambil oleh pengguna yang sedang login dan berhak atas santri itu,
   atau oleh perangkat terdaftar untuk santri dengan izin aktif atau kedatangan aktif.
 - **PRIV-05** Data mentah file impor dihapus setelah batch impor dinyatakan selesai.
-- **PRIV-06** Data santri di perangkat pos dilindungi sesuai OP-16; foto yang tidak lagi dibutuhkan
+- **PRIV-06** Data santri di perangkat pos dilindungi sesuai D-99; foto yang tidak lagi dibutuhkan
   (tidak ada izin aktif dan kedatangan aktif) dihapus dari perangkat saat sinkronisasi.
 
 ## AUTH · Akun dan akses
@@ -36,7 +36,7 @@ yang berlaku untuk keduanya.
   Penitipan, Riwayat Kamar, koreksi kedatangan, perangkat) hanya untuk Admin.
 - **AUTH-05** [web] Admin mendaftarkan perangkat pos dan mendapat token sinkron yang ditampilkan
   sekali. AC: API pos menolak permintaan tanpa token yang aktif; Admin bisa mencabut token, dan
-  perangkat dengan token dicabut berhenti sinkron.
+  perangkat dengan token dicabut berhenti sinkron (D-76).
 - **AUTH-06** [pos] Login di aplikasi pos hanya untuk akun Admin. AC: login online diverifikasi
   server; login offline mengikuti OP-13; setiap aksi perangkat membawa ID pengguna yang login.
 
@@ -60,23 +60,26 @@ yang berlaku untuk keduanya.
   aplikasi pos pencarian bekerja offline dari salinan lokal.
 - **SAN-04** [web] Pindah domisili membuat riwayat baru dengan tanggal berlaku; koreksi alamat
   mengubah domisili aktif tanpa riwayat baru (D-62). AC: keduanya tercatat di log; riwayat tampil di
-  profil (sampai SAN-05: di ringkasan santri).
+  profil santri (D-63).
 - **SAN-05** [web] Profil santri menampilkan status kedatangan, kedatangan aktif (jika ada), riwayat
-  kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi".
+  kedatangan, riwayat domisili, dan penanda "kedatangan sebelumnya belum diisi" (D-63; kedatangan
+  aktif dan riwayatnya terisi mulai Langkah 5).
 - **SAN-06** [web] Jumlah kedatangan sebelumnya bisa diisi atau dikoreksi Admin kapan saja. AC:
-  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi".
+  status kedatangan langsung dihitung ulang; daftar santri punya filter "belum diisi" (D-63) dan
+  "belum lengkap" (D-68).
 - **SAN-07** [web] Daftar calon duplikat (nama + tanggal lahir sama, atau NIK sama) untuk diputuskan
-  Admin (OP-10).
+  Admin (D-72).
 
 ## NIK · NIK
 
-- **NIK-01** [server] Validasi NIK lokal. AC: ditolak bila bukan 16 digit; bila 6 digit pertama
+- **NIK-01** [server] Validasi NIK lokal. AC: ditolak bila bukan 15 atau 16 digit (NIK lama 15 digit, D-81); bila 6 digit pertama
   bukan kode kecamatan yang ada; bila digit 7–12 tidak cocok dengan tanggal lahir (tanggal + 40 untuk
   putri); atau bila jenis kelamin tidak cocok. Pesan menyebut bagian yang tidak cocok.
 - **NIK-02** [server] NIK unik antar santri. AC: NIK yang sudah dipakai ditolak dengan petunjuk ke
   data santri pemiliknya (hanya jika pengguna berhak melihatnya).
 - **NIK-03** [server] Santri lama tanpa NIK valid ditandai "NIK perlu dilengkapi"; izin tidak bisa
-  terbit sampai NIK valid (D-21).
+  terbit sampai NIK valid (D-21). NIK dilengkapi lewat formulir "Lengkapi NIK" di profil
+  santri (D-74).
 - **NIK-04** [server] Status NIK disimpan (`belum_diisi`, `valid_lokal`, `terverifikasi_dukcapil`)
   agar verifikasi Dukcapil bisa ditambahkan tanpa mengubah alur (D-22).
 
@@ -89,11 +92,12 @@ yang berlaku untuk keduanya.
 
 ## IZN · Izin DPD
 
-- **IZN-01** [web] DPD menerbitkan izin untuk santri di wilayahnya. AC: ditolak bila santri sedang
+- **IZN-01** [web] DPD menerbitkan izin untuk santri di wilayahnya; Admin untuk semua santri (D-73).
+  AC: ditolak bila santri sedang
   di pondok, bila NIK belum valid, atau bila sudah ada izin aktif; jika jeda belum terpenuhi saat
   penerbitan, DPD melihat peringatan dengan tanggal paling awal boleh masuk.
 - **IZN-02** [server] Izin aktif sampai dipakai pada satu scan masuk atau sampai 30 hari setelah
-  terbit (D-19). DPD bisa membatalkan izin yang belum dipakai.
+  terbit (D-19). DPD dan Admin bisa membatalkan izin yang masih aktif (D-73).
 - **IZN-03** [web] DPD melihat daftar izin wilayahnya dengan status aktif, dipakai, kedaluwarsa,
   dibatalkan.
 
@@ -108,7 +112,8 @@ yang berlaku untuk keduanya.
   AC: bila lolos, Admin memilih kamar (sesuai jenis kelamin) lalu masuk ke penitipan (TTP-01);
   kedatangan baru tersimpan hanya setelah penitipan selesai; izin berubah menjadi "dipakai".
 - **KED-02** [pos] Scan keluar: scan kartu, lalu pengembalian barang (TTP-03). AC: kedatangan
-  ditutup dengan waktu keluar presisi menit; jika durasi < 7 hari berlaku OP-01.
+  ditutup dengan waktu keluar presisi menit; jika durasi < 7 hari berlaku OP-01 (alasan disimpan di
+  kedatangan, D-79).
 - **KED-03** [server, pos] Urutan dan status kedatangan (aturan bersama). AC: kedatangan sebelumnya
   9 → kedatangan pertama di sistem berstatus "Ke-10", berikutnya "Sering"; "belum diisi" dihitung 0.
 - **KED-04** [web] Admin mengedit waktu masuk/keluar kedatangan dengan alasan wajib. AC: nilai lama
@@ -124,7 +129,7 @@ yang berlaku untuk keduanya.
   muncul di pilihan scan masuk.
 - **KMR-02** [web] Riwayat penghuni: pilih kamar + tanggal & jam:menit → santri yang kedatangannya
   aktif pada waktu itu; atau pilih kamar + rentang → semua penghuni beserta waktu masuk dan keluar.
-  AC: hasil bisa diekspor ke Excel.
+  AC: hasil bisa diekspor ke Excel (dibangun bersama LAP-04, D-87).
 
 ## TTP · Penitipan dan loker
 
@@ -133,7 +138,7 @@ yang berlaku untuk keduanya.
   dengan jenis bernama sama (tanpa membedakan huruf besar/kecil) saat sinkron; sistem menyarankan
   loker kosong sejenis, atau, jika semua terisi, loker sejenis dengan penitipan aktif paling sedikit
   (D-30, aturan bersama).
-- **TTP-02** [pos] Tanda terima tercetak di printer struk (OP-12): nomor santri, nama, loker, daftar
+- **TTP-02** [pos] Tanda terima tercetak di printer struk (D-96): nomor santri, nama, loker, daftar
   barang, waktu titip, dan QR berisi kode tanda terima (`TT-` + kode unik, berbeda dari isi QR
   kartu). AC: bisa dicetak ulang dari aplikasi pos selama penitipan masih aktif.
 - **TTP-03** [pos] Pengambilan barang saat scan keluar: scan QR tanda terima, cocokkan dengan santri,
@@ -176,8 +181,9 @@ yang berlaku untuk keduanya.
 
 ## LAP · Laporan Excel
 
-[web] Rentang waktu: 1 minggu atau 1 bulan, kecuali disebut lain. File dibuat di antrean latar bila
-besar. Setiap ekspor tercatat di log.
+[web] Rentang waktu: 1 minggu atau 1 bulan, kecuali disebut lain. File diunduh langsung dari halaman
+`/laporan` (D-88); antrean latar untuk laporan besar masih usulan (OP-20). Setiap ekspor tercatat di
+log dengan nama laporan dan filter, tanpa nama.
 
 - **LAP-01** Laporan Pusat (Admin). Sheet "Rekap Wilayah": per kab/kota — provinsi, kab/kota, jumlah
   santri masuk, putra, putri, "Sering", diurutkan terbanyak, dengan baris total. Sheet "Daftar Santri
@@ -191,7 +197,7 @@ besar. Setiap ekspor tercatat di log.
 - **LAP-03** Laporan Penitipan (Admin). Sheet "Status Loker": semua loker, status, nomor santri dan
   nama pemakai. Sheet "Riwayat Penitipan" (dengan rentang): nomor santri, nama, loker, barang, waktu
   titip, waktu ambil, cara ambil, kejadian.
-- **LAP-04** Riwayat Kamar diekspor sesuai KMR-02.
+- **LAP-04** Riwayat Kamar diekspor sesuai KMR-02 (D-87).
 
 ## LOG · Log aktivitas
 

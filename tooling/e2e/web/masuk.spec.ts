@@ -20,7 +20,9 @@ test.describe('AUTH-01 login web', () => {
     test('Admin masuk ke beranda lalu keluar', async ({ page }) => {
         await masukSebagaiAdmin(page);
 
-        await expect(page.getByText('Selamat datang, Admin E2E.')).toBeVisible();
+        await expect(
+            page.getByRole('heading', { name: "Assalamu'alaikum, Admin E2E" }),
+        ).toBeVisible();
         await page.getByRole('button', { name: 'Keluar' }).click();
         await expect(page).toHaveURL(/\/masuk$/);
     });

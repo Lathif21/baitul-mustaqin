@@ -13,6 +13,11 @@ Setiap aksi punya:
 | `pengguna_id` | Pengguna yang login di aplikasi pos |
 | `isi` | Data aksi; entitas baru membawa UUID buatan perangkat |
 
+File berisi `jenis`, `keterangan`, dan `contoh`. Setiap contoh punya `nama`, `pengguna` (`admin`,
+`dpd`, atau `tidak_dikenal`: tes mengganti `pengguna_id` dengan akun itu), `sebelumnya` (data yang
+disiapkan tes lebih dulu), `aksi`, dan `hasil` yang diharapkan di balasan (`status`, lalu `hasil` atau
+`kode`). `umum.json` berisi penolakan yang berlaku untuk semua jenis aksi.
+
 Tes Laravel dan tes Rust sama-sama memakai contoh di folder ini. Hanya data sintetis.
 
 Mengubah bentuk aksi berarti mengubah API pos: tanyakan dulu, lalu ikuti skill `aksi-perangkat`.

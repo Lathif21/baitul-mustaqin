@@ -10,8 +10,10 @@ test.describe('LOG-04 halaman log aktivitas', () => {
         await page.getByLabel('Aksi').selectOption({ label: 'Login berhasil' });
         await page.getByRole('button', { name: 'Terapkan' }).click();
 
-        const baris = page.getByRole('row').filter({ hasText: 'Login berhasil' }).first();
-        await expect(baris).toContainText(USERNAME_ADMIN_E2E);
+        // Tes lain masuk secara paralel; baris teratas belum tentu milik Admin.
+        const login = page.getByRole('row').filter({ hasText: 'Login berhasil' });
+        const baris = login.filter({ hasText: USERNAME_ADMIN_E2E }).first();
+        await expect(baris).toBeVisible();
         await expect(baris).toContainText(/\d{2}-\d{2}-\d{4} \d{2}:\d{2} WIB/);
         await expect(page.getByRole('button', { name: /hapus|ubah/i })).toHaveCount(0);
     });

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { IsianPilihan, type Pilihan } from '@baitul-mustaqin/ui';
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 import { computed } from 'vue';
 import IsianTeks from '../../components/IsianTeks.vue';
@@ -21,12 +22,14 @@ const formulir = useForm({
     password_confirmation: '',
 });
 
-const perProvinsi = computed(() => {
-    const kelompok = new Map<string, Kabkota[]>();
+/** Kab/kota dikelompokkan per provinsi, dalam urutan provinsi dari server. */
+const pilihanKabkota = computed<Pilihan[]>(() => {
+    const kelompok = new Map<string, Pilihan[]>();
     for (const satu of props.kabkota) {
-        kelompok.set(satu.provinsi, [...(kelompok.get(satu.provinsi) ?? []), satu]);
+        const pilihan = { kode: satu.kode, nama: satu.nama, kelompok: satu.provinsi };
+        kelompok.set(satu.provinsi, [...(kelompok.get(satu.provinsi) ?? []), pilihan]);
     }
-    return [...kelompok.entries()];
+    return [...kelompok.values()].flat();
 });
 
 function simpan(): void {
@@ -40,7 +43,7 @@ function simpan(): void {
     <Head title="Tambah akun" />
     <LayoutUtama>
         <div class="max-w-lg">
-            <h1 class="text-2xl font-semibold">Tambah akun</h1>
+            <h1 class="judul-halaman">Tambah akun</h1>
             <form class="mt-6 space-y-4" novalidate @submit.prevent="simpan">
                 <IsianTeks
                     id="username"
@@ -55,7 +58,7 @@ function simpan(): void {
                     :galat="formulir.errors.nama_tampilan"
                 />
                 <fieldset>
-                    <legend class="text-sm font-medium">Jenis akun</legend>
+                    <legend class="label-isian">Jenis akun</legend>
                     <label class="mr-4"
                         ><input v-model="formulir.role" type="radio" value="dpd" /> DPD</label
                     >
@@ -64,24 +67,13 @@ function simpan(): void {
                     >
                 </fieldset>
                 <div v-if="formulir.role === 'dpd'">
-                    <label for="kode_kabkota" class="block text-sm font-medium">Kab/kota DPD</label>
-                    <select
-                        id="kode_kabkota"
+                    <IsianPilihan
                         v-model="formulir.kode_kabkota"
-                        class="mt-1 w-full rounded border px-3 py-2"
-                    >
-                        <option value="" disabled>Pilih kab/kota</option>
-                        <optgroup
-                            v-for="[provinsi, daftar] in perProvinsi"
-                            :key="provinsi"
-                            :label="provinsi"
-                        >
-                            <option v-for="satu in daftar" :key="satu.kode" :value="satu.kode">
-                                {{ satu.nama }}
-                            </option>
-                        </optgroup>
-                    </select>
-                    <p v-if="formulir.errors.kode_kabkota" class="mt-1 text-sm text-red-700">
+                        label="Kab/kota DPD"
+                        kosong="Pilih kab/kota"
+                        :pilihan="pilihanKabkota"
+                    />
+                    <p v-if="formulir.errors.kode_kabkota" class="pesan-galat">
                         {{ formulir.errors.kode_kabkota }}
                     </p>
                 </div>
@@ -103,12 +95,12 @@ function simpan(): void {
                 <div class="flex items-center gap-4">
                     <button
                         type="submit"
-                        class="rounded bg-teal-700 px-4 py-2 text-white"
+                        class="tombol tombol-utama"
                         :disabled="formulir.processing"
                     >
                         Simpan
                     </button>
-                    <Link href="/akun" class="underline">Batal</Link>
+                    <Link href="/akun" class="tautan">Batal</Link>
                 </div>
             </form>
         </div>

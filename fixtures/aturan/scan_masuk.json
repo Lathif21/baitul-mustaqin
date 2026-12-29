@@ -1,0 +1,82 @@
+{
+    "aturan": "scan_masuk",
+    "kasus": [
+        {
+            "nama": "santri yang memenuhi semua syarat boleh masuk",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": "2027-05-20T09:00:00+07:00",
+                "waktu_keluar_terakhir": "2027-03-01T10:00:00+07:00",
+                "nik_valid": true,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": true }
+        },
+        {
+            "nama": "masih di pondok dicek paling awal",
+            "input": {
+                "di_pondok": true,
+                "izin_aktif_kedaluwarsa_at": null,
+                "waktu_keluar_terakhir": "2027-05-01T10:00:00+07:00",
+                "nik_valid": false,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": false, "kode": "masih_di_pondok" }
+        },
+        {
+            "nama": "tanpa izin aktif dicek sebelum jeda dan NIK",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": null,
+                "waktu_keluar_terakhir": "2027-05-01T10:00:00+07:00",
+                "nik_valid": false,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": false, "kode": "tanpa_izin" }
+        },
+        {
+            "nama": "izin yang kedaluwarsa tepat pada menit scan tidak berlaku",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": "2027-05-10T09:00:00+07:00",
+                "waktu_keluar_terakhir": null,
+                "nik_valid": true,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": false, "kode": "tanpa_izin" }
+        },
+        {
+            "nama": "izin yang kedaluwarsa semenit setelah scan masih berlaku",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": "2027-05-10T09:01:00+07:00",
+                "waktu_keluar_terakhir": null,
+                "nik_valid": true,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": true }
+        },
+        {
+            "nama": "jeda belum terpenuhi dicek sebelum NIK",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": "2027-05-20T09:00:00+07:00",
+                "waktu_keluar_terakhir": "2027-04-20T10:00:00+07:00",
+                "nik_valid": false,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": false, "kode": "jeda_belum_terpenuhi" }
+        },
+        {
+            "nama": "NIK belum valid dicek terakhir",
+            "input": {
+                "di_pondok": false,
+                "izin_aktif_kedaluwarsa_at": "2027-05-20T09:00:00+07:00",
+                "waktu_keluar_terakhir": null,
+                "nik_valid": false,
+                "waktu_scan": "2027-05-10T09:00:00+07:00"
+            },
+            "hasil": { "boleh": false, "kode": "nik_belum_valid" }
+        }
+    ]
+}

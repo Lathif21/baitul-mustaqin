@@ -14,7 +14,7 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Aplikasi pos | Tauri 2: inti Rust, tampilan Vue 3 + TypeScript | Logika, database lokal, sinkron, dan cetak di Rust |
 | Database server | PostgreSQL | Ekstensi `btree_gist` untuk constraint kedatangan |
 | Database lokal | SQLite di aplikasi pos | |
-| Pekerjaan latar | Antrean Laravel Rust (driver database) dan scheduler | Impor, laporan besar, penghapusan log |
+| Pekerjaan latar | Antrean Laravel Rust (driver database) dan scheduler | Impor, laporan besar (OP-20), penghapusan log |
 | Autentikasi | Sesi Laravel Rust untuk web; token perangkat buatan sendiri (hash di database) untuk API pos | Laravel Rust belum punya pengganti Sanctum |
 | Tes | `cargo test` (Rust, termasuk `#[laravel::test]` dengan PostgreSQL), Vitest (Vue), Playwright (web), WebDriver Tauri (pos) | |
 
@@ -28,15 +28,18 @@ Pakai versi stabil terbaru dari setiap komponen saat Langkah 1 dimulai, lalu cat
 | Node / npm | 24.22.3 / 11.19.1 |
 | Vue / TypeScript | 3.5.47 / 5.9.3 |
 | Tailwind CSS | 4.3.5 |
+| Huruf / ikon (D-66) | `@fontsource-variable/plus-jakarta-sans` 5.3.1 / `lucide-vue-next` 1.0.0 |
 | Vite+ (build, lint oxlint, format oxfmt; D-44) | 1.8.0 |
 | Vitest / Playwright | 5.1.1 / 1.65.2 |
 | PostgreSQL | 18.7 |
-| Tauri | Belum dipasang; menyusul di Langkah 6 |
+| Tauri | 2.13 (rusqlite 0.43 bundled, D-90) |
 
 Toolchain Rust di Windows: `stable-x86_64-pc-windows-msvc` butuh Visual Studio Build Tools (C++),
 yang memerlukan persetujuan administrator. Sampai terpasang, PC pengembangan memakai
-`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Tauri di Langkah 6
-memakai MSVC. CI memakai Linux.
+`stable-x86_64-pc-windows-gnullvm` dengan LLVM-MinGW (winget, tanpa admin). Di gnullvm, `tauri dev`
+(debug) butuh `WebView2Loader.dll` disalin dari `~/.cargo/build/baitul-mustaqin/debug/` ke
+`target/debug/` (hanya untuk dev; MSVC menautkannya statis). CI memakai Linux dengan WebKitGTK
+(`libwebkit2gtk-4.1-dev`, `librsvg2-dev`) agar crate pos ikut ter-build.
 
 ## Struktur repositori
 
@@ -53,7 +56,7 @@ pos/                  Aplikasi pos
   src/                  Tampilan Vue
   src-tauri/            Inti Rust (anggota workspace Cargo)
 crates/aturan/        Crate aturan bersama server dan pos (dibuat di Langkah 5)
-packages/ui/          Komponen Vue dan format tanggal/waktu bersama web dan pos (UI-04, D-57)
+packages/ui/          Komponen Vue, format tanggal/waktu, dan tema bersama (UI-04, D-57, D-66)
 fixtures/aturan/      Kasus uji aturan bersama dalam JSON (OFF-05)
 fixtures/aksi/        Contoh aksi perangkat sebagai kontrak API pos
 tooling/              Workspace alat: batas kode bersama, skrip verify/format, tes Playwright web
@@ -118,6 +121,7 @@ dalam transaksi lain ia menjadi savepoint.
 | `Laporan` | Pembuat file Excel | web | LAP |
 | `Log` | Pencatatan dan penghapusan 6 bulan | web, pos | LOG |
 | `Sinkron` | API pos: tarik data, terima aksi perangkat | web, pos | OFF |
+| `Pembaruan` | Rilis pos di server, cek dan pasang pembaruan di pos | web, pos | OP-15 |
 
 ### Aplikasi pos (Tauri)
 
@@ -140,7 +144,7 @@ Aturan yang dijalankan di server dan aplikasi pos ditulis sekali di crate `crate
 dipakai keduanya (D-49): jeda (OP-02), urutan dan status
 kedatangan (KED-03), urutan pengecekan scan masuk (KED-01), saran loker (D-30), dan pembeda isi QR
 (13 digit = kartu santri, `TT-…` = tanda terima). Crate ini murni Rust: tanpa Laravel, Tauri,
-SQLite, maupun jam sistem.
+SQLite, maupun jam sistem; waktunya memakai `jiff` dengan offset WIB tetap (D-75).
 
 1. Setiap aturan punya kasus uji di `fixtures/aturan/<aturan>.json` (input dan hasil yang
    diharapkan, termasuk batas seperti akhir bulan dan tahun kabisat).
@@ -162,19 +166,29 @@ santri, validasi NIK, izin, impor, laporan.
   yang gagal karena jaringan, tetapi berlanjut melewati aksi yang ditolak aturan.
 - **Kontrak**: setiap jenis aksi perangkat punya contoh di `fixtures/aksi/<jenis>.json` yang diuji oleh
   tes server dan tes aplikasi pos.
-- **API**: `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi token perangkat (AUTH-05).
+- **API** (D-78): `web/src/routes/api.rs` dengan prefix `/api/pos/`, dilindungi middleware token
+  perangkat (AUTH-05, D-76). `GET /tarik/{tabel}?cursor=` (cursor `<mikrodetik>_<uuid>`, 1000 baris,
+  baris yang berubah kurang dari 5 detik lalu ditahan), `GET /santri/{id}`, `GET /santri/{id}/foto`,
+  `POST /aksi` (`{ "aksi": [...] }`, paling banyak 50; balasan `{ "hasil": [{ id, status, kode?,
+  hasil? }] }`; kiriman yang tidak bisa dibaca dibalas 422 `kiriman_tidak_sah`), `GET /perangkat`
+  (D-76), dan `POST /masuk` (login Admin di pos, balasan `{ pengguna_id, nama_tampilan }` atau 422
+  `kredensial_salah`/`akun_terkunci`, D-93), `GET /pembaruan/{target}/{arch}/{versi}` (manifest
+  updater Tauri `{ version, notes, url, signature }`, atau 204 bila tidak ada versi lebih baru) dan
+  `GET /pembaruan/unduh/{versi}` (installer dari disk privat `pos-rilis/<versi>/`; versi yang bukan
+  `MAYOR.MINOR.PATCH` dibalas 404, D-98).
   Setiap aksi membawa ID pengguna yang login di aplikasi pos; server mengecek pengguna itu aktif dan
   ber-role Admin.
+  Jenis aksi: `jenis_barang_baru` (D-78), `scan_masuk` dan `scan_keluar` (D-79).
 
 ## Perangkat keras
 
 - **Scanner QR**: 2D/imager USB dalam mode keyboard yang mengirim Enter di akhir. Halaman scan
   aplikasi pos menjaga fokus pada input scan.
-- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Usulan OP-12: Rust mengirim
-  perintah ESC/POS langsung lewat USB tanpa dialog; dialog cetak webview sebagai cadangan.
+- **Printer struk thermal**: 58 atau 80 mm (menunggu spesifikasi). Rust mengirim perintah ESC/POS
+  tanpa dialog ke printer yang dibagikan di Windows dengan nama `STRUK` (D-96).
 - **Printer kartu PVC**: dari web lewat dialog cetak browser, ukuran CR80 (85,6 × 54 mm) via CSS
   `@page`. Desain final menyusul (KRT-02).
-- **Komputer pos**: Windows 10/11 64-bit (OP-14), enkripsi disk aktif (OP-16).
+- **Komputer pos**: Windows 10/11 64-bit (D-98), BitLocker aktif (D-99).
 
 ## Dependensi yang dibutuhkan
 
@@ -182,11 +196,18 @@ Setiap penambahan melalui "Ask first" di `CLAUDE.md`; pilih paket yang terawat d
 permisif. Crate dipakai dengan fitur seminimal mungkin (`default-features = false` bila bisa) dan
 didaftarkan di `[workspace.dependencies]` root (D-50).
 
-- Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing` (terpasang);
-  menyusul pembaca `.xls` (BIFF) dan penulis `.xlsx` bertahap, pembuat QR code (SVG).
-- Pos (Rust): Tauri 2 dan plugin yang dibutuhkan (updater, dialog cetak), driver SQLite dengan migrasi,
-  klien HTTP, UUIDv7, hash argon2 untuk login offline, pengiriman ESC/POS ke printer USB.
-- JavaScript: Vitest, Playwright, pembuat QR untuk pratinjau bila perlu, crop foto (atau canvas).
+- Server (Rust): `laravel-rust`, `serde`, `serde_json`, `thiserror`, `tokio`, `tracing`, `calamine`
+  (pembaca `.xls`/`.xlsx`, D-64), `jiff` (waktu di crate `aturan`, D-75), `sha2` (hash token
+  perangkat, D-76), `rust_xlsxwriter` (penulis `.xlsx` laporan, D-88), `qrcode` (QR code SVG untuk
+  kartu) (terpasang).
+- Pos (Rust): `tauri`, `tauri-build`, `rusqlite` (bundled) (terpasang, D-90); `jiff`, `serde_json`,
+  `uuid` (v7), `ureq` (`native-tls`, `json`), `argon2`, `keyring` (`windows-native`) (terpasang,
+  D-93, D-94); `tauri-plugin-updater` (`native-tls`, tanpa fitur bawaan) untuk pembaruan dari
+  server sendiri (D-98, terpasang). ESC/POS
+  ke printer struk tanpa dependensi tambahan (printer berbagi Windows, D-96).
+- JavaScript: Vitest, Playwright, WebdriverIO 10 dan `edgedriver` untuk tes e2e pos (terpasang,
+  D-97; `tauri-driver` dipasang per komputer), pembuat QR untuk pratinjau bila perlu, crop foto
+  (atau canvas).
 
 ## Lingkungan
 
@@ -214,8 +235,10 @@ lingkungan; token perangkat disimpan di penyimpanan kredensial sistem operasi, b
 
 - Scheduler Laravel Rust (`schedule:run` lewat cron, atau `schedule:work`), harian pukul 02.00 WIB
   (`daily_at("19:00")`, karena scheduler memakai UTC) dengan `on_one_runner`: hapus log aktivitas
-  berumur lebih dari 6 bulan (LOG-03, D-56).
-- Worker antrean (`queue:work`, dijaga process manager di produksi): impor dan laporan besar.
+  berumur lebih dari 6 bulan (LOG-03, D-56), dan hapus aksi perangkat yang melewati masa simpan
+  6 bulan (D-84).
+- Worker antrean (`queue:work`, dijaga process manager di produksi): impor; laporan besar menyusul
+  bila OP-20 diputuskan (laporan kini diunduh langsung, D-88).
 - Kedaluwarsa izin tidak butuh job karena dihitung dari `kedaluwarsa_at`.
 
 ## Integrasi

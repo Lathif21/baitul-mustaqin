@@ -1,4 +1,4 @@
-//! Query pencarian dan ringkasan santri (SAN-03, D-61). Setiap jenis kata kunci punya query
+//! Query pencarian santri (SAN-03, D-61). Setiap jenis kata kunci punya query
 //! sendiri agar memakai indeksnya: `nomor_santri`, `nik`, atau `tanggal_lahir`.
 
 use laravel::db::{self, AnyRow};
@@ -7,15 +7,11 @@ use laravel::time::civil::Date;
 #[cfg(test)]
 use crate::bersama::Tanggal;
 use crate::features::akun::domain::CakupanWilayah;
-use crate::features::nik::domain::StatusNik;
 use crate::features::santri::domain::{
-    BATAS_HASIL_CARI, DomisiliTampil, HasilCari, JenisKelamin, KataKunciSantri, ProfilRingkas,
-    RingkasanSantri,
+    BATAS_HASIL_CARI, DomisiliTampil, HasilCari, JenisKelamin, KataKunciSantri, RingkasanSantri,
 };
 use crate::features::wilayah::domain::KodeWilayah;
 use crate::waktu::{ke_date, ke_tanggal};
-
-use super::repositori_domisili::riwayat_domisili;
 
 pub async fn cari(kata: &KataKunciSantri, cakupan: &CakupanWilayah) -> laravel::Result<HasilCari> {
     let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
@@ -108,7 +104,7 @@ fn pola_ilike(nama: &str) -> String {
     pola
 }
 
-fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanSantri> {
+pub(super) fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanSantri> {
     let jenis_kelamin: String = baris.try_get("jenis_kelamin")?;
     let tanggal_lahir: Option<Date> = baris.try_get("tanggal_lahir")?;
     Ok(RingkasanSantri {
@@ -119,51 +115,6 @@ fn baca_ringkasan(baris: &AnyRow) -> laravel::Result<RingkasanSantri> {
             .ok_or_else(|| laravel::Error::msg("jenis kelamin santri tidak dikenal"))?,
         tanggal_lahir: tanggal_lahir.map(ke_tanggal).transpose()?,
         nama_kabkota: baris.try_get("nama_kabkota")?,
-    })
-}
-
-/// Ringkasan beserta riwayat domisilinya (SAN-04), bila santri itu termasuk cakupan.
-pub async fn ringkasan(
-    id: &str,
-    cakupan: &CakupanWilayah,
-) -> laravel::Result<Option<ProfilRingkas>> {
-    let Some(baris) = baris_ringkasan(id, cakupan).await? else {
-        return Ok(None);
-    };
-    let mut profil = baca_profil(&baris)?;
-    profil.riwayat_domisili = riwayat_domisili(id).await?;
-    Ok(Some(profil))
-}
-
-async fn baris_ringkasan(id: &str, cakupan: &CakupanWilayah) -> laravel::Result<Option<AnyRow>> {
-    let kabkota = cakupan.kode_kabkota().map(|kode| kode.nilai());
-    db::query!(
-        "SELECT s.id::text AS id, s.nomor_santri, s.nama, s.jenis_kelamin, s.tanggal_lahir,
-                s.tempat_lahir, s.status_nik, s.foto_path IS NOT NULL AS ada_foto,
-                k.nama AS nama_kabkota, kc.nama AS nama_kecamatan, ds.nama AS nama_desa,
-                d.kode_desa, d.alamat_detail, d.rt, d.rw
-         FROM santri s
-         LEFT JOIN domisili d ON d.santri_id = s.id AND d.berlaku_sampai IS NULL
-         LEFT JOIN wilayah k ON k.kode = d.kode_kabkota
-         LEFT JOIN wilayah ds ON ds.kode = d.kode_desa
-         LEFT JOIN wilayah kc ON kc.kode = ds.kode_induk
-         WHERE s.id = {id}::uuid AND s.deleted_at IS NULL
-           AND ({kabkota}::text IS NULL OR d.kode_kabkota = {kabkota})"
-    )
-    .select_one()
-    .await
-}
-
-fn baca_profil(baris: &AnyRow) -> laravel::Result<ProfilRingkas> {
-    let status_nik: String = baris.try_get("status_nik")?;
-    Ok(ProfilRingkas {
-        santri: baca_ringkasan(baris)?,
-        tempat_lahir: baris.try_get("tempat_lahir")?,
-        status_nik: StatusNik::dari_kode(&status_nik)
-            .ok_or_else(|| laravel::Error::msg("status NIK tidak dikenal"))?,
-        is_ada_foto: baris.try_get("ada_foto")?,
-        domisili: baca_domisili(baris)?,
-        riwayat_domisili: Vec::new(),
     })
 }
 

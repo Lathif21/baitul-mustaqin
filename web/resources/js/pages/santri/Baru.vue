@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { IsianTanggal } from '@baitul-mustaqin/ui';
 import IsianTeks from '../../components/IsianTeks.vue';
 import PilihFoto from '../../features/santri/PilihFoto.vue';
@@ -8,8 +8,9 @@ import type { DaftarWilayah, Terpilih } from '../../features/santri/PilihWilayah
 import LayoutUtama from '../../layouts/LayoutUtama.vue';
 
 // SAN-01: Admin dan DPD mendaftarkan santri. Setelah tersimpan, formulir kosong lagi untuk
-// santri berikutnya dan pesan menyebut nomor santri.
-defineProps<{ wilayah: DaftarWilayah; wilayahTetap: boolean }>();
+// santri berikutnya dan pesan menyebut nomor santri. NIK yang sudah dipakai santri di wilayah
+// pengguna menaut ke profil pemiliknya (NIK-02).
+defineProps<{ wilayah: DaftarWilayah; wilayahTetap: boolean; pemilikNik: string | null }>();
 
 const formulir = useForm({
     nama: '',
@@ -45,7 +46,7 @@ function simpan(): void {
 <template>
     <Head title="Daftarkan santri" />
     <LayoutUtama>
-        <h1 class="text-2xl font-semibold">Daftarkan santri</h1>
+        <h1 class="judul-halaman">Daftarkan santri</h1>
         <form class="max-w-2xl space-y-4" novalidate @submit.prevent="simpan">
             <IsianTeks
                 id="nama"
@@ -54,14 +55,14 @@ function simpan(): void {
                 :galat="formulir.errors.nama"
             />
             <fieldset>
-                <legend class="text-sm font-medium">Jenis kelamin</legend>
+                <legend class="label-isian">Jenis kelamin</legend>
                 <label class="mr-4">
                     <input v-model="formulir.jenis_kelamin" type="radio" value="L" /> Laki-laki
                 </label>
                 <label>
                     <input v-model="formulir.jenis_kelamin" type="radio" value="P" /> Perempuan
                 </label>
-                <p v-if="formulir.errors.jenis_kelamin" class="text-sm text-red-700">
+                <p v-if="formulir.errors.jenis_kelamin" class="pesan-galat">
                     {{ formulir.errors.jenis_kelamin }}
                 </p>
             </fieldset>
@@ -74,12 +75,26 @@ function simpan(): void {
                 />
                 <div>
                     <IsianTanggal v-model="formulir.tanggal_lahir" label="Tanggal lahir" />
-                    <p v-if="formulir.errors.tanggal_lahir" class="text-sm text-red-700">
+                    <p v-if="formulir.errors.tanggal_lahir" class="pesan-galat">
                         {{ formulir.errors.tanggal_lahir }}
                     </p>
                 </div>
             </div>
-            <IsianTeks id="nik" v-model="formulir.nik" label="NIK" :galat="formulir.errors.nik" />
+            <div>
+                <IsianTeks
+                    id="nik"
+                    v-model="formulir.nik"
+                    label="NIK"
+                    :galat="formulir.errors.nik"
+                />
+                <Link
+                    v-if="pemilikNik && formulir.errors.nik"
+                    :href="`/santri/${pemilikNik}`"
+                    class="tautan text-base"
+                >
+                    Buka profil santri pemilik NIK ini
+                </Link>
+            </div>
             <IsianDomisili
                 v-model:kode-desa="formulir.kode_desa"
                 v-model:alamat="formulir.alamat_detail"
@@ -121,15 +136,11 @@ function simpan(): void {
                     <input v-model="formulir.persetujuan" type="checkbox" class="mt-1" />
                     Santri menyetujui data pribadinya diolah untuk keperluan Baitul Mustaqin
                 </label>
-                <p v-if="formulir.errors.persetujuan" class="text-sm text-red-700">
+                <p v-if="formulir.errors.persetujuan" class="pesan-galat">
                     {{ formulir.errors.persetujuan }}
                 </p>
             </div>
-            <button
-                type="submit"
-                class="rounded bg-teal-700 px-4 py-2 text-white"
-                :disabled="formulir.processing"
-            >
+            <button type="submit" class="tombol tombol-utama" :disabled="formulir.processing">
                 Simpan
             </button>
         </form>

@@ -21,7 +21,7 @@ lines and holds no rules.
 ## Authorization
 
 - Every web route sits behind the auth middleware; `/api/pos/` routes sit behind the device token
-  middleware (OP-17).
+  middleware (D-76).
 - Authorization decides Admin vs DPD. Central features go in the Admin-only `rute_pusat` group in
   `web/src/routes/web.rs` (AUTH-04). DPD wilayah scope (AUTH-03) is a `CakupanWilayah` from
   `crate::http::cakupan::cakupan_untuk`, passed to the use case and into every santri repository
@@ -50,7 +50,8 @@ lines and holds no rules.
 ## Queues and scheduler
 
 - Jobs carry IDs, never personal data. A job is safe to run twice.
-- Import and large reports run as jobs with progress stored in the database; the scheduler runs the
+- Import runs as a job with progress stored in the database (large reports too, once OP-20 is
+  decided; reports download directly for now, D-88); the scheduler runs the
   daily log cleanup (LOG-03).
 
 ## API for pos

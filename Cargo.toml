@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["web"]
+members = ["crates/aturan", "pos/src-tauri", "web"]
 
 [workspace.package]
 edition = "2024"
@@ -14,6 +14,33 @@ laravel-rust = { version = "=0.2.0", default-features = false, features = [
     "minijinja",
     "database-postgres",
 ] }
+# Pembaca .xls dan .xlsx untuk impor data lama (IMP-01, D-64).
+calamine = { version = "0.40", default-features = false }
+# Tanggal dan waktu aturan bersama (D-75): WIB dengan offset tetap, tanpa basis data zona.
+jiff = { version = "1.1", default-features = false, features = ["std"] }
+# Penulis .xlsx untuk laporan (LAP-01 s.d. LAP-04, D-88).
+rust_xlsxwriter = { version = "0.107", default-features = false }
+# QR nomor santri di kartu (KRT-01, D-89), hanya keluaran SVG.
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+# SHA-256 token perangkat pos (AUTH-05, D-76).
+sha2 = "0.11"
+# Sidik kunci santri yang datanya dihapus, berkunci kunci aplikasi (D-103).
+hmac = "0.13"
+# Aplikasi pos (Langkah 6): Tauri 2 dan SQLite lokal yang ikut di-compile (bundled).
+tauri = { version = "2.13", default-features = false, features = ["wry", "compression"] }
+tauri-build = { version = "2.8", default-features = false }
+rusqlite = { version = "0.43", default-features = false, features = ["bundled"] }
+# ID aksi perangkat dan entitas buatan pos (UUIDv7, sama dengan server).
+uuid = { version = "1", default-features = false, features = ["std", "v7"] }
+# Klien HTTP sinkron pos (D-93): TLS milik sistem operasi (SChannel di Windows) dan sertifikat
+# akar dari Windows, tanpa provider kripto rustls.
+ureq = { version = "3.6", default-features = false, features = ["native-tls", "json"] }
+# Hash verifikasi login offline pos (OP-13) dan token perangkat di Windows Credential Manager.
+argon2 = "0.6"
+keyring = { version = "3.6", default-features = false, features = ["windows-native"] }
+# Pembaruan otomatis pos dari server sendiri (OP-15, D-98): TLS sistem operasi seperti ureq; tanpa
+# zip karena installer NSIS dikirim apa adanya.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

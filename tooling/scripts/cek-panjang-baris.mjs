@@ -2,7 +2,7 @@
 // yang tidak dipecah rustfmt. TypeScript dan Vue dijaga oxfmt (printWidth 100); string kelas
 // panjang di template Vue menjadi bagian review, karena formatter tidak bisa memecahnya.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const BATAS_BARIS = 100;
@@ -35,10 +35,14 @@ export function uraikanTemuan({ berkas, nomor, panjang }) {
     return `${berkas}:${nomor}: ${panjang} karakter (batas ${BATAS_BARIS})`;
 }
 
+/**
+ * Berkas yang masih di index tetapi sudah dihapus atau di-rename di disk dilewati: tidak ada
+ * baris yang bisa diperiksa, dan commit bertahap sebelum rename ikut di-commit tetap bisa jalan.
+ */
 function daftarBerkas() {
     const argumen = ['ls-files', '--cached', '--others', '--exclude-standard'];
     const keluaran = execFileSync('git', argumen, { encoding: 'utf8' });
-    return keluaran.split('\n').filter(perluDiperiksa);
+    return keluaran.split('\n').filter((berkas) => perluDiperiksa(berkas) && existsSync(berkas));
 }
 
 function periksaSemua() {

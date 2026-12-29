@@ -5,6 +5,8 @@
 // WIB tidak memakai musim panas, jadi selisihnya tetap +07.00 di semua perangkat.
 const SELISIH_WIB_MS = 7 * 60 * 60 * 1000;
 
+const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
+
 const POLA_ISIAN = /^(\d{2})-(\d{2})-(\d{4})$/;
 
 export type HasilBacaTanggal = { sah: true; iso: string } | { sah: false };
@@ -30,9 +32,47 @@ export function formatWaktu(waktu: string): string {
 }
 
 export function formatTanggalWaktu(waktu: string): string {
+    return `${tanggalWib(waktu)} ${formatWaktu(waktu)}`;
+}
+
+/** Lama tinggal yang dihitung server, jam dibulatkan ke bawah (SAN-05). */
+export type Lama = { hari: number; jam: number };
+
+/** Misalnya "3 hari 4 jam"; bagian yang nol dilewati. */
+export function formatLama(lama: Lama): string {
+    const bagian = [
+        lama.hari > 0 ? `${lama.hari} hari` : '',
+        lama.jam > 0 ? `${lama.jam} jam` : '',
+    ].filter(Boolean);
+    return bagian.join(' ') || 'kurang dari 1 jam';
+}
+
+/** Nama hari dan tanggal WIB, misalnya "Sabtu, 12-12-2026". */
+export function formatHariTanggal(waktu: string): string {
+    return `${NAMA_HARI[jamWib(waktu).getUTCDay()]}, ${tanggalWib(waktu)}`;
+}
+
+/** Tanggal (YYYY-MM-DD) dan jam (HH:mm) WIB sebuah waktu, untuk mengisi formulir koreksi. */
+export function tanggalJamWib(waktu: string): { tanggal: string; jam: string } {
+    const wib = jamWib(waktu);
+    const bulan = duaDigit(wib.getUTCMonth() + 1);
+    return {
+        tanggal: `${wib.getUTCFullYear()}-${bulan}-${duaDigit(wib.getUTCDate())}`,
+        jam: `${duaDigit(wib.getUTCHours())}:${duaDigit(wib.getUTCMinutes())}`,
+    };
+}
+
+function tanggalWib(waktu: string): string {
     const wib = jamWib(waktu);
     const tanggal = `${duaDigit(wib.getUTCDate())}-${duaDigit(wib.getUTCMonth() + 1)}`;
-    return `${tanggal}-${wib.getUTCFullYear()} ${formatWaktu(waktu)}`;
+    return `${tanggal}-${wib.getUTCFullYear()}`;
+}
+
+/** Angka yang diketik dirapikan menjadi DD-MM-YYYY: tanda hubung disisipkan otomatis. */
+export function rapikanIsianTanggal(isian: string): string {
+    const angka = isian.replace(/\D/g, '').slice(0, 8);
+    const bagian = [angka.slice(0, 2), angka.slice(2, 4), angka.slice(4)];
+    return bagian.filter((potongan) => potongan !== '').join('-');
 }
 
 /** Isian DD-MM-YYYY menjadi YYYY-MM-DD; tanggal yang tidak ada di kalender ditolak. */

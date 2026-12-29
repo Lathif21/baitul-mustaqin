@@ -18,8 +18,13 @@ mod periksa;
 #[derive(Debug, thiserror::Error)]
 pub enum GagalDaftarkanSantri {
     /// Semua isian yang salah sekaligus, agar formulir menandai semuanya dalam satu kali kirim.
-    #[error("isian santri tidak sah: {0:?}")]
-    Isian(Vec<GalatBidang>),
+    /// `pemilik_nik`: santri yang sudah memakai NIK itu, hanya bila pengguna berhak melihatnya
+    /// (NIK-02), agar formulir bisa menaut ke profilnya.
+    #[error("isian santri tidak sah: {galat:?}")]
+    Isian {
+        galat: Vec<GalatBidang>,
+        pemilik_nik: Option<String>,
+    },
     #[error(transparent)]
     Nomor(GagalSusunNomor),
     /// Persetujuan wajib dicatat atas nama pengguna yang login (PRIV-02).
@@ -32,7 +37,7 @@ pub enum GagalDaftarkanSantri {
 impl KodeKesalahan for GagalDaftarkanSantri {
     fn kode(&self) -> &'static str {
         match self {
-            Self::Isian(_) => "isian_santri_tidak_sah",
+            Self::Isian { .. } => "isian_santri_tidak_sah",
             Self::Nomor(galat) => galat.kode(),
             Self::TanpaPencatat => "pencatat_tidak_dikenal",
             Self::Penyimpanan(galat) => galat.kode(),
@@ -52,10 +57,10 @@ impl From<GagalBuatNomor> for GagalDaftarkanSantri {
 impl From<GagalSimpanSantri> for GagalDaftarkanSantri {
     fn from(galat: GagalSimpanSantri) -> Self {
         match galat {
-            GagalSimpanSantri::NikSudahDipakai => Self::Isian(vec![GalatBidang::kode(
-                BidangSantri::Nik,
-                "nik_sudah_dipakai",
-            )]),
+            GagalSimpanSantri::NikSudahDipakai => Self::Isian {
+                galat: vec![GalatBidang::kode(BidangSantri::Nik, "nik_sudah_dipakai")],
+                pemilik_nik: None,
+            },
             GagalSimpanSantri::Penyimpanan(galat) => Self::Penyimpanan(galat),
         }
     }

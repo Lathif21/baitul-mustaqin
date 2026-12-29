@@ -1,6 +1,15 @@
 pub mod akun;
 pub mod dpd;
+pub mod impor;
+pub mod izin;
+pub mod kamar;
+pub mod kartu;
+pub mod kedatangan;
+pub mod laporan;
 pub mod log;
 pub mod nik;
+pub mod pembaruan;
+pub mod penitipan;
 pub mod santri;
+pub mod sinkron;
 pub mod wilayah;

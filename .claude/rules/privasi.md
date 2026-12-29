@@ -18,8 +18,9 @@ identity number from old data. Requirements PRIV-01 to PRIV-06 apply to every ch
 - **Access:** every read is scoped on the server (Admin, DPD wilayah, registered device). Photos are
   served from a private disk through an endpoint that checks access.
 - **Consent:** a santri without a consent record cannot be created (PRIV-02).
-- **Retention:** activity logs expire after 6 months; raw import rows are deleted when a batch
-  finishes; photos leave the pos device when no longer needed.
+- **Retention:** activity logs and pos device actions expire after 6 months (D-84; actions still
+  waiting for review stay); raw import rows are deleted when a batch finishes; photos leave the pos
+  device when no longer needed.
 - **Exports:** every export writes a `log_aktivitas` entry with who, which report, and which filter
   (wilayah codes and dates, never names).
 - **Test and sample data:** synthetic only. The real Excel file stays out of the repository.

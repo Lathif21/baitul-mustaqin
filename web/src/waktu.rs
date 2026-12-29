@@ -4,7 +4,7 @@
 use std::time::{Duration, SystemTime};
 
 use laravel::time::Timestamp;
-use laravel::time::civil::Date;
+use laravel::time::civil::{Date, DateTime};
 use laravel::time::tz;
 
 use crate::bersama::Tanggal;
@@ -33,6 +33,26 @@ pub fn awal_hari_wib(tanggal: Date) -> laravel::Result<SystemTime> {
     Ok(ke_waktu_sistem(awal))
 }
 
+/// Isian `datetime-local` (`2026-12-01T08:30`) yang diketik dalam WIB; selain itu kosong.
+pub fn dari_menit_wib(teks: &str) -> Option<SystemTime> {
+    let lokal: DateTime = teks.trim().parse().ok()?;
+    let waktu = tz::offset(SELISIH_WIB_JAM).to_timestamp(lokal).ok()?;
+    Some(ke_waktu_sistem(waktu))
+}
+
+/// Waktu sebagai isian `datetime-local` dalam WIB (`2026-12-01T08:30`), kebalikan
+/// `dari_menit_wib`.
+pub fn ke_menit_wib(waktu: SystemTime) -> laravel::Result<String> {
+    let lokal = tz::offset(SELISIH_WIB_JAM).to_datetime(ke_timestamp(waktu)?);
+    Ok(lokal.strftime("%Y-%m-%dT%H:%M").to_string())
+}
+
+/// Waktu untuk dibaca orang dalam WIB (`13-12-2026 08:15`, UI-02), misalnya di file laporan.
+pub fn ke_teks_wib(waktu: SystemTime) -> laravel::Result<String> {
+    let lokal = tz::offset(SELISIH_WIB_JAM).to_datetime(ke_timestamp(waktu)?);
+    Ok(lokal.strftime("%d-%m-%Y %H:%M").to_string())
+}
+
 /// Tanggal kalender domain sebagai `date` untuk query.
 pub fn ke_date(tanggal: &Tanggal) -> laravel::Result<Date> {
     let tahun = i16::try_from(tanggal.tahun())?;
@@ -59,5 +79,23 @@ mod tests {
         let awal = ke_timestamp(awal_hari_wib(tanggal).unwrap()).unwrap();
 
         assert_eq!(awal.to_string(), "2026-12-05T17:00:00Z");
+    }
+
+    #[test]
+    fn kmr_02_waktu_utc_menjadi_isian_menit_wib() {
+        let waktu = ke_waktu_sistem("2026-12-13T01:15:30Z".parse().unwrap());
+
+        assert_eq!(ke_menit_wib(waktu).unwrap(), "2026-12-13T08:15");
+    }
+
+    #[test]
+    fn ked_04_isian_menit_wib_menjadi_utc() {
+        let waktu = dari_menit_wib("2026-12-01T08:30").unwrap();
+
+        assert_eq!(
+            ke_timestamp(waktu).unwrap().to_string(),
+            "2026-12-01T01:30:00Z"
+        );
+        assert!(dari_menit_wib("kemarin").is_none());
     }
 }

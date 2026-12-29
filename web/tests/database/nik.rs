@@ -38,7 +38,8 @@ async fn validasi(nik: &str) -> laravel::Result<Result<Nik, GagalValidasiNik>> {
         pembanding: DataPembanding {
             tanggal_lahir: Tanggal::dari(1999, 3, 12)?,
             jenis_kelamin: JenisKelamin::L,
-        },
+        }
+        .into(),
         santri_id: None,
     };
     let validasi = ValidasiNik::new(RepositoriWilayahDatabase, BelumAdaPemilik);

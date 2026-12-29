@@ -1,22 +1,23 @@
 use crate::bersama::{GalatPenyimpanan, KodeKesalahan};
 use crate::features::akun::domain::CakupanWilayah;
 use crate::features::nik::domain::{
-    BagianTidakCocok, DataPembanding, Nik, NikBukanEnamBelasDigit, PemilikNik, RepositoriPemilikNik,
+    BagianTidakCocok, Nik, NikPanjangTidakSah, PembandingSebagian, PemilikNik, RepositoriPemilikNik,
 };
 use crate::features::wilayah::domain::{KodeWilayah, RepositoriWilayah};
 
-/// NIK yang diketik beserta data santri pembandingnya. `santri_id` diisi saat mengubah santri,
-/// agar NIK santri itu sendiri tidak dianggap sudah dipakai.
+/// NIK yang diketik beserta data santri pembandingnya; bagian tanggal lahir yang tidak diketahui
+/// tidak dicek (NIK-03, D-74). `santri_id` diisi saat mengubah santri, agar NIK santri itu sendiri
+/// tidak dianggap sudah dipakai.
 pub struct IsianNik {
     pub nik: String,
-    pub pembanding: DataPembanding,
+    pub pembanding: PembandingSebagian,
     pub santri_id: Option<String>,
 }
 
 #[derive(Debug, thiserror::Error)]
 pub enum GagalValidasiNik {
     #[error(transparent)]
-    BukanEnamBelasDigit(#[from] NikBukanEnamBelasDigit),
+    PanjangTidakSah(#[from] NikPanjangTidakSah),
     #[error("NIK tidak cocok: {0:?}")]
     TidakCocok(Vec<BagianTidakCocok>),
     /// `santri_id` hanya terisi bila pengguna berhak melihat santri pemiliknya (NIK-02).
@@ -29,7 +30,7 @@ pub enum GagalValidasiNik {
 impl KodeKesalahan for GagalValidasiNik {
     fn kode(&self) -> &'static str {
         match self {
-            Self::BukanEnamBelasDigit(galat) => galat.kode(),
+            Self::PanjangTidakSah(galat) => galat.kode(),
             Self::TidakCocok(_) => "nik_tidak_cocok",
             Self::SudahDipakai { .. } => "nik_sudah_dipakai",
             Self::Penyimpanan(galat) => galat.kode(),
@@ -67,13 +68,13 @@ impl<W: RepositoriWilayah, P: RepositoriPemilikNik> ValidasiNik<W, P> {
     async fn bagian_tidak_cocok(
         &self,
         nik: &Nik,
-        pembanding: &DataPembanding,
+        pembanding: &PembandingSebagian,
     ) -> Result<Vec<BagianTidakCocok>, GalatPenyimpanan> {
         let mut bagian = Vec::new();
         if !self.is_kecamatan_ada(nik.kode_kecamatan()).await? {
             bagian.push(BagianTidakCocok::Kecamatan);
         }
-        bagian.extend(nik.bagian_tidak_cocok(pembanding));
+        bagian.extend(nik.bagian_tidak_cocok_sebagian(pembanding));
         Ok(bagian)
     }
 
